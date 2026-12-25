@@ -1,0 +1,78 @@
+@import "tailwindcss";
+@theme {
+  --color-pine: #236b52;
+  --color-muted: #536960;
+  --color-line: #e4e8e1;
+}
+body {
+  font-family: "Plus Jakarta Sans Variable", sans-serif;
+  color: #19352f;
+  background: #faf8f2;
+  font-variant-numeric: tabular-nums;
+}
+.wrap {
+  width: min(1080px, 92%);
+  margin: auto;
+}
+.panel {
+  @apply rounded-3xl border border-line bg-white p-5 lg:p-7;
+}
+.panel h2 {
+  @apply flex items-center gap-2 text-lg font-extrabold tracking-tight;
+}
+.panel h2 svg {
+  color: var(--color-pine);
+  width: 21px;
+}
+.banner {
+  @apply relative overflow-hidden rounded-3xl bg-pine p-7 text-white md:px-10 md:py-10;
+}
+.art {
+  position: absolute;
+  right: 4%;
+  width: 29%;
+  bottom: -4%;
+  transform: rotate(-5deg);
+}
+.art:before {
+  content: "";
+  position: absolute;
+  inset: 14% 14% auto;
+  aspect-ratio: 1;
+  background: #f5b84b;
+  border-radius: 50%;
+  box-shadow:
+    0 0 0 23px #ffffff10,
+    0 0 0 47px #ffffff09,
+    0 0 0 71px #ffffff08;
+}
+.art img {
+  position: relative;
+  width: 100%;
+}
+:focus-visible {
+  outline: 3px solid #bf7313;
+  outline-offset: 3px;
+}
+@media (max-width: 900px) {
+  .banner > div:first-child {
+    width: 63%;
+  }
+  .art {
+    bottom: 0;
+  }
+}
+@media (max-width: 640px) {
+  .banner > div:first-child {
+    width: 100%;
+  }
+  .art {
+    position: relative;
+    width: 165px;
+    right: auto;
+    margin: 10px auto -48px;
+  }
+  .panel h2 {
+    font-size: 1rem;
+  }
+}
