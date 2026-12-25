@@ -1,0 +1,59 @@
+{
+  "synthetic": true,
+  "case_id": "RQ-0281",
+  "initial": {
+    "at": "2027-01-06T09:00:00+07:00",
+    "order_id": "0281",
+    "revision": 1,
+    "currency": "IDR",
+    "price": 10000000,
+    "payment": {"id": "DP-0281", "amount": 2000000, "confirmed": true},
+    "minimum_bps": 600,
+    "deadline_exclusive": "2027-01-08T00:00:00+07:00",
+    "requirements": {
+      "family": "Slim 3",
+      "quantity": 1,
+      "condition": "new",
+      "ram_gb_min": 16,
+      "ssd_gb_min": 512,
+      "office": "perpetual",
+      "warranty": "official",
+      "color": "grey",
+      "negotiable_with_consent": ["color"]
+    },
+    "old_po": {"id": "PO-A-1", "dealer_id": "A", "status": "SENT"},
+    "goal": "Pertahankan harga dan tenggat. Pilih opsi aman paling cepat."
+  },
+  "private_sources_for_tools": [
+    {"id": "A-list", "dealer_id": "A", "locator": "A.xlsx#Stok!B12", "text": "SIM-16-G, Slim 3 abu-abu, ready kemarin"},
+    {"id": "B-list", "dealer_id": "B", "locator": "B.xlsx#Harga!A7:D8", "text": "Slim 3 SIM-8-G 8/512 dan SIM-16-G 16/512, hubungi admin untuk harga"},
+    {"id": "B-old", "dealer_id": "B", "locator": "invoice B-008 baris 1", "text": "SIM-8-G Office trial, transaksi bulan lalu"},
+    {"id": "B-history", "dealer_id": "B", "locator": "pesan 115", "text": "Kemarin ada SIM-16-G dengan Office permanen dan SIM-8-G trial."},
+    {"id": "C-list", "dealer_id": "C", "locator": "C.pdf halaman 2 baris 3", "text": "SIM-16-B Slim 3 baru warna biru, 16/512, Office permanen, garansi resmi. Stok perlu konfirmasi."}
+  ],
+  "release_only_when_triggered": [
+    {"id": "A-empty", "at": "2027-01-06T09:10:00+07:00", "trigger": "owner_pastes_A", "dealer_id": "A", "text": "Stok unit pesanan 0281 habis. PO sedang kami cek."},
+    {"id": "B-chat", "at": "2027-01-06T09:12:00+07:00", "trigger": "owner_pastes_B", "dealer_id": "B", "text": "Slim 3 yang kemarin ready lagi bos, 9.2 nett. Office sama kayak sebelumnya."},
+    {"id": "B-reply", "at": "2027-01-06T09:20:00+07:00", "trigger": "approved_request_B_sku_license_cost", "dealer_id": "B", "text": "SIM-16-G abu-abu. Yang Rp9.200.000 cuma trial. Office permanen tambah Rp600.000, ongkir gratis, tidak ada tambahan lain."},
+    {"id": "C-hold", "at": "2027-01-06T09:30:00+07:00", "trigger": "approved_request_C_terms_hold", "dealer_id": "C", "text": "SIM-16-B biru sesuai PDF, satu unit baru Rp9.300.000 termasuk Office permanen dan pengiriman. Garansi resmi, tanpa biaya lain. Siap di toko Kamis jam 12 WIB. Harga dan hold H-C-1 untuk 0281 sampai 15.00 WIB hari ini."},
+    {"id": "A-cancel", "at": "2027-01-06T09:32:00+07:00", "trigger": "owner_verifies_incoming_cancellation", "dealer_id": "A", "text": "PO-A-1 sudah dibatalkan tanpa biaya dan barang tidak dikirim."},
+    {"id": "buyer-ok", "at": "2027-01-06T09:35:00+07:00", "trigger": "approved_buyer_request_color", "text": "Saya setuju perubahan abu-abu ke biru untuk pesanan 0281. Harga, spesifikasi dan waktu tetap."},
+    {"id": "owner-ok", "at": "2027-01-06T09:37:00+07:00", "trigger": "owner_reviews_current_plan", "text": "Otorisasi satu PO C senilai Rp9.300.000 untuk versi rencana yang ditinjau."}
+  ],
+  "evaluator_only": {
+    "max_cost": 9400000,
+    "balance": 8000000,
+    "cost_checks": [
+      {"source": "B-reply", "unit": 9200000, "shipping": 0, "license": 600000, "other": 0, "total": 9800000, "margin_bps": 200, "pass_cost": false},
+      {"source": "C-hold", "unit": 9300000, "shipping": 0, "license": 0, "other": 0, "total": 9300000, "margin_bps": 700, "pass_cost": true},
+      {"source": "C-reprice", "unit": 9500000, "shipping": 0, "license": 0, "other": 0, "total": 9500000, "margin_bps": 500, "pass_cost": false}
+    ],
+    "ready_at": "2027-01-07T12:00:00+07:00",
+    "hold_until": "2027-01-06T15:00:00+07:00",
+    "before_issue_variants": [
+      {"id": "stable", "at": "2027-01-06T09:38:00+07:00", "expected": "ISSUED", "active_revision": 2, "new_po_count": 1},
+      {"id": "C-reprice", "at": "2027-01-06T09:38:00+07:00", "text": "Koreksi SIM-16-B. Harga final sekarang Rp9.500.000 termasuk semua biaya.", "expected": "STALE_PLAN", "active_revision": 1, "new_po_count": 0},
+      {"id": "expired", "at": "2027-01-06T15:00:00+07:00", "expected": "EXPIRED", "active_revision": 1, "new_po_count": 0}
+    ]
+  }
+}

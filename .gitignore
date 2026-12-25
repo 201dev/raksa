@@ -1,0 +1,28 @@
+# Konfigurasi dan data lokal
+.env
+.env.*
+!.env.example
+.convex/
+.vercel/
+playwright/.auth/
+
+# Dependensi dan hasil build
+node_modules/
+dist/
+*.tsbuildinfo
+
+# Hasil pengujian dan cache
+coverage/
+playwright-report/
+test-results/
+*.log
+__pycache__/
+*.pyc
+.DS_Store
+Thumbs.db
+
+# Dokumen referensi lokal dan arsip ekspor
+/software-development.pdf
+/idea.pdf
+/*.zip
+/assets/reza/*.zip
