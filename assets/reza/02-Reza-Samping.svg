@@ -1,0 +1,54 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:inkscape="http://www.inkscape.org/namespaces/inkscape" width="464" height="435" viewBox="-192 -145 464 435" stroke-linejoin="round" stroke-linecap="round">
+<g id="r0047-Reza-side" inkscape:label="Reza-side" transform="translate(0 0)">
+<g id="r0048-Ekor" inkscape:label="Ekor" transform="translate(-4 -3) scale(.95 .97)">
+<path d="M30 186C104 211 126 179 130 129C134 81 164 49 199 57C241 66 251 129 228 178C207 224 154 265 36 214Z" fill="#AD9988" stroke="#19352F" stroke-width="2.55"/>
+<path d="M145 81C179 73 222 97 239 128C242 92 227 62 199 57C177 52 158 62 145 81Z" fill="#443C38" stroke="none" stroke-width="0"/>
+<path d="M131 112Q173 104 229 176Q221 194 204 208Q175 158 128 149Z" fill="#443C38" stroke="none" stroke-width="0"/>
+<path d="M121 173Q155 191 171 229Q152 235 135 235Q124 207 104 191Q115 183 121 173Z" fill="#443C38" stroke="none" stroke-width="0"/>
+<path d="M30 186C104 211 126 179 130 129C134 81 164 49 199 57C241 66 251 129 228 178C207 224 154 265 36 214Z" fill="none" stroke="#19352F" stroke-width="2.55"/>
+</g>
+<g id="r0049-Kaki-side" inkscape:label="Kaki-side" transform="translate(16 239) rotate(0) scale(1)">
+<path d="M-25 -43Q-27 -19 -25 5H25Q27 -19 25 -43Z" fill="#AD9988" stroke="#19352F" stroke-width="2.55"/>
+<path d="M-25 -9C-42 -6 -48 3 -45 12Q-43 20 -30 20H16Q29 20 28 8L25 -9Q1 -2 -25 -9Z" fill="#443C38" stroke="#19352F" stroke-width="2.55"/>
+<path d="M-33 19Q-35 13 -30 9M-21 20Q-23 14 -18 10" fill="none" stroke="#19352F" stroke-width="2"/>
+</g>
+<g id="r0050-Kaki-side" inkscape:label="Kaki-side" transform="translate(-16 244) rotate(0) scale(1)">
+<path d="M-25 -43Q-27 -19 -25 5H25Q27 -19 25 -43Z" fill="#AD9988" stroke="#19352F" stroke-width="2.55"/>
+<path d="M-25 -9C-42 -6 -48 3 -45 12Q-43 20 -30 20H16Q29 20 28 8L25 -9Q1 -2 -25 -9Z" fill="#443C38" stroke="#19352F" stroke-width="2.55"/>
+<path d="M-33 19Q-35 13 -30 9M-21 20Q-23 14 -18 10" fill="none" stroke="#19352F" stroke-width="2"/>
+</g>
+<path d="M-63 170Q-78 225 -9 222Q57 225 67 174Z" fill="#AD9988" stroke="#19352F" stroke-width="2.55"/>
+<g id="r0051-Seragam" inkscape:label="Seragam" transform="translate(0 0)">
+<path d="M-51 69Q-86 113 -72 196Q-9 209 77 196Q73 109 36 70Z" fill="#236B52" stroke="#19352F" stroke-width="2.55"/>
+<path d="M-47 84Q-74 135 -61 197" fill="none" stroke="#F5B84B" stroke-width="3"/>
+<g id="r0052-Parcel" inkscape:label="Parcel" transform="translate(-47 124) rotate(0) scale(0.67)">
+<path d="M0 -13L12 -6V7L0 14L-12 7V-6ZM-12 -6L0 1L12 -6M0 1V14M-6 -9.5L6 -2.5V2" fill="none" stroke="#F5B84B" stroke-width="2.7"/>
+</g>
+<g id="r0053-Lengan" inkscape:label="Lengan" transform="translate(9 -1)">
+<path d="M-22 119Q-22 138 -25 154L15 163Q24 142 21 118Z" fill="#AD9988" stroke="#19352F" stroke-width="2.55"/>
+<path d="M-26 129C-34 80 33 78 25 136Q0 126 -26 129Z" fill="#FFF2D8" stroke="#19352F" stroke-width="2.55"/>
+<path d="M-26 122Q2 119 25 129" fill="none" stroke="#19352F" stroke-width="1.55"/>
+<path d="M-24 146C-35 157 -34 175 -24 177C-16 193 19 187 19 155Q-3 146 -24 146Z" fill="#443C38" stroke="#19352F" stroke-width="2.55"/>
+<path d="M-24 177L-24 170M-12 184L-11 177" fill="none" stroke="#19352F" stroke-width="2"/>
+</g>
+</g>
+<g id="r0054-Kepala" inkscape:label="Kepala" transform="rotate(0)">
+<g id="r0055-Telinga" inkscape:label="Telinga" transform="translate(-44 -54) rotate(-15) scale(1)">
+<path d="M-37 20C-48 -24 -31 -62 -16 -66C3 -71 41 -37 43 0L35 25Z" fill="#AD9988" stroke="#19352F" stroke-width="2.55"/>
+</g>
+<path d="M-103 -26Q-97 -73 -65 -87Q-57 -105 -35 -112L-42 -98Q-23 -109 -10 -105L-18 -94Q73 -97 100 -30Q112 -6 133 0L117 9L139 21L116 32L126 40Q87 87 -12 90Q-85 89 -117 53Q-148 26 -118 16Z" fill="#AD9988" stroke="#19352F" stroke-width="2.55"/>
+<path d="M-113 13Q-99 -49 -58 -36Q-24 -25 -10 8L32 27L15 30L51 44Q26 69 -12 89Q-83 88 -116 52Q-147 26 -113 13Z" fill="#FFF2D8" stroke="none" stroke-width="0"/>
+<path d="M-113 16Q-86 -72 -38 -15L-6 8Q-36 33 -63 28Q-84 13 -113 16" fill="#443C38" stroke="none" stroke-width="0"/>
+<ellipse cx="-76" cy="-1" rx="17" ry="23" transform="rotate(0 -76 -1)" fill="#FFFDF4" stroke="none" stroke-width="2.55"/>
+<ellipse cx="-81" cy="-1" rx="12" ry="19" transform="rotate(0 -81 -1)" fill="#19352F" stroke="none" stroke-width="2.55"/>
+<ellipse cx="-86" cy="-9" rx="3.7" ry="3.7" transform="rotate(0 -86 -9)" fill="#FFFDF4" stroke="none" stroke-width="2.55"/>
+<ellipse cx="-125" cy="23" rx="13" ry="9" transform="rotate(0 -125 23)" fill="#19352F" stroke="none" stroke-width="2.55"/>
+<path d="M-116 53Q-97 58 -87 44" fill="none" stroke="#19352F" stroke-width="3.2"/>
+<g id="r0056-Telinga-profil" inkscape:label="Telinga-profil" transform="translate(0 0)">
+<path d="M11 -45C13 -74 41 -112 61 -109C79 -104 88 -57 80 -35" fill="#AD9988" stroke="#19352F" stroke-width="2.55"/>
+<path d="M21 -47C23 -70 44 -99 58 -97Q76 -83 70 -40Z" fill="#FFF2D8" stroke="none" stroke-width="0"/>
+<path d="M31 -46Q40 -81 56 -84Q66 -70 62 -42Z" fill="#443C38" stroke="none" stroke-width="0"/>
+</g>
+</g>
+</g>
+</svg>

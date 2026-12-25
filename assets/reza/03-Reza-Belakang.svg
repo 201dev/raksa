@@ -1,0 +1,50 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:inkscape="http://www.inkscape.org/namespaces/inkscape" width="464" height="435" viewBox="-227 -145 464 435" stroke-linejoin="round" stroke-linecap="round">
+<g id="r0057-Reza-back" inkscape:label="Reza-back" transform="translate(0 0)">
+<g id="r0058-Kaki-back" inkscape:label="Kaki-back" transform="translate(-42 244) rotate(0) scale(1)">
+<path d="M-25 -43Q-27 -19 -25 5H25Q27 -19 25 -43Z" fill="#AD9988" stroke="#19352F" stroke-width="2.55"/>
+<path d="M-25 -9Q-32 0 -30 11Q-29 20 -15 20H15Q29 20 30 11Q32 0 25 -9Q0 -4 -25 -9Z" fill="#443C38" stroke="#19352F" stroke-width="2.55"/>
+</g>
+<g id="r0059-Kaki-back" inkscape:label="Kaki-back" transform="translate(42 244) rotate(0) scale(1)">
+<path d="M-25 -43Q-27 -19 -25 5H25Q27 -19 25 -43Z" fill="#AD9988" stroke="#19352F" stroke-width="2.55"/>
+<path d="M-25 -9Q-32 0 -30 11Q-29 20 -15 20H15Q29 20 30 11Q32 0 25 -9Q0 -4 -25 -9Z" fill="#443C38" stroke="#19352F" stroke-width="2.55"/>
+</g>
+<path d="M-82 174Q-87 205 -63 216Q0 235 63 216Q87 205 82 174Z" fill="#AD9988" stroke="#19352F" stroke-width="2.55"/>
+<g id="r0060-Lengan" inkscape:label="Lengan" transform="translate(0 0)">
+<path d="M-116 124Q-125 144 -121 167L-85 168L-79 119Z" fill="#AD9988" stroke="#19352F" stroke-width="2.55"/>
+<path d="M-121 130Q-115 96 -75 91L-65 129L-86 141Q-103 132 -121 130Z" fill="#FFF2D8" stroke="#19352F" stroke-width="2.55"/>
+<path d="M-119 123Q-99 126 -84 134" fill="none" stroke="#19352F" stroke-width="1.55"/>
+<path d="M-121 148Q-131 166 -119 179Q-105 191 -87 179L-85 155Q-99 148 -121 148Z" fill="#443C38" stroke="#19352F" stroke-width="2.55"/>
+<path d="M-111 183Q-115 179 -114 174M-99 184L-101 176" fill="none" stroke="#19352F" stroke-width="1.95"/>
+</g>
+<g id="r0061-Lengan" inkscape:label="Lengan" transform="scale(-1 1)">
+<path d="M-116 124Q-125 144 -121 167L-85 168L-79 119Z" fill="#AD9988" stroke="#19352F" stroke-width="2.55"/>
+<path d="M-121 130Q-115 96 -75 91L-65 129L-86 141Q-103 132 -121 130Z" fill="#FFF2D8" stroke="#19352F" stroke-width="2.55"/>
+<path d="M-119 123Q-99 126 -84 134" fill="none" stroke="#19352F" stroke-width="1.55"/>
+<path d="M-121 148Q-131 166 -119 179Q-105 191 -87 179L-85 155Q-99 148 -121 148Z" fill="#443C38" stroke="#19352F" stroke-width="2.55"/>
+<path d="M-111 183Q-115 179 -114 174M-99 184L-101 176" fill="none" stroke="#19352F" stroke-width="1.95"/>
+</g>
+<g id="r0062-Seragam" inkscape:label="Seragam" transform="translate(0 0)">
+<path d="M-54 68Q-99 105 -88 196Q-58 206 0 196Q58 206 88 196Q99 105 54 68Z" fill="#236B52" stroke="#19352F" stroke-width="2.55"/>
+<g id="r0063-Parcel" inkscape:label="Parcel" transform="translate(0 130) rotate(0) scale(1.8)">
+<path d="M0 -13L12 -6V7L0 14L-12 7V-6ZM-12 -6L0 1L12 -6M0 1V14M-6 -9.5L6 -2.5V2" fill="none" stroke="#A8D5BA" stroke-width="2.7"/>
+</g>
+<path d="M-88 184Q0 197 88 184" fill="none" stroke="#A8D5BA" stroke-width="2"/>
+</g>
+<g id="r0064-Ekor-belakang" inkscape:label="Ekor-belakang" transform="translate(0 0)">
+<path d="M28 217Q31 251 -6 254C-80 259 -146 223 -158 158C-170 90 -113 71 -87 112C-64 148 -90 195 -9 195Q22 195 28 217Z" fill="#AD9988" stroke="#19352F" stroke-width="2.55"/>
+<path d="M-158 158C-170 90 -113 71 -87 112Q-135 105 -158 158" fill="#443C38" stroke="none" stroke-width="0"/>
+<path d="M-145 191Q-127 145 -80 137Q-79 155 -69 168Q-101 171 -121 219Z" fill="#443C38" stroke="none" stroke-width="0"/>
+<path d="M-86 240Q-82 204 -52 184Q-39 193 -21 194Q-45 215 -44 251Z" fill="#443C38" stroke="none" stroke-width="0"/>
+<path d="M28 217Q31 251 -6 254C-80 259 -146 223 -158 158C-170 90 -113 71 -87 112C-64 148 -90 195 -9 195Q22 195 28 217Z" fill="none" stroke="#19352F" stroke-width="2.55"/>
+</g>
+<g id="r0065-Kepala" inkscape:label="Kepala" transform="rotate(0)">
+<g id="r0066-Telinga" inkscape:label="Telinga" transform="translate(-93 -60) rotate(-22) scale(1)">
+<path d="M-37 20C-48 -24 -31 -62 -16 -66C3 -71 41 -37 43 0L35 25Z" fill="#AD9988" stroke="#19352F" stroke-width="2.55"/>
+</g>
+<g id="r0067-Telinga" inkscape:label="Telinga" transform="translate(90 -60) rotate(22) scale(1)">
+<path d="M-37 20C-48 -24 -31 -62 -16 -66C3 -71 41 -37 43 0L35 25Z" fill="#AD9988" stroke="#19352F" stroke-width="2.55"/>
+</g>
+<path d="M-118 -28C-106 -74 -69 -95 -25 -99Q-18 -111 2 -118L-3 -104Q15 -115 31 -110L21 -100Q97 -95 118 -28Q129 -6 149 -1Q147 8 132 14L154 26Q146 40 124 43L135 51Q106 85 0 91Q-106 85 -135 51L-124 43Q-146 40 -154 26L-132 14Q-147 8 -149 -1Q-129 -6 -118 -28Z" fill="#AD9988" stroke="#19352F" stroke-width="2.55"/>
+</g>
+</g>
+</svg>

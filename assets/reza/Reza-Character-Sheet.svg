@@ -1,0 +1,962 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:inkscape="http://www.inkscape.org/namespaces/inkscape" width="1440" height="2140" viewBox="0 0 1440 2140" stroke-linejoin="round" stroke-linecap="round">
+<rect x="0" y="0" width="1440" height="2140" rx="0" fill="#FAF8F2" stroke="none" stroke-width="2.55"/>
+<g id="r0199-Banner" inkscape:label="Banner" transform="translate(0 0)">
+<rect x="36" y="36" width="1368" height="556" rx="52" fill="#236B52" stroke="none" stroke-width="2.55"/>
+<g id="r0200-Spark" inkscape:label="Spark" transform="translate(648 141) rotate(0) scale(0.85)">
+<path d="M0 -24 Q3 -3 18 0 Q3 3 0 24 Q-3 3 -18 0 Q-3 -3 0 -24" fill="#F5B84B" stroke="none" stroke-width="0"/>
+</g>
+<g id="r0201-Spark" inkscape:label="Spark" transform="translate(1306 153) rotate(0) scale(1.25)">
+<path d="M0 -24 Q3 -3 18 0 Q3 3 0 24 Q-3 3 -18 0 Q-3 -3 0 -24" fill="#F5B84B" stroke="none" stroke-width="0"/>
+</g>
+<g id="r0202-Spark" inkscape:label="Spark" transform="translate(1342 200) rotate(0) scale(0.5)">
+<path d="M0 -24 Q3 -3 18 0 Q3 3 0 24 Q-3 3 -18 0 Q-3 -3 0 -24" fill="#F5B84B" stroke="none" stroke-width="0"/>
+</g>
+<g id="r0203-Spark" inkscape:label="Spark" transform="translate(137 431) rotate(0) scale(0.6)">
+<path d="M0 -24 Q3 -3 18 0 Q3 3 0 24 Q-3 3 -18 0 Q-3 -3 0 -24" fill="#F5B84B" stroke="none" stroke-width="0"/>
+</g>
+<g id="r0204-Spark" inkscape:label="Spark" transform="translate(562 162) rotate(0) scale(0.75)">
+<path d="M0 -24 Q3 -3 18 0 Q3 3 0 24 Q-3 3 -18 0 Q-3 -3 0 -24" fill="#F5B84B" stroke="none" stroke-width="0"/>
+</g>
+<g id="r0205-Parcel" inkscape:label="Parcel" transform="translate(133 129) rotate(0) scale(1.6)">
+<path d="M0 -13L12 -6V7L0 14L-12 7V-6ZM-12 -6L0 1L12 -6M0 1V14M-6 -9.5L6 -2.5V2" fill="none" stroke="#F5B84B" stroke-width="2.7"/>
+</g>
+<text x="173" y="142" font-family="Nunito, DejaVu Sans, sans-serif" font-size="36" font-weight="850" letter-spacing="6" text-anchor="start" fill="#FFFDF4">RAKSA</text>
+<g id="r0206-Reza-lettering" inkscape:label="Reza-lettering" transform="translate(121 252) rotate(-6) scale(1.12)">
+<path d="M-12 15Q26 -18 88 -8C159 6 107 65 23 69M43 0L12 133M36 68Q70 128 117 143" fill="none" stroke="#FFF2D8" stroke-width="32"/>
+<path d="M119 89C198 83 186 29 157 43C114 57 88 169 190 111" fill="none" stroke="#FFF2D8" stroke-width="27"/>
+<path d="M213 49Q243 41 282 44L207 123Q252 112 286 121" fill="none" stroke="#FFF2D8" stroke-width="27"/>
+<path d="M385 48C342 8 276 111 317 123Q346 129 385 51Q355 141 404 112" fill="none" stroke="#FFF2D8" stroke-width="27"/>
+<path d="M148 176Q239 140 399 153C425 155 421 175 405 173Q296 157 148 176" fill="#F5B84B" stroke="none" stroke-width="0"/>
+</g>
+<text x="120" y="492" font-family="Nunito, DejaVu Sans, sans-serif" font-size="31" font-weight="650" letter-spacing="0" text-anchor="start" fill="#FFF2D8">Si rakun penjaga pesanan</text>
+<g id="r0207-Surprise" inkscape:label="Surprise" transform="translate(737 286) rotate(-7) scale(1)">
+<path d="M-10 0L-31 -4M-3 -13L-23 -30M10 -22L5 -42" fill="none" stroke="#F5B84B" stroke-width="7"/>
+</g>
+<g id="r0208-Surprise" inkscape:label="Surprise" transform="translate(811 551) rotate(-40) scale(1)">
+<path d="M-10 0L-31 -4M-3 -13L-23 -30M10 -22L5 -42" fill="none" stroke="#F5B84B" stroke-width="7"/>
+</g>
+<ellipse cx="960" cy="629" rx="183" ry="12" transform="rotate(0 960 629)" fill="#A8D5BA" stroke="none" stroke-width="2.55"/>
+<g id="r0209-Pose-utama" inkscape:label="Pose-utama" transform="translate(984 252) rotate(5) scale(1.36)">
+<g id="r0000-Reza-Hero" inkscape:label="Reza-Hero" transform="translate(0 0)">
+<g id="r0001-Ekor" inkscape:label="Ekor" transform="translate(18 -75) rotate(-12 153 105) scale(1.08 1.08)">
+<path d="M30 186C104 211 126 179 130 129C134 81 164 49 199 57C241 66 251 129 228 178C207 224 154 265 36 214Z" fill="#AD9988" stroke="#19352F" stroke-width="2.55"/>
+<path d="M145 81C179 73 222 97 239 128C242 92 227 62 199 57C177 52 158 62 145 81Z" fill="#443C38" stroke="none" stroke-width="0"/>
+<path d="M131 112Q173 104 229 176Q221 194 204 208Q175 158 128 149Z" fill="#443C38" stroke="none" stroke-width="0"/>
+<path d="M121 173Q155 191 171 229Q152 235 135 235Q124 207 104 191Q115 183 121 173Z" fill="#443C38" stroke="none" stroke-width="0"/>
+<path d="M30 186C104 211 126 179 130 129C134 81 164 49 199 57C241 66 251 129 228 178C207 224 154 265 36 214Z" fill="none" stroke="#19352F" stroke-width="2.55"/>
+</g>
+<g id="r0002-Langkah" inkscape:label="Langkah" transform="translate(48 245) rotate(-5) scale(1)">
+<g id="r0003-Kaki-front" inkscape:label="Kaki-front" transform="translate(0 0) rotate(0) scale(1)">
+<path d="M-25 -43Q-27 -19 -25 5H25Q27 -19 25 -43Z" fill="#AD9988" stroke="#19352F" stroke-width="2.55"/>
+<path d="M-26 -10C-34 -4 -37 9 -30 16Q-25 21 0 21Q25 21 30 16C37 9 34 -4 26 -10Q0 -16 -26 -10Z" fill="#443C38" stroke="#19352F" stroke-width="2.55"/>
+<path d="M-10 20Q-12 14 -9 10M10 20Q12 14 9 10" fill="none" stroke="#19352F" stroke-width="2"/>
+</g>
+</g>
+<path d="M-74 160Q-93 227 -33 222Q-1 224 64 212L71 170Z" fill="#AD9988" stroke="#19352F" stroke-width="2.55"/>
+<g id="r0004-Semangat" inkscape:label="Semangat" transform="translate(-18 10)">
+<path d="M-109 95Q-129 81 -135 62L-167 78Q-162 108 -133 128L-109 120Z" fill="#AD9988" stroke="#19352F" stroke-width="2.55"/>
+<path d="M-37 69Q-85 105 -110 89Q-131 100 -135 129Q-110 149 -70 141Z" fill="#FFF2D8" stroke="#19352F" stroke-width="2.55"/>
+<path d="M-103 92Q-124 107 -127 134" fill="none" stroke="#19352F" stroke-width="1.65"/>
+<g id="r0005-Kepalan" inkscape:label="Kepalan" transform="translate(-155 65) rotate(-20) scale(0.93)">
+<path d="M-30 -8C-31 -19 -25 -26 -16 -25C-12 -34 -1 -35 5 -28C12 -32 23 -26 22 -14L21 -9C35 -7 36 5 30 16C25 26 15 31 0 31C-20 31 -33 16 -30 -8Z" fill="#443C38" stroke="#19352F" stroke-width="2.55"/>
+<path d="M21 -9Q11 -12 2 -5C-8 2 0 14 9 9L15 6M-16 -25L-15 -14M5 -28L6 -17" fill="none" stroke="#19352F" stroke-width="2.2"/>
+</g>
+</g>
+<g id="r0006-Lengan-kanan" inkscape:label="Lengan-kanan" transform="translate(0 8) scale(.88)">
+<path d="M86 103C131 80 198 106 201 155C204 187 184 198 153 202L118 173Z" fill="#AD9988" stroke="#19352F" stroke-width="2.55"/>
+<path d="M53 84Q95 73 138 100L122 155L68 140Z" fill="#FFF2D8" stroke="#19352F" stroke-width="2.55"/>
+</g>
+<g id="r0007-Seragam" inkscape:label="Seragam" transform="translate(0 0)">
+<path d="M-54 68Q-99 105 -88 196Q-58 206 0 196Q58 206 88 196Q99 105 54 68Z" fill="#236B52" stroke="#19352F" stroke-width="2.55"/>
+<g id="r0008-Rompi" inkscape:label="Rompi" transform="translate(0 0) rotate(0) scale(1)">
+<path d="M-17 76Q-6 121 -12 197H12Q6 121 17 76Z" fill="#FFF2D8" stroke="#19352F" stroke-width="2.55"/>
+<path d="M-24 82Q-14 120 -20 195M24 82Q14 120 20 195" fill="none" stroke="#F5B84B" stroke-width="3"/>
+<g id="r0009-Parcel" inkscape:label="Parcel" transform="translate(52 120) rotate(0) scale(0.92)">
+<path d="M0 -13L12 -6V7L0 14L-12 7V-6ZM-12 -6L0 1L12 -6M0 1V14M-6 -9.5L6 -2.5V2" fill="none" stroke="#F5B84B" stroke-width="2.7"/>
+</g>
+<rect x="32" y="147" width="44" height="37" rx="9" fill="#236B52" stroke="#19352F" stroke-width="2"/>
+<path d="M33 158H75" fill="none" stroke="#19352F" stroke-width="2"/>
+<rect x="-76" y="147" width="44" height="37" rx="9" fill="#236B52" stroke="#19352F" stroke-width="2"/>
+<path d="M-75 158H-33" fill="none" stroke="#19352F" stroke-width="2"/>
+</g>
+</g>
+<g id="r0010-Telapak" inkscape:label="Telapak" transform="translate(-55 217) rotate(-12) scale(0.78)">
+<ellipse cx="0" cy="0" rx="50" ry="63" transform="rotate(0 0 0)" fill="#AD9988" stroke="#19352F" stroke-width="2.55"/>
+<ellipse cx="-4" cy="3" rx="45" ry="58" transform="rotate(0 -4 3)" fill="#443C38" stroke="#19352F" stroke-width="2.55"/>
+<ellipse cx="-5" cy="15" rx="22" ry="24" transform="rotate(0 -5 15)" fill="#AD9988" stroke="none" stroke-width="2.55"/>
+<ellipse cx="-26" cy="-15" rx="7.5" ry="11" transform="rotate(-25 -26 -15)" fill="#AD9988" stroke="none" stroke-width="2.55"/>
+<ellipse cx="-8" cy="-29" rx="7.5" ry="11" transform="rotate(0 -8 -29)" fill="#AD9988" stroke="none" stroke-width="2.55"/>
+<ellipse cx="14" cy="-21" rx="7.5" ry="11" transform="rotate(25 14 -21)" fill="#AD9988" stroke="none" stroke-width="2.55"/>
+</g>
+<g id="r0011-Kepala" inkscape:label="Kepala" transform="rotate(-7)">
+<g id="r0012-Telinga" inkscape:label="Telinga" transform="translate(-93 -60) rotate(-22) scale(1)">
+<path d="M-37 20C-48 -24 -31 -62 -16 -66C3 -71 41 -37 43 0L35 25Z" fill="#AD9988" stroke="#19352F" stroke-width="2.55"/>
+<path d="M-28 10C-32 -25 -20 -53 -11 -52C2 -48 29 -23 32 6Z" fill="#FFF2D8" stroke="none" stroke-width="0"/>
+<path d="M-19 10Q-21 -27 -10 -39Q9 -26 21 7Z" fill="#443C38" stroke="none" stroke-width="0"/>
+</g>
+<g id="r0013-Telinga" inkscape:label="Telinga" transform="translate(90 -60) rotate(22) scale(1)">
+<path d="M-37 20C-48 -24 -31 -62 -16 -66C3 -71 41 -37 43 0L35 25Z" fill="#AD9988" stroke="#19352F" stroke-width="2.55"/>
+<path d="M-28 10C-32 -25 -20 -53 -11 -52C2 -48 29 -23 32 6Z" fill="#FFF2D8" stroke="none" stroke-width="0"/>
+<path d="M-19 10Q-21 -27 -10 -39Q9 -26 21 7Z" fill="#443C38" stroke="none" stroke-width="0"/>
+</g>
+<path d="M-118 -28C-106 -74 -69 -95 -25 -99Q-18 -111 2 -118L-3 -104Q15 -115 31 -110L21 -100Q97 -95 118 -28Q129 -6 149 -1Q147 8 132 14L154 26Q146 40 124 43L135 51Q106 85 0 91Q-106 85 -135 51L-124 43Q-146 40 -154 26L-132 14Q-147 8 -149 -1Q-129 -6 -118 -28Z" fill="#AD9988" stroke="#19352F" stroke-width="2.55"/>
+<path d="M-151 26Q-125 18 -90 -19Q-51 -56 -22 -19L0 3L22 -19Q51 -56 90 -19Q125 18 151 26Q142 39 121 43L133 51Q106 84 0 90Q-106 84 -133 51L-121 43Q-142 39 -151 26" fill="#FFF2D8" stroke="none" stroke-width="0"/>
+<g id="r0014-Topeng" inkscape:label="Topeng" transform="scale(-1 1)">
+<path d="M4 9Q19 -40 52 -36C81 -35 92 -5 122 3C101 38 69 40 40 22Q17 10 4 9" fill="#443C38" stroke="none" stroke-width="0"/>
+</g>
+<g id="r0015-Topeng" inkscape:label="Topeng" transform="scale(1 1)">
+<path d="M4 9Q19 -40 52 -36C81 -35 92 -5 122 3C101 38 69 40 40 22Q17 10 4 9" fill="#443C38" stroke="none" stroke-width="0"/>
+</g>
+<path d="M-118 -28C-106 -74 -69 -95 -25 -99Q-18 -111 2 -118L-3 -104Q15 -115 31 -110L21 -100Q97 -95 118 -28Q129 -6 149 -1Q147 8 132 14L154 26Q146 40 124 43L135 51Q106 85 0 91Q-106 85 -135 51L-124 43Q-146 40 -154 26L-132 14Q-147 8 -149 -1Q-129 -6 -118 -28Z" fill="none" stroke="#19352F" stroke-width="2.55"/>
+<g id="r0016-Mata-Kiri" inkscape:label="Mata-Kiri" transform="translate(-49 0)">
+<path d="M-18 5Q-2 -16 18 5" fill="none" stroke="#FFF2D8" stroke-width="5"/>
+<g id="r0017-Alis" inkscape:label="Alis" transform="scale(-1 1)">
+<path d="M-17 -32Q-13 -45 -2 -44Q13 -43 18 -34Q2 -39 -17 -32" fill="#FFF2D8" stroke="none" stroke-width="0"/>
+</g>
+</g>
+<g id="r0018-Mata-Kanan" inkscape:label="Mata-Kanan" transform="translate(49 0)">
+<path d="M-18 5Q-2 -16 18 5" fill="none" stroke="#FFF2D8" stroke-width="5"/>
+<g id="r0019-Alis" inkscape:label="Alis" transform="scale(1 1)">
+<path d="M-17 -32Q-13 -45 -2 -44Q13 -43 18 -34Q2 -39 -17 -32" fill="#FFF2D8" stroke="none" stroke-width="0"/>
+</g>
+</g>
+<g id="r0020-Moncong" inkscape:label="Moncong" transform="translate(0 0)">
+<path d="M-14 21C-12 12 12 12 14 21C15 26 6 33 0 33C-6 33 -15 26 -14 21" fill="#19352F" stroke="none" stroke-width="0"/>
+<path d="M-36 35Q1 50 36 35C29 83 -24 84 -36 35Z" fill="#19352F" stroke="#19352F" stroke-width="2.55"/>
+<path d="M-23 57Q-1 41 23 57Q2 81 -23 57Z" fill="#ED865D" stroke="none" stroke-width="0"/>
+<path d="M-25 40L-18 48L-13 42Z M25 40L18 48L13 42Z" fill="#FFFDF4" stroke="none" stroke-width="0"/>
+<g id="r0021-Pipi" inkscape:label="Pipi" transform="scale(-1 1)">
+<path d="M48 45L53 39M57 46L62 40M66 45L71 39" fill="none" stroke="#ED865D" stroke-width="3.3"/>
+</g>
+<g id="r0022-Pipi" inkscape:label="Pipi" transform="scale(1 1)">
+<path d="M48 45L53 39M57 46L62 40M66 45L71 39" fill="none" stroke="#ED865D" stroke-width="3.3"/>
+</g>
+</g>
+</g>
+<g id="r0023-Daftar-pesanan" inkscape:label="Daftar-pesanan" transform="translate(111 149) rotate(9) scale(.89)">
+<rect x="-52" y="-68" width="104" height="135" rx="10" fill="#F5B84B" stroke="#19352F" stroke-width="2.55"/>
+<rect x="-43" y="-58" width="86" height="114" rx="5" fill="#FFFDF4" stroke="#19352F" stroke-width="1.8"/>
+<path d="M-23 -50V-65H-9C-9 -81 9 -81 9 -65H23V-50Z" fill="#A8D5BA" stroke="#19352F" stroke-width="2.55"/>
+<ellipse cx="0" cy="-67" rx="2.6" ry="2.6" transform="rotate(0 0 -67)" fill="#19352F" stroke="none" stroke-width="2.55"/>
+<g id="r0024-Centang" inkscape:label="Centang" transform="translate(0 -25) rotate(0) scale(1)">
+<rect x="-32" y="-9" width="18" height="18" rx="4" fill="#236B52" stroke="none" stroke-width="2.55"/>
+<path d="M-28 0L-24 4L-17 -4" fill="none" stroke="#FFFDF4" stroke-width="2.6"/>
+<path d="M-4 0H25" fill="none" stroke="#19352F" stroke-width="3"/>
+</g>
+<g id="r0025-Centang" inkscape:label="Centang" transform="translate(0 4) rotate(0) scale(1)">
+<rect x="-32" y="-9" width="18" height="18" rx="4" fill="#236B52" stroke="none" stroke-width="2.55"/>
+<path d="M-28 0L-24 4L-17 -4" fill="none" stroke="#FFFDF4" stroke-width="2.6"/>
+<path d="M-4 0H25" fill="none" stroke="#19352F" stroke-width="3"/>
+</g>
+<g id="r0026-Centang" inkscape:label="Centang" transform="translate(0 33) rotate(0) scale(1)">
+<rect x="-32" y="-9" width="18" height="18" rx="4" fill="#236B52" stroke="none" stroke-width="2.55"/>
+<path d="M-28 0L-24 4L-17 -4" fill="none" stroke="#FFFDF4" stroke-width="2.6"/>
+<path d="M-4 0H25" fill="none" stroke="#19352F" stroke-width="3"/>
+</g>
+<g id="r0027-Genggam-papan" inkscape:label="Genggam-papan" transform="translate(0 0)">
+<path d="M52 -16C70 -14 76 -1 73 12Q70 33 52 37L40 37C30 37 25 33 26 24C18 21 16 12 22 7C17 -1 22 -9 30 -10Q33 -19 52 -16Z" fill="#443C38" stroke="#19352F" stroke-width="2.55"/>
+<path d="M30 -10Q37 -12 46 -9M22 7Q31 4 43 7M26 24Q34 21 43 24" fill="none" stroke="#19352F" stroke-width="2.2"/>
+</g>
+</g>
+</g>
+
+</g>
+</g>
+<g id="r0210-Bagian-01" inkscape:label="Bagian-01" transform="translate(0 0)">
+<rect x="64" y="680" width="64" height="43" rx="21" fill="#236B52" stroke="none" stroke-width="2.55"/>
+<text x="96" y="710" font-family="Nunito, DejaVu Sans, sans-serif" font-size="23" font-weight="700" letter-spacing="0" text-anchor="middle" fill="#FFFDF4">01</text>
+<text x="150" y="711" font-family="Nunito, DejaVu Sans, sans-serif" font-size="34" font-weight="800" letter-spacing="-1" text-anchor="start" fill="#19352F">Turnaround view</text>
+<path d="M510 699H1370" fill="none" stroke="#A8D5BA" stroke-width="2"/>
+</g>
+<path d="M65 777H1375" stroke="#C9D9CD" stroke-width="1.6" stroke-dasharray="10 10"/>
+<path d="M65 901H1375" stroke="#C9D9CD" stroke-width="1.6" stroke-dasharray="10 10"/>
+<path d="M65 989H1375" stroke="#C9D9CD" stroke-width="1.6" stroke-dasharray="10 10"/>
+<path d="M65 1122H1375" stroke="#C9D9CD" stroke-width="1.6" stroke-dasharray="10 10"/>
+<g id="r0211-front" inkscape:label="front" transform="translate(169 892) rotate(0) scale(0.87)">
+<g id="r0028-Reza-front" inkscape:label="Reza-front" transform="translate(0 0)">
+<g id="r0029-Ekor" inkscape:label="Ekor" transform="translate(24 -6) scale(.94 .94)">
+<path d="M30 186C104 211 126 179 130 129C134 81 164 49 199 57C241 66 251 129 228 178C207 224 154 265 36 214Z" fill="#AD9988" stroke="#19352F" stroke-width="2.55"/>
+<path d="M145 81C179 73 222 97 239 128C242 92 227 62 199 57C177 52 158 62 145 81Z" fill="#443C38" stroke="none" stroke-width="0"/>
+<path d="M131 112Q173 104 229 176Q221 194 204 208Q175 158 128 149Z" fill="#443C38" stroke="none" stroke-width="0"/>
+<path d="M121 173Q155 191 171 229Q152 235 135 235Q124 207 104 191Q115 183 121 173Z" fill="#443C38" stroke="none" stroke-width="0"/>
+<path d="M30 186C104 211 126 179 130 129C134 81 164 49 199 57C241 66 251 129 228 178C207 224 154 265 36 214Z" fill="none" stroke="#19352F" stroke-width="2.55"/>
+</g>
+<g id="r0030-Kaki-front" inkscape:label="Kaki-front" transform="translate(-42 244) rotate(0) scale(1)">
+<path d="M-25 -43Q-27 -19 -25 5H25Q27 -19 25 -43Z" fill="#AD9988" stroke="#19352F" stroke-width="2.55"/>
+<path d="M-26 -10C-34 -4 -37 9 -30 16Q-25 21 0 21Q25 21 30 16C37 9 34 -4 26 -10Q0 -16 -26 -10Z" fill="#443C38" stroke="#19352F" stroke-width="2.55"/>
+<path d="M-10 20Q-12 14 -9 10M10 20Q12 14 9 10" fill="none" stroke="#19352F" stroke-width="2"/>
+</g>
+<g id="r0031-Kaki-front" inkscape:label="Kaki-front" transform="translate(42 244) rotate(0) scale(1)">
+<path d="M-25 -43Q-27 -19 -25 5H25Q27 -19 25 -43Z" fill="#AD9988" stroke="#19352F" stroke-width="2.55"/>
+<path d="M-26 -10C-34 -4 -37 9 -30 16Q-25 21 0 21Q25 21 30 16C37 9 34 -4 26 -10Q0 -16 -26 -10Z" fill="#443C38" stroke="#19352F" stroke-width="2.55"/>
+<path d="M-10 20Q-12 14 -9 10M10 20Q12 14 9 10" fill="none" stroke="#19352F" stroke-width="2"/>
+</g>
+<path d="M-82 174Q-87 205 -63 216Q0 235 63 216Q87 205 82 174Z" fill="#AD9988" stroke="#19352F" stroke-width="2.55"/>
+<g id="r0032-Lengan" inkscape:label="Lengan" transform="translate(0 0)">
+<path d="M-116 124Q-125 144 -121 167L-85 168L-79 119Z" fill="#AD9988" stroke="#19352F" stroke-width="2.55"/>
+<path d="M-121 130Q-115 96 -75 91L-65 129L-86 141Q-103 132 -121 130Z" fill="#FFF2D8" stroke="#19352F" stroke-width="2.55"/>
+<path d="M-119 123Q-99 126 -84 134" fill="none" stroke="#19352F" stroke-width="1.55"/>
+<path d="M-121 148Q-131 166 -119 179Q-105 191 -87 179L-85 155Q-99 148 -121 148Z" fill="#443C38" stroke="#19352F" stroke-width="2.55"/>
+<path d="M-111 183Q-115 179 -114 174M-99 184L-101 176" fill="none" stroke="#19352F" stroke-width="1.95"/>
+</g>
+<g id="r0033-Lengan" inkscape:label="Lengan" transform="scale(-1 1)">
+<path d="M-116 124Q-125 144 -121 167L-85 168L-79 119Z" fill="#AD9988" stroke="#19352F" stroke-width="2.55"/>
+<path d="M-121 130Q-115 96 -75 91L-65 129L-86 141Q-103 132 -121 130Z" fill="#FFF2D8" stroke="#19352F" stroke-width="2.55"/>
+<path d="M-119 123Q-99 126 -84 134" fill="none" stroke="#19352F" stroke-width="1.55"/>
+<path d="M-121 148Q-131 166 -119 179Q-105 191 -87 179L-85 155Q-99 148 -121 148Z" fill="#443C38" stroke="#19352F" stroke-width="2.55"/>
+<path d="M-111 183Q-115 179 -114 174M-99 184L-101 176" fill="none" stroke="#19352F" stroke-width="1.95"/>
+</g>
+<g id="r0034-Seragam" inkscape:label="Seragam" transform="translate(0 0)">
+<path d="M-54 68Q-99 105 -88 196Q-58 206 0 196Q58 206 88 196Q99 105 54 68Z" fill="#236B52" stroke="#19352F" stroke-width="2.55"/>
+<g id="r0035-Rompi" inkscape:label="Rompi" transform="translate(0 0) rotate(0) scale(1)">
+<path d="M-17 76Q-6 121 -12 197H12Q6 121 17 76Z" fill="#FFF2D8" stroke="#19352F" stroke-width="2.55"/>
+<path d="M-24 82Q-14 120 -20 195M24 82Q14 120 20 195" fill="none" stroke="#F5B84B" stroke-width="3"/>
+<g id="r0036-Parcel" inkscape:label="Parcel" transform="translate(52 120) rotate(0) scale(0.92)">
+<path d="M0 -13L12 -6V7L0 14L-12 7V-6ZM-12 -6L0 1L12 -6M0 1V14M-6 -9.5L6 -2.5V2" fill="none" stroke="#F5B84B" stroke-width="2.7"/>
+</g>
+<rect x="32" y="147" width="44" height="37" rx="9" fill="#236B52" stroke="#19352F" stroke-width="2"/>
+<path d="M33 158H75" fill="none" stroke="#19352F" stroke-width="2"/>
+<rect x="-76" y="147" width="44" height="37" rx="9" fill="#236B52" stroke="#19352F" stroke-width="2"/>
+<path d="M-75 158H-33" fill="none" stroke="#19352F" stroke-width="2"/>
+</g>
+</g>
+<g id="r0037-Kepala" inkscape:label="Kepala" transform="rotate(0)">
+<g id="r0038-Telinga" inkscape:label="Telinga" transform="translate(-93 -60) rotate(-22) scale(1)">
+<path d="M-37 20C-48 -24 -31 -62 -16 -66C3 -71 41 -37 43 0L35 25Z" fill="#AD9988" stroke="#19352F" stroke-width="2.55"/>
+<path d="M-28 10C-32 -25 -20 -53 -11 -52C2 -48 29 -23 32 6Z" fill="#FFF2D8" stroke="none" stroke-width="0"/>
+<path d="M-19 10Q-21 -27 -10 -39Q9 -26 21 7Z" fill="#443C38" stroke="none" stroke-width="0"/>
+</g>
+<g id="r0039-Telinga" inkscape:label="Telinga" transform="translate(90 -60) rotate(22) scale(1)">
+<path d="M-37 20C-48 -24 -31 -62 -16 -66C3 -71 41 -37 43 0L35 25Z" fill="#AD9988" stroke="#19352F" stroke-width="2.55"/>
+<path d="M-28 10C-32 -25 -20 -53 -11 -52C2 -48 29 -23 32 6Z" fill="#FFF2D8" stroke="none" stroke-width="0"/>
+<path d="M-19 10Q-21 -27 -10 -39Q9 -26 21 7Z" fill="#443C38" stroke="none" stroke-width="0"/>
+</g>
+<path d="M-118 -28C-106 -74 -69 -95 -25 -99Q-18 -111 2 -118L-3 -104Q15 -115 31 -110L21 -100Q97 -95 118 -28Q129 -6 149 -1Q147 8 132 14L154 26Q146 40 124 43L135 51Q106 85 0 91Q-106 85 -135 51L-124 43Q-146 40 -154 26L-132 14Q-147 8 -149 -1Q-129 -6 -118 -28Z" fill="#AD9988" stroke="#19352F" stroke-width="2.55"/>
+<path d="M-151 26Q-125 18 -90 -19Q-51 -56 -22 -19L0 3L22 -19Q51 -56 90 -19Q125 18 151 26Q142 39 121 43L133 51Q106 84 0 90Q-106 84 -133 51L-121 43Q-142 39 -151 26" fill="#FFF2D8" stroke="none" stroke-width="0"/>
+<g id="r0040-Topeng" inkscape:label="Topeng" transform="scale(-1 1)">
+<path d="M4 9Q19 -40 52 -36C81 -35 92 -5 122 3C101 38 69 40 40 22Q17 10 4 9" fill="#443C38" stroke="none" stroke-width="0"/>
+</g>
+<g id="r0041-Topeng" inkscape:label="Topeng" transform="scale(1 1)">
+<path d="M4 9Q19 -40 52 -36C81 -35 92 -5 122 3C101 38 69 40 40 22Q17 10 4 9" fill="#443C38" stroke="none" stroke-width="0"/>
+</g>
+<path d="M-118 -28C-106 -74 -69 -95 -25 -99Q-18 -111 2 -118L-3 -104Q15 -115 31 -110L21 -100Q97 -95 118 -28Q129 -6 149 -1Q147 8 132 14L154 26Q146 40 124 43L135 51Q106 85 0 91Q-106 85 -135 51L-124 43Q-146 40 -154 26L-132 14Q-147 8 -149 -1Q-129 -6 -118 -28Z" fill="none" stroke="#19352F" stroke-width="2.55"/>
+<g id="r0042-Mata-Kiri" inkscape:label="Mata-Kiri" transform="translate(-49 0)">
+<ellipse cx="0" cy="0" rx="20" ry="23" transform="rotate(0 0 0)" fill="#FFFDF4" stroke="none" stroke-width="2.55"/>
+<ellipse cx="5" cy="1" rx="15" ry="19" transform="rotate(0 5 1)" fill="#19352F" stroke="none" stroke-width="2.55"/>
+<ellipse cx="0" cy="-6" rx="4.2" ry="4.2" transform="rotate(0 0 -6)" fill="#FFFDF4" stroke="none" stroke-width="2.55"/>
+<g id="r0043-Alis" inkscape:label="Alis" transform="scale(-1 1)">
+<path d="M-17 -32Q-13 -45 -2 -44Q13 -43 18 -34Q2 -39 -17 -32" fill="#FFF2D8" stroke="none" stroke-width="0"/>
+</g>
+</g>
+<g id="r0044-Mata-Kanan" inkscape:label="Mata-Kanan" transform="translate(49 0)">
+<ellipse cx="0" cy="0" rx="20" ry="23" transform="rotate(0 0 0)" fill="#FFFDF4" stroke="none" stroke-width="2.55"/>
+<ellipse cx="-5" cy="1" rx="15" ry="19" transform="rotate(0 -5 1)" fill="#19352F" stroke="none" stroke-width="2.55"/>
+<ellipse cx="-10" cy="-6" rx="4.2" ry="4.2" transform="rotate(0 -10 -6)" fill="#FFFDF4" stroke="none" stroke-width="2.55"/>
+<g id="r0045-Alis" inkscape:label="Alis" transform="scale(1 1)">
+<path d="M-17 -32Q-13 -45 -2 -44Q13 -43 18 -34Q2 -39 -17 -32" fill="#FFF2D8" stroke="none" stroke-width="0"/>
+</g>
+</g>
+<g id="r0046-Moncong" inkscape:label="Moncong" transform="translate(0 0)">
+<path d="M-14 21C-12 12 12 12 14 21C15 26 6 33 0 33C-6 33 -15 26 -14 21" fill="#19352F" stroke="none" stroke-width="0"/>
+<path d="M-20 42Q0 60 20 42" fill="none" stroke="#19352F" stroke-width="3.5"/>
+</g>
+</g>
+</g>
+
+</g>
+<text x="189" y="1172" font-family="Nunito, DejaVu Sans, sans-serif" font-size="25" font-weight="700" letter-spacing="0" text-anchor="middle" fill="#19352F">Depan</text>
+<g id="r0212-side" inkscape:label="side" transform="translate(523 892) rotate(0) scale(0.87)">
+<g id="r0047-Reza-side" inkscape:label="Reza-side" transform="translate(0 0)">
+<g id="r0048-Ekor" inkscape:label="Ekor" transform="translate(-4 -3) scale(.95 .97)">
+<path d="M30 186C104 211 126 179 130 129C134 81 164 49 199 57C241 66 251 129 228 178C207 224 154 265 36 214Z" fill="#AD9988" stroke="#19352F" stroke-width="2.55"/>
+<path d="M145 81C179 73 222 97 239 128C242 92 227 62 199 57C177 52 158 62 145 81Z" fill="#443C38" stroke="none" stroke-width="0"/>
+<path d="M131 112Q173 104 229 176Q221 194 204 208Q175 158 128 149Z" fill="#443C38" stroke="none" stroke-width="0"/>
+<path d="M121 173Q155 191 171 229Q152 235 135 235Q124 207 104 191Q115 183 121 173Z" fill="#443C38" stroke="none" stroke-width="0"/>
+<path d="M30 186C104 211 126 179 130 129C134 81 164 49 199 57C241 66 251 129 228 178C207 224 154 265 36 214Z" fill="none" stroke="#19352F" stroke-width="2.55"/>
+</g>
+<g id="r0049-Kaki-side" inkscape:label="Kaki-side" transform="translate(16 239) rotate(0) scale(1)">
+<path d="M-25 -43Q-27 -19 -25 5H25Q27 -19 25 -43Z" fill="#AD9988" stroke="#19352F" stroke-width="2.55"/>
+<path d="M-25 -9C-42 -6 -48 3 -45 12Q-43 20 -30 20H16Q29 20 28 8L25 -9Q1 -2 -25 -9Z" fill="#443C38" stroke="#19352F" stroke-width="2.55"/>
+<path d="M-33 19Q-35 13 -30 9M-21 20Q-23 14 -18 10" fill="none" stroke="#19352F" stroke-width="2"/>
+</g>
+<g id="r0050-Kaki-side" inkscape:label="Kaki-side" transform="translate(-16 244) rotate(0) scale(1)">
+<path d="M-25 -43Q-27 -19 -25 5H25Q27 -19 25 -43Z" fill="#AD9988" stroke="#19352F" stroke-width="2.55"/>
+<path d="M-25 -9C-42 -6 -48 3 -45 12Q-43 20 -30 20H16Q29 20 28 8L25 -9Q1 -2 -25 -9Z" fill="#443C38" stroke="#19352F" stroke-width="2.55"/>
+<path d="M-33 19Q-35 13 -30 9M-21 20Q-23 14 -18 10" fill="none" stroke="#19352F" stroke-width="2"/>
+</g>
+<path d="M-63 170Q-78 225 -9 222Q57 225 67 174Z" fill="#AD9988" stroke="#19352F" stroke-width="2.55"/>
+<g id="r0051-Seragam" inkscape:label="Seragam" transform="translate(0 0)">
+<path d="M-51 69Q-86 113 -72 196Q-9 209 77 196Q73 109 36 70Z" fill="#236B52" stroke="#19352F" stroke-width="2.55"/>
+<path d="M-47 84Q-74 135 -61 197" fill="none" stroke="#F5B84B" stroke-width="3"/>
+<g id="r0052-Parcel" inkscape:label="Parcel" transform="translate(-47 124) rotate(0) scale(0.67)">
+<path d="M0 -13L12 -6V7L0 14L-12 7V-6ZM-12 -6L0 1L12 -6M0 1V14M-6 -9.5L6 -2.5V2" fill="none" stroke="#F5B84B" stroke-width="2.7"/>
+</g>
+<g id="r0053-Lengan" inkscape:label="Lengan" transform="translate(9 -1)">
+<path d="M-22 119Q-22 138 -25 154L15 163Q24 142 21 118Z" fill="#AD9988" stroke="#19352F" stroke-width="2.55"/>
+<path d="M-26 129C-34 80 33 78 25 136Q0 126 -26 129Z" fill="#FFF2D8" stroke="#19352F" stroke-width="2.55"/>
+<path d="M-26 122Q2 119 25 129" fill="none" stroke="#19352F" stroke-width="1.55"/>
+<path d="M-24 146C-35 157 -34 175 -24 177C-16 193 19 187 19 155Q-3 146 -24 146Z" fill="#443C38" stroke="#19352F" stroke-width="2.55"/>
+<path d="M-24 177L-24 170M-12 184L-11 177" fill="none" stroke="#19352F" stroke-width="2"/>
+</g>
+</g>
+<g id="r0054-Kepala" inkscape:label="Kepala" transform="rotate(0)">
+<g id="r0055-Telinga" inkscape:label="Telinga" transform="translate(-44 -54) rotate(-15) scale(1)">
+<path d="M-37 20C-48 -24 -31 -62 -16 -66C3 -71 41 -37 43 0L35 25Z" fill="#AD9988" stroke="#19352F" stroke-width="2.55"/>
+</g>
+<path d="M-103 -26Q-97 -73 -65 -87Q-57 -105 -35 -112L-42 -98Q-23 -109 -10 -105L-18 -94Q73 -97 100 -30Q112 -6 133 0L117 9L139 21L116 32L126 40Q87 87 -12 90Q-85 89 -117 53Q-148 26 -118 16Z" fill="#AD9988" stroke="#19352F" stroke-width="2.55"/>
+<path d="M-113 13Q-99 -49 -58 -36Q-24 -25 -10 8L32 27L15 30L51 44Q26 69 -12 89Q-83 88 -116 52Q-147 26 -113 13Z" fill="#FFF2D8" stroke="none" stroke-width="0"/>
+<path d="M-113 16Q-86 -72 -38 -15L-6 8Q-36 33 -63 28Q-84 13 -113 16" fill="#443C38" stroke="none" stroke-width="0"/>
+<ellipse cx="-76" cy="-1" rx="17" ry="23" transform="rotate(0 -76 -1)" fill="#FFFDF4" stroke="none" stroke-width="2.55"/>
+<ellipse cx="-81" cy="-1" rx="12" ry="19" transform="rotate(0 -81 -1)" fill="#19352F" stroke="none" stroke-width="2.55"/>
+<ellipse cx="-86" cy="-9" rx="3.7" ry="3.7" transform="rotate(0 -86 -9)" fill="#FFFDF4" stroke="none" stroke-width="2.55"/>
+<ellipse cx="-125" cy="23" rx="13" ry="9" transform="rotate(0 -125 23)" fill="#19352F" stroke="none" stroke-width="2.55"/>
+<path d="M-116 53Q-97 58 -87 44" fill="none" stroke="#19352F" stroke-width="3.2"/>
+<g id="r0056-Telinga-profil" inkscape:label="Telinga-profil" transform="translate(0 0)">
+<path d="M11 -45C13 -74 41 -112 61 -109C79 -104 88 -57 80 -35" fill="#AD9988" stroke="#19352F" stroke-width="2.55"/>
+<path d="M21 -47C23 -70 44 -99 58 -97Q76 -83 70 -40Z" fill="#FFF2D8" stroke="none" stroke-width="0"/>
+<path d="M31 -46Q40 -81 56 -84Q66 -70 62 -42Z" fill="#443C38" stroke="none" stroke-width="0"/>
+</g>
+</g>
+</g>
+
+</g>
+<text x="543" y="1172" font-family="Nunito, DejaVu Sans, sans-serif" font-size="25" font-weight="700" letter-spacing="0" text-anchor="middle" fill="#19352F">Samping</text>
+<g id="r0213-back" inkscape:label="back" transform="translate(890 892) rotate(0) scale(0.87)">
+<g id="r0057-Reza-back" inkscape:label="Reza-back" transform="translate(0 0)">
+<g id="r0058-Kaki-back" inkscape:label="Kaki-back" transform="translate(-42 244) rotate(0) scale(1)">
+<path d="M-25 -43Q-27 -19 -25 5H25Q27 -19 25 -43Z" fill="#AD9988" stroke="#19352F" stroke-width="2.55"/>
+<path d="M-25 -9Q-32 0 -30 11Q-29 20 -15 20H15Q29 20 30 11Q32 0 25 -9Q0 -4 -25 -9Z" fill="#443C38" stroke="#19352F" stroke-width="2.55"/>
+</g>
+<g id="r0059-Kaki-back" inkscape:label="Kaki-back" transform="translate(42 244) rotate(0) scale(1)">
+<path d="M-25 -43Q-27 -19 -25 5H25Q27 -19 25 -43Z" fill="#AD9988" stroke="#19352F" stroke-width="2.55"/>
+<path d="M-25 -9Q-32 0 -30 11Q-29 20 -15 20H15Q29 20 30 11Q32 0 25 -9Q0 -4 -25 -9Z" fill="#443C38" stroke="#19352F" stroke-width="2.55"/>
+</g>
+<path d="M-82 174Q-87 205 -63 216Q0 235 63 216Q87 205 82 174Z" fill="#AD9988" stroke="#19352F" stroke-width="2.55"/>
+<g id="r0060-Lengan" inkscape:label="Lengan" transform="translate(0 0)">
+<path d="M-116 124Q-125 144 -121 167L-85 168L-79 119Z" fill="#AD9988" stroke="#19352F" stroke-width="2.55"/>
+<path d="M-121 130Q-115 96 -75 91L-65 129L-86 141Q-103 132 -121 130Z" fill="#FFF2D8" stroke="#19352F" stroke-width="2.55"/>
+<path d="M-119 123Q-99 126 -84 134" fill="none" stroke="#19352F" stroke-width="1.55"/>
+<path d="M-121 148Q-131 166 -119 179Q-105 191 -87 179L-85 155Q-99 148 -121 148Z" fill="#443C38" stroke="#19352F" stroke-width="2.55"/>
+<path d="M-111 183Q-115 179 -114 174M-99 184L-101 176" fill="none" stroke="#19352F" stroke-width="1.95"/>
+</g>
+<g id="r0061-Lengan" inkscape:label="Lengan" transform="scale(-1 1)">
+<path d="M-116 124Q-125 144 -121 167L-85 168L-79 119Z" fill="#AD9988" stroke="#19352F" stroke-width="2.55"/>
+<path d="M-121 130Q-115 96 -75 91L-65 129L-86 141Q-103 132 -121 130Z" fill="#FFF2D8" stroke="#19352F" stroke-width="2.55"/>
+<path d="M-119 123Q-99 126 -84 134" fill="none" stroke="#19352F" stroke-width="1.55"/>
+<path d="M-121 148Q-131 166 -119 179Q-105 191 -87 179L-85 155Q-99 148 -121 148Z" fill="#443C38" stroke="#19352F" stroke-width="2.55"/>
+<path d="M-111 183Q-115 179 -114 174M-99 184L-101 176" fill="none" stroke="#19352F" stroke-width="1.95"/>
+</g>
+<g id="r0062-Seragam" inkscape:label="Seragam" transform="translate(0 0)">
+<path d="M-54 68Q-99 105 -88 196Q-58 206 0 196Q58 206 88 196Q99 105 54 68Z" fill="#236B52" stroke="#19352F" stroke-width="2.55"/>
+<g id="r0063-Parcel" inkscape:label="Parcel" transform="translate(0 130) rotate(0) scale(1.8)">
+<path d="M0 -13L12 -6V7L0 14L-12 7V-6ZM-12 -6L0 1L12 -6M0 1V14M-6 -9.5L6 -2.5V2" fill="none" stroke="#A8D5BA" stroke-width="2.7"/>
+</g>
+<path d="M-88 184Q0 197 88 184" fill="none" stroke="#A8D5BA" stroke-width="2"/>
+</g>
+<g id="r0064-Ekor-belakang" inkscape:label="Ekor-belakang" transform="translate(0 0)">
+<path d="M28 217Q31 251 -6 254C-80 259 -146 223 -158 158C-170 90 -113 71 -87 112C-64 148 -90 195 -9 195Q22 195 28 217Z" fill="#AD9988" stroke="#19352F" stroke-width="2.55"/>
+<path d="M-158 158C-170 90 -113 71 -87 112Q-135 105 -158 158" fill="#443C38" stroke="none" stroke-width="0"/>
+<path d="M-145 191Q-127 145 -80 137Q-79 155 -69 168Q-101 171 -121 219Z" fill="#443C38" stroke="none" stroke-width="0"/>
+<path d="M-86 240Q-82 204 -52 184Q-39 193 -21 194Q-45 215 -44 251Z" fill="#443C38" stroke="none" stroke-width="0"/>
+<path d="M28 217Q31 251 -6 254C-80 259 -146 223 -158 158C-170 90 -113 71 -87 112C-64 148 -90 195 -9 195Q22 195 28 217Z" fill="none" stroke="#19352F" stroke-width="2.55"/>
+</g>
+<g id="r0065-Kepala" inkscape:label="Kepala" transform="rotate(0)">
+<g id="r0066-Telinga" inkscape:label="Telinga" transform="translate(-93 -60) rotate(-22) scale(1)">
+<path d="M-37 20C-48 -24 -31 -62 -16 -66C3 -71 41 -37 43 0L35 25Z" fill="#AD9988" stroke="#19352F" stroke-width="2.55"/>
+</g>
+<g id="r0067-Telinga" inkscape:label="Telinga" transform="translate(90 -60) rotate(22) scale(1)">
+<path d="M-37 20C-48 -24 -31 -62 -16 -66C3 -71 41 -37 43 0L35 25Z" fill="#AD9988" stroke="#19352F" stroke-width="2.55"/>
+</g>
+<path d="M-118 -28C-106 -74 -69 -95 -25 -99Q-18 -111 2 -118L-3 -104Q15 -115 31 -110L21 -100Q97 -95 118 -28Q129 -6 149 -1Q147 8 132 14L154 26Q146 40 124 43L135 51Q106 85 0 91Q-106 85 -135 51L-124 43Q-146 40 -154 26L-132 14Q-147 8 -149 -1Q-129 -6 -118 -28Z" fill="#AD9988" stroke="#19352F" stroke-width="2.55"/>
+</g>
+</g>
+
+</g>
+<text x="910" y="1172" font-family="Nunito, DejaVu Sans, sans-serif" font-size="25" font-weight="700" letter-spacing="0" text-anchor="middle" fill="#19352F">Belakang</text>
+<g id="r0214-quarter" inkscape:label="quarter" transform="translate(1180 892) rotate(0) scale(0.87)">
+<g id="r0068-Reza-quarter" inkscape:label="Reza-quarter" transform="translate(0 0)">
+<g id="r0069-Ekor" inkscape:label="Ekor" transform="translate(24 -6) scale(.94 .94)">
+<path d="M30 186C104 211 126 179 130 129C134 81 164 49 199 57C241 66 251 129 228 178C207 224 154 265 36 214Z" fill="#AD9988" stroke="#19352F" stroke-width="2.55"/>
+<path d="M145 81C179 73 222 97 239 128C242 92 227 62 199 57C177 52 158 62 145 81Z" fill="#443C38" stroke="none" stroke-width="0"/>
+<path d="M131 112Q173 104 229 176Q221 194 204 208Q175 158 128 149Z" fill="#443C38" stroke="none" stroke-width="0"/>
+<path d="M121 173Q155 191 171 229Q152 235 135 235Q124 207 104 191Q115 183 121 173Z" fill="#443C38" stroke="none" stroke-width="0"/>
+<path d="M30 186C104 211 126 179 130 129C134 81 164 49 199 57C241 66 251 129 228 178C207 224 154 265 36 214Z" fill="none" stroke="#19352F" stroke-width="2.55"/>
+</g>
+<g id="r0070-Kaki-quarter" inkscape:label="Kaki-quarter" transform="translate(-42 244) rotate(0) scale(1)">
+<path d="M-25 -43Q-27 -19 -25 5H25Q27 -19 25 -43Z" fill="#AD9988" stroke="#19352F" stroke-width="2.55"/>
+<path d="M-25 -10Q-41 -5 -39 10Q-38 20 -19 20H14Q31 20 29 6L25 -8Q6 -15 -25 -10Z" fill="#443C38" stroke="#19352F" stroke-width="2.55"/>
+<path d="M-24 19Q-27 12 -23 8M-8 20Q-10 14 -7 10" fill="none" stroke="#19352F" stroke-width="2"/>
+</g>
+<g id="r0071-Kaki-quarter" inkscape:label="Kaki-quarter" transform="translate(42 244) rotate(0) scale(1)">
+<path d="M-25 -43Q-27 -19 -25 5H25Q27 -19 25 -43Z" fill="#AD9988" stroke="#19352F" stroke-width="2.55"/>
+<path d="M-25 -10Q-41 -5 -39 10Q-38 20 -19 20H14Q31 20 29 6L25 -8Q6 -15 -25 -10Z" fill="#443C38" stroke="#19352F" stroke-width="2.55"/>
+<path d="M-24 19Q-27 12 -23 8M-8 20Q-10 14 -7 10" fill="none" stroke="#19352F" stroke-width="2"/>
+</g>
+<path d="M-82 174Q-87 205 -63 216Q0 235 63 216Q87 205 82 174Z" fill="#AD9988" stroke="#19352F" stroke-width="2.55"/>
+<g id="r0072-Lengan" inkscape:label="Lengan" transform="translate(12 0)">
+<path d="M-116 124Q-125 144 -121 167L-85 168L-79 119Z" fill="#AD9988" stroke="#19352F" stroke-width="2.55"/>
+<path d="M-121 130Q-115 96 -75 91L-65 129L-86 141Q-103 132 -121 130Z" fill="#FFF2D8" stroke="#19352F" stroke-width="2.55"/>
+<path d="M-119 123Q-99 126 -84 134" fill="none" stroke="#19352F" stroke-width="1.55"/>
+<path d="M-121 148Q-131 166 -119 179Q-105 191 -87 179L-85 155Q-99 148 -121 148Z" fill="#443C38" stroke="#19352F" stroke-width="2.55"/>
+<path d="M-111 183Q-115 179 -114 174M-99 184L-101 176" fill="none" stroke="#19352F" stroke-width="1.95"/>
+</g>
+<g id="r0073-Seragam" inkscape:label="Seragam" transform="translate(0 0)">
+<path d="M-54 68Q-99 105 -88 196Q-58 206 0 196Q58 206 88 196Q99 105 54 68Z" fill="#236B52" stroke="#19352F" stroke-width="2.55"/>
+<g id="r0074-Rompi" inkscape:label="Rompi" transform="translate(-31 0) rotate(0) scale(1)">
+<path d="M-17 76Q-6 121 -12 197H12Q6 121 17 76Z" fill="#FFF2D8" stroke="#19352F" stroke-width="2.55"/>
+<path d="M-24 82Q-14 120 -20 195M24 82Q14 120 20 195" fill="none" stroke="#F5B84B" stroke-width="3"/>
+<g id="r0075-Parcel" inkscape:label="Parcel" transform="translate(45 120) rotate(0) scale(0.92)">
+<path d="M0 -13L12 -6V7L0 14L-12 7V-6ZM-12 -6L0 1L12 -6M0 1V14M-6 -9.5L6 -2.5V2" fill="none" stroke="#F5B84B" stroke-width="2.7"/>
+</g>
+<rect x="32" y="147" width="44" height="37" rx="9" fill="#236B52" stroke="#19352F" stroke-width="2"/>
+<path d="M33 158H75" fill="none" stroke="#19352F" stroke-width="2"/>
+</g>
+</g>
+<g id="r0076-Lengan" inkscape:label="Lengan" transform="translate(72 0) rotate(-5 0 123)">
+<path d="M-22 119Q-22 138 -25 154L15 163Q24 142 21 118Z" fill="#AD9988" stroke="#19352F" stroke-width="2.55"/>
+<path d="M-26 129C-34 80 33 78 25 136Q0 126 -26 129Z" fill="#FFF2D8" stroke="#19352F" stroke-width="2.55"/>
+<path d="M-26 122Q2 119 25 129" fill="none" stroke="#19352F" stroke-width="1.55"/>
+<path d="M-24 146C-35 157 -34 175 -24 177C-16 193 19 187 19 155Q-3 146 -24 146Z" fill="#443C38" stroke="#19352F" stroke-width="2.55"/>
+<path d="M-24 177L-24 170M-12 184L-11 177" fill="none" stroke="#19352F" stroke-width="2"/>
+</g>
+<g id="r0077-Kepala" inkscape:label="Kepala" transform="rotate(0)">
+<g id="r0078-Telinga" inkscape:label="Telinga" transform="translate(-82 -60) rotate(-22) scale(1)">
+<path d="M-37 20C-48 -24 -31 -62 -16 -66C3 -71 41 -37 43 0L35 25Z" fill="#AD9988" stroke="#19352F" stroke-width="2.55"/>
+<path d="M-28 10C-32 -25 -20 -53 -11 -52C2 -48 29 -23 32 6Z" fill="#FFF2D8" stroke="none" stroke-width="0"/>
+<path d="M-19 10Q-21 -27 -10 -39Q9 -26 21 7Z" fill="#443C38" stroke="none" stroke-width="0"/>
+</g>
+<g id="r0079-Telinga" inkscape:label="Telinga" transform="translate(76 -60) rotate(22) scale(1)">
+<path d="M-37 20C-48 -24 -31 -62 -16 -66C3 -71 41 -37 43 0L35 25Z" fill="#AD9988" stroke="#19352F" stroke-width="2.55"/>
+<path d="M-28 10C-32 -25 -20 -53 -11 -52C2 -48 29 -23 32 6Z" fill="#FFF2D8" stroke="none" stroke-width="0"/>
+<path d="M-19 10Q-21 -27 -10 -39Q9 -26 21 7Z" fill="#443C38" stroke="none" stroke-width="0"/>
+</g>
+<path d="M-122 -29C-110 -75 -78 -94 -48 -98Q-41 -111 -20 -118L-26 -104Q-9 -115 8 -110L-2 -100C61 -100 99 -77 115 -34Q126 -7 147 -1Q145 9 130 14L151 26Q142 40 121 43L132 51Q89 90 -29 90Q-104 89 -132 57Q-146 37 -122 -29Z" fill="#AD9988" stroke="#19352F" stroke-width="2.55"/>
+<path d="M-130 0Q-120 -22 -99 -36Q-78 -56 -54 -17Q-22 -61 31 -33Q63 -19 85 9L116 26L99 32L127 51Q85 85 -29 89Q-102 87 -131 56Q-143 43 -130 0" fill="#FFF2D8" stroke="none" stroke-width="0"/>
+<path d="M-126 4Q-116 -44 -89 -32Q-70 -23 -63 6Q-88 43 -129 28Z M-39 4Q-22 -46 15 -34Q39 -29 64 -5L91 9Q54 48 11 23Q-15 6 -39 4Z" fill="#443C38" stroke="none" stroke-width="0"/>
+<ellipse cx="-90" cy="0" rx="14" ry="22" transform="rotate(0 -90 0)" fill="#FFFDF4" stroke="none" stroke-width="2.55"/>
+<ellipse cx="-94" cy="1" rx="10" ry="18" transform="rotate(0 -94 1)" fill="#19352F" stroke="none" stroke-width="2.55"/>
+<ellipse cx="-97" cy="-6" rx="3.8" ry="3.8" transform="rotate(0 -97 -6)" fill="#FFFDF4" stroke="none" stroke-width="2.55"/>
+<ellipse cx="8" cy="0" rx="19" ry="22" transform="rotate(0 8 0)" fill="#FFFDF4" stroke="none" stroke-width="2.55"/>
+<ellipse cx="4" cy="1" rx="15" ry="18" transform="rotate(0 4 1)" fill="#19352F" stroke="none" stroke-width="2.55"/>
+<ellipse cx="1" cy="-6" rx="3.8" ry="3.8" transform="rotate(0 1 -6)" fill="#FFFDF4" stroke="none" stroke-width="2.55"/>
+<path d="M-122 33Q-87 17 -62 20L-29 45L-94 57Z" fill="#FFF2D8" stroke="none" stroke-width="0"/>
+<ellipse cx="-68" cy="23" rx="14" ry="9" transform="rotate(0 -68 23)" fill="#19352F" stroke="none" stroke-width="2.55"/>
+<path d="M-81 43Q-65 59 -44 42" fill="none" stroke="#19352F" stroke-width="3.5"/>
+</g>
+</g>
+
+</g>
+<text x="1200" y="1172" font-family="Nunito, DejaVu Sans, sans-serif" font-size="25" font-weight="700" letter-spacing="0" text-anchor="middle" fill="#19352F">Serong</text>
+<g id="r0215-Bagian-02" inkscape:label="Bagian-02" transform="translate(0 0)">
+<rect x="64" y="1237" width="64" height="43" rx="21" fill="#236B52" stroke="none" stroke-width="2.55"/>
+<text x="96" y="1267" font-family="Nunito, DejaVu Sans, sans-serif" font-size="23" font-weight="700" letter-spacing="0" text-anchor="middle" fill="#FFFDF4">02</text>
+<text x="150" y="1268" font-family="Nunito, DejaVu Sans, sans-serif" font-size="34" font-weight="800" letter-spacing="-1" text-anchor="start" fill="#19352F">Ekspresi Reza</text>
+<path d="M510 1256H1370" fill="none" stroke="#A8D5BA" stroke-width="2"/>
+</g>
+<g id="r0216-wink" inkscape:label="wink" transform="translate(264 1438) rotate(0) scale(0.84)">
+<g id="r0080-Reza-wink" inkscape:label="Reza-wink" transform="translate(0 0)">
+<g id="r0081-Lengan-baju" inkscape:label="Lengan-baju" transform="scale(1 1)">
+<path d="M-65 81Q-81 91 -108 86Q-120 105 -118 130Q-103 142 -79 143Z" fill="#FFF2D8" stroke="#19352F" stroke-width="2.55"/>
+<path d="M-101 87Q-113 108 -110 134" fill="none" stroke="#19352F" stroke-width="1.7"/>
+</g>
+<g id="r0082-Lengan-baju" inkscape:label="Lengan-baju" transform="scale(-1 1)">
+<path d="M-68 86Q-111 95 -116 149Q-101 160 -79 165L-64 130Z" fill="#FFF2D8" stroke="#19352F" stroke-width="2.55"/>
+<path d="M-114 141Q-97 153 -80 156" fill="none" stroke="#19352F" stroke-width="1.7"/>
+</g>
+<path d="M-70 77Q-90 107 -87 162Q0 190 87 162Q90 107 70 77Z" fill="#236B52" stroke="#19352F" stroke-width="2.55"/>
+<path d="M-16 77Q-8 112 -11 174H11Q8 112 16 77Z" fill="#FFF2D8" stroke="#19352F" stroke-width="2.55"/>
+<path d="M-23 87Q-16 118 -19 171M23 87Q16 118 19 171" fill="none" stroke="#F5B84B" stroke-width="3"/>
+<g id="r0083-Parcel" inkscape:label="Parcel" transform="translate(50 130) rotate(0) scale(1)">
+<path d="M0 -13L12 -6V7L0 14L-12 7V-6ZM-12 -6L0 1L12 -6M0 1V14M-6 -9.5L6 -2.5V2" fill="none" stroke="#F5B84B" stroke-width="2.7"/>
+</g>
+<g id="r0084-Kepala" inkscape:label="Kepala" transform="rotate(7)">
+<g id="r0085-Telinga" inkscape:label="Telinga" transform="translate(-93 -60) rotate(-22) scale(1)">
+<path d="M-37 20C-48 -24 -31 -62 -16 -66C3 -71 41 -37 43 0L35 25Z" fill="#AD9988" stroke="#19352F" stroke-width="2.55"/>
+<path d="M-28 10C-32 -25 -20 -53 -11 -52C2 -48 29 -23 32 6Z" fill="#FFF2D8" stroke="none" stroke-width="0"/>
+<path d="M-19 10Q-21 -27 -10 -39Q9 -26 21 7Z" fill="#443C38" stroke="none" stroke-width="0"/>
+</g>
+<g id="r0086-Telinga" inkscape:label="Telinga" transform="translate(90 -60) rotate(22) scale(1)">
+<path d="M-37 20C-48 -24 -31 -62 -16 -66C3 -71 41 -37 43 0L35 25Z" fill="#AD9988" stroke="#19352F" stroke-width="2.55"/>
+<path d="M-28 10C-32 -25 -20 -53 -11 -52C2 -48 29 -23 32 6Z" fill="#FFF2D8" stroke="none" stroke-width="0"/>
+<path d="M-19 10Q-21 -27 -10 -39Q9 -26 21 7Z" fill="#443C38" stroke="none" stroke-width="0"/>
+</g>
+<path d="M-118 -28C-106 -74 -69 -95 -25 -99Q-18 -111 2 -118L-3 -104Q15 -115 31 -110L21 -100Q97 -95 118 -28Q129 -6 149 -1Q147 8 132 14L154 26Q146 40 124 43L135 51Q106 85 0 91Q-106 85 -135 51L-124 43Q-146 40 -154 26L-132 14Q-147 8 -149 -1Q-129 -6 -118 -28Z" fill="#AD9988" stroke="#19352F" stroke-width="2.55"/>
+<path d="M-151 26Q-125 18 -90 -19Q-51 -56 -22 -19L0 3L22 -19Q51 -56 90 -19Q125 18 151 26Q142 39 121 43L133 51Q106 84 0 90Q-106 84 -133 51L-121 43Q-142 39 -151 26" fill="#FFF2D8" stroke="none" stroke-width="0"/>
+<g id="r0087-Topeng" inkscape:label="Topeng" transform="scale(-1 1)">
+<path d="M4 9Q19 -40 52 -36C81 -35 92 -5 122 3C101 38 69 40 40 22Q17 10 4 9" fill="#443C38" stroke="none" stroke-width="0"/>
+</g>
+<g id="r0088-Topeng" inkscape:label="Topeng" transform="scale(1 1)">
+<path d="M4 9Q19 -40 52 -36C81 -35 92 -5 122 3C101 38 69 40 40 22Q17 10 4 9" fill="#443C38" stroke="none" stroke-width="0"/>
+</g>
+<path d="M-118 -28C-106 -74 -69 -95 -25 -99Q-18 -111 2 -118L-3 -104Q15 -115 31 -110L21 -100Q97 -95 118 -28Q129 -6 149 -1Q147 8 132 14L154 26Q146 40 124 43L135 51Q106 85 0 91Q-106 85 -135 51L-124 43Q-146 40 -154 26L-132 14Q-147 8 -149 -1Q-129 -6 -118 -28Z" fill="none" stroke="#19352F" stroke-width="2.55"/>
+<g id="r0089-Mata-Kiri" inkscape:label="Mata-Kiri" transform="translate(-49 0)">
+<ellipse cx="0" cy="0" rx="20" ry="23" transform="rotate(0 0 0)" fill="#FFFDF4" stroke="none" stroke-width="2.55"/>
+<ellipse cx="5" cy="1" rx="15" ry="19" transform="rotate(0 5 1)" fill="#19352F" stroke="none" stroke-width="2.55"/>
+<ellipse cx="0" cy="-6" rx="4.2" ry="4.2" transform="rotate(0 0 -6)" fill="#FFFDF4" stroke="none" stroke-width="2.55"/>
+<g id="r0090-Alis" inkscape:label="Alis" transform="scale(-1 1)">
+<path d="M-17 -32Q-13 -45 -2 -44Q13 -43 18 -34Q2 -39 -17 -32" fill="#FFF2D8" stroke="none" stroke-width="0"/>
+</g>
+</g>
+<g id="r0091-Mata-Kanan" inkscape:label="Mata-Kanan" transform="translate(49 0)">
+<path d="M15 -7L-12 3L16 9" fill="none" stroke="#FFF2D8" stroke-width="5"/>
+<g id="r0092-Alis" inkscape:label="Alis" transform="scale(1 1)">
+<path d="M-17 -32Q-13 -45 -2 -44Q13 -43 18 -34Q2 -39 -17 -32" fill="#FFF2D8" stroke="none" stroke-width="0"/>
+</g>
+</g>
+<g id="r0093-Moncong" inkscape:label="Moncong" transform="translate(0 0)">
+<path d="M-14 21C-12 12 12 12 14 21C15 26 6 33 0 33C-6 33 -15 26 -14 21" fill="#19352F" stroke="none" stroke-width="0"/>
+<path d="M-36 35Q1 50 36 35C29 83 -24 84 -36 35Z" fill="#19352F" stroke="#19352F" stroke-width="2.55"/>
+<path d="M-23 57Q-1 41 23 57Q2 81 -23 57Z" fill="#ED865D" stroke="none" stroke-width="0"/>
+<g id="r0094-Pipi" inkscape:label="Pipi" transform="scale(-1 1)">
+<path d="M48 45L53 39M57 46L62 40M66 45L71 39" fill="none" stroke="#ED865D" stroke-width="3.3"/>
+</g>
+<g id="r0095-Pipi" inkscape:label="Pipi" transform="scale(1 1)">
+<path d="M48 45L53 39M57 46L62 40M66 45L71 39" fill="none" stroke="#ED865D" stroke-width="3.3"/>
+</g>
+</g>
+</g>
+<g id="r0096-Surprise" inkscape:label="Surprise" transform="translate(-172 -50) rotate(-7) scale(1)">
+<path d="M-10 0L-31 -4M-3 -13L-23 -30M10 -22L5 -42" fill="none" stroke="#F5B84B" stroke-width="7"/>
+</g>
+<g id="r0097-Salam" inkscape:label="Salam" transform="translate(0 0)">
+<path d="M-108 86Q-125 81 -119 38L-155 33Q-167 109 -118 130Q-118 102 -108 86Z" fill="#AD9988" stroke="#19352F" stroke-width="2.55"/>
+<g id="r0098-Salam-telapak" inkscape:label="Salam-telapak" transform="translate(2 9) scale(.96)">
+<path d="M-168 44Q-189 12 -155 -17L-111 -41C-94 -51 -86 -33 -97 -24L-121 0Q-107 -5 -107 8Q-93 10 -100 23C-104 32 -118 35 -126 49Q-146 41 -168 44Z" fill="#443C38" stroke="#19352F" stroke-width="2.55"/>
+<path d="M-121 0L-136 10M-107 8L-123 18" fill="none" stroke="#19352F" stroke-width="2"/>
+</g>
+</g>
+</g>
+
+</g>
+<text x="264" y="1625" font-family="Nunito, DejaVu Sans, sans-serif" font-size="26" font-weight="700" letter-spacing="0" text-anchor="middle" fill="#19352F">Siap</text>
+<g id="r0217-search" inkscape:label="search" transform="translate(720 1438) rotate(0) scale(0.84)">
+<g id="r0099-Reza-search" inkscape:label="Reza-search" transform="translate(0 0)">
+<g id="r0100-Lengan-baju" inkscape:label="Lengan-baju" transform="scale(1 1)">
+<path d="M-65 85Q-110 88 -121 139L-86 163L-60 140Z" fill="#FFF2D8" stroke="#19352F" stroke-width="2.55"/>
+<path d="M-118 129Q-101 136 -83 151" fill="none" stroke="#19352F" stroke-width="1.7"/>
+</g>
+<g id="r0101-Lengan-baju" inkscape:label="Lengan-baju" transform="scale(-1 1)">
+<path d="M-68 86Q-111 95 -116 149Q-101 160 -79 165L-64 130Z" fill="#FFF2D8" stroke="#19352F" stroke-width="2.55"/>
+<path d="M-114 141Q-97 153 -80 156" fill="none" stroke="#19352F" stroke-width="1.7"/>
+</g>
+<path d="M-70 77Q-90 107 -87 162Q0 190 87 162Q90 107 70 77Z" fill="#236B52" stroke="#19352F" stroke-width="2.55"/>
+<path d="M-16 77Q-8 112 -11 174H11Q8 112 16 77Z" fill="#FFF2D8" stroke="#19352F" stroke-width="2.55"/>
+<path d="M-23 87Q-16 118 -19 171M23 87Q16 118 19 171" fill="none" stroke="#F5B84B" stroke-width="3"/>
+<g id="r0102-Parcel" inkscape:label="Parcel" transform="translate(50 130) rotate(0) scale(1)">
+<path d="M0 -13L12 -6V7L0 14L-12 7V-6ZM-12 -6L0 1L12 -6M0 1V14M-6 -9.5L6 -2.5V2" fill="none" stroke="#F5B84B" stroke-width="2.7"/>
+</g>
+<g id="r0103-Kepala" inkscape:label="Kepala" transform="rotate(-6)">
+<g id="r0104-Telinga" inkscape:label="Telinga" transform="translate(-93 -60) rotate(-22) scale(1)">
+<path d="M-37 20C-48 -24 -31 -62 -16 -66C3 -71 41 -37 43 0L35 25Z" fill="#AD9988" stroke="#19352F" stroke-width="2.55"/>
+<path d="M-28 10C-32 -25 -20 -53 -11 -52C2 -48 29 -23 32 6Z" fill="#FFF2D8" stroke="none" stroke-width="0"/>
+<path d="M-19 10Q-21 -27 -10 -39Q9 -26 21 7Z" fill="#443C38" stroke="none" stroke-width="0"/>
+</g>
+<g id="r0105-Telinga" inkscape:label="Telinga" transform="translate(90 -60) rotate(22) scale(1)">
+<path d="M-37 20C-48 -24 -31 -62 -16 -66C3 -71 41 -37 43 0L35 25Z" fill="#AD9988" stroke="#19352F" stroke-width="2.55"/>
+<path d="M-28 10C-32 -25 -20 -53 -11 -52C2 -48 29 -23 32 6Z" fill="#FFF2D8" stroke="none" stroke-width="0"/>
+<path d="M-19 10Q-21 -27 -10 -39Q9 -26 21 7Z" fill="#443C38" stroke="none" stroke-width="0"/>
+</g>
+<path d="M-118 -28C-106 -74 -69 -95 -25 -99Q-18 -111 2 -118L-3 -104Q15 -115 31 -110L21 -100Q97 -95 118 -28Q129 -6 149 -1Q147 8 132 14L154 26Q146 40 124 43L135 51Q106 85 0 91Q-106 85 -135 51L-124 43Q-146 40 -154 26L-132 14Q-147 8 -149 -1Q-129 -6 -118 -28Z" fill="#AD9988" stroke="#19352F" stroke-width="2.55"/>
+<path d="M-151 26Q-125 18 -90 -19Q-51 -56 -22 -19L0 3L22 -19Q51 -56 90 -19Q125 18 151 26Q142 39 121 43L133 51Q106 84 0 90Q-106 84 -133 51L-121 43Q-142 39 -151 26" fill="#FFF2D8" stroke="none" stroke-width="0"/>
+<g id="r0106-Topeng" inkscape:label="Topeng" transform="scale(-1 1)">
+<path d="M4 9Q19 -40 52 -36C81 -35 92 -5 122 3C101 38 69 40 40 22Q17 10 4 9" fill="#443C38" stroke="none" stroke-width="0"/>
+</g>
+<g id="r0107-Topeng" inkscape:label="Topeng" transform="scale(1 1)">
+<path d="M4 9Q19 -40 52 -36C81 -35 92 -5 122 3C101 38 69 40 40 22Q17 10 4 9" fill="#443C38" stroke="none" stroke-width="0"/>
+</g>
+<path d="M-118 -28C-106 -74 -69 -95 -25 -99Q-18 -111 2 -118L-3 -104Q15 -115 31 -110L21 -100Q97 -95 118 -28Q129 -6 149 -1Q147 8 132 14L154 26Q146 40 124 43L135 51Q106 85 0 91Q-106 85 -135 51L-124 43Q-146 40 -154 26L-132 14Q-147 8 -149 -1Q-129 -6 -118 -28Z" fill="none" stroke="#19352F" stroke-width="2.55"/>
+<g id="r0108-Mata-Kiri" inkscape:label="Mata-Kiri" transform="translate(-49 0)">
+<ellipse cx="0" cy="0" rx="20" ry="23" transform="rotate(0 0 0)" fill="#FFFDF4" stroke="none" stroke-width="2.55"/>
+<ellipse cx="5" cy="1" rx="15" ry="19" transform="rotate(0 5 1)" fill="#19352F" stroke="none" stroke-width="2.55"/>
+<ellipse cx="0" cy="-6" rx="4.2" ry="4.2" transform="rotate(0 0 -6)" fill="#FFFDF4" stroke="none" stroke-width="2.55"/>
+<g id="r0109-Alis" inkscape:label="Alis" transform="scale(-1 1)">
+<path d="M-17 -32Q-13 -45 -2 -44Q13 -43 18 -34Q2 -39 -17 -32" fill="#FFF2D8" stroke="none" stroke-width="0"/>
+</g>
+</g>
+<g id="r0110-Mata-Kanan" inkscape:label="Mata-Kanan" transform="translate(49 0)">
+<path d="M-18 5Q-2 -16 18 5" fill="none" stroke="#FFF2D8" stroke-width="5"/>
+<g id="r0111-Alis" inkscape:label="Alis" transform="scale(1 1)">
+<path d="M-17 -32Q-13 -45 -2 -44Q13 -43 18 -34Q2 -39 -17 -32" fill="#FFF2D8" stroke="none" stroke-width="0"/>
+</g>
+</g>
+<g id="r0112-Moncong" inkscape:label="Moncong" transform="translate(0 0)">
+<path d="M-14 21C-12 12 12 12 14 21C15 26 6 33 0 33C-6 33 -15 26 -14 21" fill="#19352F" stroke="none" stroke-width="0"/>
+<ellipse cx="0" cy="49" rx="9" ry="11" transform="rotate(0 0 49)" fill="#19352F" stroke="none" stroke-width="2.55"/>
+</g>
+</g>
+<g id="r0113-Lengan-detektif" inkscape:label="Lengan-detektif" transform="translate(0 0)">
+<path d="M-118 102Q-105 114 -86 127Q-80 140 -91 153C-114 165 -144 139 -141 111Z" fill="#AD9988" stroke="#19352F" stroke-width="2.55"/>
+</g>
+<g id="r0114-Kaca-pembesar" inkscape:label="Kaca-pembesar" transform="rotate(32 -58 5) translate(-8 1)">
+<rect x="-60" y="53" width="20" height="112" rx="8" fill="#236B52" stroke="#19352F" stroke-width="2.55"/>
+<ellipse cx="-50" cy="5" rx="59" ry="59" transform="rotate(0 -50 5)" fill="#F5B84B" stroke="#19352F" stroke-width="2.55"/>
+<ellipse cx="-50" cy="5" rx="50" ry="50" transform="rotate(0 -50 5)" fill="#443C38" stroke="#19352F" stroke-width="2.55"/>
+<ellipse cx="-48" cy="5" rx="33" ry="40" transform="rotate(0 -48 5)" fill="#FFFDF4" stroke="none" stroke-width="2.55"/>
+<ellipse cx="-39" cy="7" rx="23" ry="33" transform="rotate(0 -39 7)" fill="#19352F" stroke="none" stroke-width="2.55"/>
+<ellipse cx="-46" cy="-4" rx="7" ry="7" transform="rotate(0 -46 -4)" fill="#FFFDF4" stroke="none" stroke-width="2.55"/>
+<path d="M-89 0Q-86 -17 -75 -24" fill="none" stroke="#A8D5BA" stroke-width="3"/>
+<g id="r0115-Genggam-gagang" inkscape:label="Genggam-gagang" transform="translate(0 0)">
+<path d="M-66 141C-90 131 -86 101 -67 95Q-59 90 -47 93Q-37 92 -35 103Q-23 107 -28 119Q-24 133 -39 139C-45 148 -60 149 -66 141Z" fill="#443C38" stroke="#19352F" stroke-width="2.55"/>
+<path d="M-35 103L-49 105M-28 119L-43 120M-39 139L-53 137M-69 123C-69 100 -48 107 -53 120L-54 126" fill="none" stroke="#19352F" stroke-width="2.1"/>
+</g>
+</g>
+<g id="r0116-Surprise" inkscape:label="Surprise" transform="translate(157 -62) rotate(79) scale(1)">
+<path d="M-10 0L-31 -4M-3 -13L-23 -30M10 -22L5 -42" fill="none" stroke="#F5B84B" stroke-width="7"/>
+</g>
+</g>
+
+</g>
+<text x="720" y="1625" font-family="Nunito, DejaVu Sans, sans-serif" font-size="26" font-weight="700" letter-spacing="0" text-anchor="middle" fill="#19352F">Menyelidiki</text>
+<g id="r0218-think" inkscape:label="think" transform="translate(1176 1438) rotate(0) scale(0.84)">
+<g id="r0117-Reza-think" inkscape:label="Reza-think" transform="translate(0 0)">
+<g id="r0118-Lengan-baju" inkscape:label="Lengan-baju" transform="scale(1 1)">
+<path d="M-65 85Q-110 88 -121 139L-86 163L-60 140Z" fill="#FFF2D8" stroke="#19352F" stroke-width="2.55"/>
+<path d="M-118 129Q-101 136 -83 151" fill="none" stroke="#19352F" stroke-width="1.7"/>
+</g>
+<g id="r0119-Lengan-baju" inkscape:label="Lengan-baju" transform="scale(-1 1)">
+<path d="M-68 86Q-111 95 -116 149Q-101 160 -79 165L-64 130Z" fill="#FFF2D8" stroke="#19352F" stroke-width="2.55"/>
+<path d="M-114 141Q-97 153 -80 156" fill="none" stroke="#19352F" stroke-width="1.7"/>
+</g>
+<path d="M-70 77Q-90 107 -87 162Q0 190 87 162Q90 107 70 77Z" fill="#236B52" stroke="#19352F" stroke-width="2.55"/>
+<path d="M-16 77Q-8 112 -11 174H11Q8 112 16 77Z" fill="#FFF2D8" stroke="#19352F" stroke-width="2.55"/>
+<path d="M-23 87Q-16 118 -19 171M23 87Q16 118 19 171" fill="none" stroke="#F5B84B" stroke-width="3"/>
+<g id="r0120-Parcel" inkscape:label="Parcel" transform="translate(50 130) rotate(0) scale(1)">
+<path d="M0 -13L12 -6V7L0 14L-12 7V-6ZM-12 -6L0 1L12 -6M0 1V14M-6 -9.5L6 -2.5V2" fill="none" stroke="#F5B84B" stroke-width="2.7"/>
+</g>
+<g id="r0121-Kepala" inkscape:label="Kepala" transform="rotate(-10)">
+<g id="r0122-Telinga" inkscape:label="Telinga" transform="translate(-93 -60) rotate(-22) scale(1)">
+<path d="M-37 20C-48 -24 -31 -62 -16 -66C3 -71 41 -37 43 0L35 25Z" fill="#AD9988" stroke="#19352F" stroke-width="2.55"/>
+<path d="M-28 10C-32 -25 -20 -53 -11 -52C2 -48 29 -23 32 6Z" fill="#FFF2D8" stroke="none" stroke-width="0"/>
+<path d="M-19 10Q-21 -27 -10 -39Q9 -26 21 7Z" fill="#443C38" stroke="none" stroke-width="0"/>
+</g>
+<g id="r0123-Telinga" inkscape:label="Telinga" transform="translate(90 -60) rotate(22) scale(1)">
+<path d="M-37 20C-48 -24 -31 -62 -16 -66C3 -71 41 -37 43 0L35 25Z" fill="#AD9988" stroke="#19352F" stroke-width="2.55"/>
+<path d="M-28 10C-32 -25 -20 -53 -11 -52C2 -48 29 -23 32 6Z" fill="#FFF2D8" stroke="none" stroke-width="0"/>
+<path d="M-19 10Q-21 -27 -10 -39Q9 -26 21 7Z" fill="#443C38" stroke="none" stroke-width="0"/>
+</g>
+<path d="M-118 -28C-106 -74 -69 -95 -25 -99Q-18 -111 2 -118L-3 -104Q15 -115 31 -110L21 -100Q97 -95 118 -28Q129 -6 149 -1Q147 8 132 14L154 26Q146 40 124 43L135 51Q106 85 0 91Q-106 85 -135 51L-124 43Q-146 40 -154 26L-132 14Q-147 8 -149 -1Q-129 -6 -118 -28Z" fill="#AD9988" stroke="#19352F" stroke-width="2.55"/>
+<path d="M-151 26Q-125 18 -90 -19Q-51 -56 -22 -19L0 3L22 -19Q51 -56 90 -19Q125 18 151 26Q142 39 121 43L133 51Q106 84 0 90Q-106 84 -133 51L-121 43Q-142 39 -151 26" fill="#FFF2D8" stroke="none" stroke-width="0"/>
+<g id="r0124-Topeng" inkscape:label="Topeng" transform="scale(-1 1)">
+<path d="M4 9Q19 -40 52 -36C81 -35 92 -5 122 3C101 38 69 40 40 22Q17 10 4 9" fill="#443C38" stroke="none" stroke-width="0"/>
+</g>
+<g id="r0125-Topeng" inkscape:label="Topeng" transform="scale(1 1)">
+<path d="M4 9Q19 -40 52 -36C81 -35 92 -5 122 3C101 38 69 40 40 22Q17 10 4 9" fill="#443C38" stroke="none" stroke-width="0"/>
+</g>
+<path d="M-118 -28C-106 -74 -69 -95 -25 -99Q-18 -111 2 -118L-3 -104Q15 -115 31 -110L21 -100Q97 -95 118 -28Q129 -6 149 -1Q147 8 132 14L154 26Q146 40 124 43L135 51Q106 85 0 91Q-106 85 -135 51L-124 43Q-146 40 -154 26L-132 14Q-147 8 -149 -1Q-129 -6 -118 -28Z" fill="none" stroke="#19352F" stroke-width="2.55"/>
+<g id="r0126-Mata-Kiri" inkscape:label="Mata-Kiri" transform="translate(-49 0)">
+<ellipse cx="0" cy="0" rx="20" ry="23" transform="rotate(0 0 0)" fill="#FFFDF4" stroke="none" stroke-width="2.55"/>
+<ellipse cx="-6" cy="-6" rx="15" ry="19" transform="rotate(0 -6 -6)" fill="#19352F" stroke="none" stroke-width="2.55"/>
+<ellipse cx="-11" cy="-13" rx="4.2" ry="4.2" transform="rotate(0 -11 -13)" fill="#FFFDF4" stroke="none" stroke-width="2.55"/>
+<g id="r0127-Alis" inkscape:label="Alis" transform="scale(-1 1)">
+<path d="M-18 -27Q-5 -25 14 -41" fill="none" stroke="#FFF2D8" stroke-width="6"/>
+</g>
+</g>
+<g id="r0128-Mata-Kanan" inkscape:label="Mata-Kanan" transform="translate(49 0)">
+<ellipse cx="0" cy="0" rx="20" ry="23" transform="rotate(0 0 0)" fill="#FFFDF4" stroke="none" stroke-width="2.55"/>
+<ellipse cx="-6" cy="-6" rx="15" ry="19" transform="rotate(0 -6 -6)" fill="#19352F" stroke="none" stroke-width="2.55"/>
+<ellipse cx="-11" cy="-13" rx="4.2" ry="4.2" transform="rotate(0 -11 -13)" fill="#FFFDF4" stroke="none" stroke-width="2.55"/>
+<g id="r0129-Alis" inkscape:label="Alis" transform="scale(1 1)">
+<path d="M-12 -42Q3 -57 18 -43" fill="none" stroke="#FFF2D8" stroke-width="6"/>
+</g>
+</g>
+<g id="r0130-Moncong" inkscape:label="Moncong" transform="translate(0 0)">
+<path d="M-14 21C-12 12 12 12 14 21C15 26 6 33 0 33C-6 33 -15 26 -14 21" fill="#19352F" stroke="none" stroke-width="0"/>
+<path d="M-13 51Q0 40 13 50" fill="none" stroke="#19352F" stroke-width="3.3"/>
+</g>
+</g>
+<path d="M-104 132C-108 163 -77 175 -50 141L-22 109L-55 87C-77 107 -98 113 -104 132Z" fill="#AD9988" stroke="#19352F" stroke-width="2.55"/>
+<path d="M-61 100Q-69 82 -54 67L-32 52C-19 43 -10 56 -21 66L-28 73Q-13 66 -6 76Q10 76 6 94Q3 119 -31 120Q-49 115 -61 100Z" fill="#443C38" stroke="#19352F" stroke-width="2.55"/>
+<path d="M-6 76L-11 86M-28 73L-32 82" fill="none" stroke="#19352F" stroke-width="2"/>
+<path d="M144 -91C153 -128 216 -104 181 -76Q166 -66 168 -51" fill="none" stroke="#F5B84B" stroke-width="11"/>
+<ellipse cx="169" cy="-31" rx="7" ry="7" transform="rotate(0 169 -31)" fill="#F5B84B" stroke="none" stroke-width="2.55"/>
+</g>
+
+</g>
+<text x="1176" y="1625" font-family="Nunito, DejaVu Sans, sans-serif" font-size="26" font-weight="700" letter-spacing="0" text-anchor="middle" fill="#19352F">Berpikir</text>
+<g id="r0219-idea" inkscape:label="idea" transform="translate(264 1798) rotate(0) scale(0.84)">
+<g id="r0131-Reza-idea" inkscape:label="Reza-idea" transform="translate(0 0)">
+<g id="r0132-Lengan-baju" inkscape:label="Lengan-baju" transform="scale(1 1)">
+<path d="M-65 85Q-110 88 -121 139L-86 163L-60 140Z" fill="#FFF2D8" stroke="#19352F" stroke-width="2.55"/>
+<path d="M-118 129Q-101 136 -83 151" fill="none" stroke="#19352F" stroke-width="1.7"/>
+</g>
+<g id="r0133-Lengan-baju" inkscape:label="Lengan-baju" transform="scale(-1 1)">
+<path d="M-68 86Q-111 95 -116 149Q-101 160 -79 165L-64 130Z" fill="#FFF2D8" stroke="#19352F" stroke-width="2.55"/>
+<path d="M-114 141Q-97 153 -80 156" fill="none" stroke="#19352F" stroke-width="1.7"/>
+</g>
+<path d="M-70 77Q-90 107 -87 162Q0 190 87 162Q90 107 70 77Z" fill="#236B52" stroke="#19352F" stroke-width="2.55"/>
+<path d="M-16 77Q-8 112 -11 174H11Q8 112 16 77Z" fill="#FFF2D8" stroke="#19352F" stroke-width="2.55"/>
+<path d="M-23 87Q-16 118 -19 171M23 87Q16 118 19 171" fill="none" stroke="#F5B84B" stroke-width="3"/>
+<g id="r0134-Parcel" inkscape:label="Parcel" transform="translate(50 130) rotate(0) scale(1)">
+<path d="M0 -13L12 -6V7L0 14L-12 7V-6ZM-12 -6L0 1L12 -6M0 1V14M-6 -9.5L6 -2.5V2" fill="none" stroke="#F5B84B" stroke-width="2.7"/>
+</g>
+<g id="r0135-Kepala" inkscape:label="Kepala" transform="rotate(5)">
+<g id="r0136-Telinga" inkscape:label="Telinga" transform="translate(-93 -60) rotate(-22) scale(1)">
+<path d="M-37 20C-48 -24 -31 -62 -16 -66C3 -71 41 -37 43 0L35 25Z" fill="#AD9988" stroke="#19352F" stroke-width="2.55"/>
+<path d="M-28 10C-32 -25 -20 -53 -11 -52C2 -48 29 -23 32 6Z" fill="#FFF2D8" stroke="none" stroke-width="0"/>
+<path d="M-19 10Q-21 -27 -10 -39Q9 -26 21 7Z" fill="#443C38" stroke="none" stroke-width="0"/>
+</g>
+<g id="r0137-Telinga" inkscape:label="Telinga" transform="translate(90 -60) rotate(22) scale(1)">
+<path d="M-37 20C-48 -24 -31 -62 -16 -66C3 -71 41 -37 43 0L35 25Z" fill="#AD9988" stroke="#19352F" stroke-width="2.55"/>
+<path d="M-28 10C-32 -25 -20 -53 -11 -52C2 -48 29 -23 32 6Z" fill="#FFF2D8" stroke="none" stroke-width="0"/>
+<path d="M-19 10Q-21 -27 -10 -39Q9 -26 21 7Z" fill="#443C38" stroke="none" stroke-width="0"/>
+</g>
+<path d="M-118 -28C-106 -74 -69 -95 -25 -99Q-18 -111 2 -118L-3 -104Q15 -115 31 -110L21 -100Q97 -95 118 -28Q129 -6 149 -1Q147 8 132 14L154 26Q146 40 124 43L135 51Q106 85 0 91Q-106 85 -135 51L-124 43Q-146 40 -154 26L-132 14Q-147 8 -149 -1Q-129 -6 -118 -28Z" fill="#AD9988" stroke="#19352F" stroke-width="2.55"/>
+<path d="M-151 26Q-125 18 -90 -19Q-51 -56 -22 -19L0 3L22 -19Q51 -56 90 -19Q125 18 151 26Q142 39 121 43L133 51Q106 84 0 90Q-106 84 -133 51L-121 43Q-142 39 -151 26" fill="#FFF2D8" stroke="none" stroke-width="0"/>
+<g id="r0138-Topeng" inkscape:label="Topeng" transform="scale(-1 1)">
+<path d="M4 9Q19 -40 52 -36C81 -35 92 -5 122 3C101 38 69 40 40 22Q17 10 4 9" fill="#443C38" stroke="none" stroke-width="0"/>
+</g>
+<g id="r0139-Topeng" inkscape:label="Topeng" transform="scale(1 1)">
+<path d="M4 9Q19 -40 52 -36C81 -35 92 -5 122 3C101 38 69 40 40 22Q17 10 4 9" fill="#443C38" stroke="none" stroke-width="0"/>
+</g>
+<path d="M-118 -28C-106 -74 -69 -95 -25 -99Q-18 -111 2 -118L-3 -104Q15 -115 31 -110L21 -100Q97 -95 118 -28Q129 -6 149 -1Q147 8 132 14L154 26Q146 40 124 43L135 51Q106 85 0 91Q-106 85 -135 51L-124 43Q-146 40 -154 26L-132 14Q-147 8 -149 -1Q-129 -6 -118 -28Z" fill="none" stroke="#19352F" stroke-width="2.55"/>
+<g id="r0140-Mata-Kiri" inkscape:label="Mata-Kiri" transform="translate(-49 0)">
+<ellipse cx="0" cy="0" rx="20" ry="23" transform="rotate(0 0 0)" fill="#FFFDF4" stroke="none" stroke-width="2.55"/>
+<ellipse cx="4" cy="-6" rx="15" ry="19" transform="rotate(0 4 -6)" fill="#19352F" stroke="none" stroke-width="2.55"/>
+<ellipse cx="-1" cy="-13" rx="4.2" ry="4.2" transform="rotate(0 -1 -13)" fill="#FFFDF4" stroke="none" stroke-width="2.55"/>
+<g id="r0141-Alis" inkscape:label="Alis" transform="scale(-1 1)">
+<path d="M-17 -32Q-13 -45 -2 -44Q13 -43 18 -34Q2 -39 -17 -32" fill="#FFF2D8" stroke="none" stroke-width="0"/>
+</g>
+</g>
+<g id="r0142-Mata-Kanan" inkscape:label="Mata-Kanan" transform="translate(49 0)">
+<ellipse cx="0" cy="0" rx="20" ry="23" transform="rotate(0 0 0)" fill="#FFFDF4" stroke="none" stroke-width="2.55"/>
+<ellipse cx="4" cy="-6" rx="15" ry="19" transform="rotate(0 4 -6)" fill="#19352F" stroke="none" stroke-width="2.55"/>
+<ellipse cx="-1" cy="-13" rx="4.2" ry="4.2" transform="rotate(0 -1 -13)" fill="#FFFDF4" stroke="none" stroke-width="2.55"/>
+<g id="r0143-Alis" inkscape:label="Alis" transform="scale(1 1)">
+<path d="M-17 -32Q-13 -45 -2 -44Q13 -43 18 -34Q2 -39 -17 -32" fill="#FFF2D8" stroke="none" stroke-width="0"/>
+</g>
+</g>
+<g id="r0144-Moncong" inkscape:label="Moncong" transform="translate(0 0)">
+<path d="M-14 21C-12 12 12 12 14 21C15 26 6 33 0 33C-6 33 -15 26 -14 21" fill="#19352F" stroke="none" stroke-width="0"/>
+<path d="M-36 35Q1 50 36 35C29 83 -24 84 -36 35Z" fill="#19352F" stroke="#19352F" stroke-width="2.55"/>
+<path d="M-23 57Q-1 41 23 57Q2 81 -23 57Z" fill="#ED865D" stroke="none" stroke-width="0"/>
+<path d="M-25 40L-18 48L-13 42Z M25 40L18 48L13 42Z" fill="#FFFDF4" stroke="none" stroke-width="0"/>
+</g>
+</g>
+<g id="r0145-Ide" inkscape:label="Ide" transform="translate(-183 5) rotate(-19) scale(0.79)">
+<path d="M-17 24C-18 7 -35 5 -35 -19C-35 -66 35 -66 35 -19C35 5 18 7 17 24Z" fill="#F5B84B" stroke="#19352F" stroke-width="2.55"/>
+<path d="M-6 24V-8Q-19 -22 -21 -10Q-21 2 0 -6Q21 2 21 -10Q19 -22 6 -8V24" fill="none" stroke="#19352F" stroke-width="2"/>
+<rect x="-16" y="22" width="32" height="19" rx="6" fill="#A8D5BA" stroke="#19352F" stroke-width="2.55"/>
+<path d="M-16 31H16M-6 45H6" fill="none" stroke="#19352F" stroke-width="3"/>
+<g id="r0146-Cahaya" inkscape:label="Cahaya" transform="rotate(-90 0 -19)">
+<path d="M0 -66V-79" fill="none" stroke="#F5B84B" stroke-width="5"/>
+</g>
+<g id="r0147-Cahaya" inkscape:label="Cahaya" transform="rotate(-45 0 -19)">
+<path d="M0 -66V-79" fill="none" stroke="#F5B84B" stroke-width="5"/>
+</g>
+<g id="r0148-Cahaya" inkscape:label="Cahaya" transform="rotate(0 0 -19)">
+<path d="M0 -66V-79" fill="none" stroke="#F5B84B" stroke-width="5"/>
+</g>
+<g id="r0149-Cahaya" inkscape:label="Cahaya" transform="rotate(45 0 -19)">
+<path d="M0 -66V-79" fill="none" stroke="#F5B84B" stroke-width="5"/>
+</g>
+<g id="r0150-Cahaya" inkscape:label="Cahaya" transform="rotate(90 0 -19)">
+<path d="M0 -66V-79" fill="none" stroke="#F5B84B" stroke-width="5"/>
+</g>
+</g>
+<path d="M-94 117Q-107 115 -115 97L-147 109C-139 150 -104 167 -86 149Q-81 130 -94 117Z" fill="#AD9988" stroke="#19352F" stroke-width="2.55"/>
+<g id="r0151-Telunjuk" inkscape:label="Telunjuk" transform="translate(12 4) scale(.97)">
+<path d="M-159 123Q-177 112 -174 89L-181 62C-185 46 -166 45 -162 59L-154 79Q-142 69 -133 81Q-113 81 -118 103Q-119 114 -131 124Q-144 130 -159 123Z" fill="#443C38" stroke="#19352F" stroke-width="2.55"/>
+<path d="M-154 79Q-164 90 -148 95M-133 81Q-153 96 -136 102" fill="none" stroke="#19352F" stroke-width="2"/>
+</g>
+<g id="r0152-Spark" inkscape:label="Spark" transform="translate(166 61) rotate(0) scale(1.05)">
+<path d="M0 -24 Q3 -3 18 0 Q3 3 0 24 Q-3 3 -18 0 Q-3 -3 0 -24" fill="#F5B84B" stroke="none" stroke-width="0"/>
+</g>
+</g>
+
+</g>
+<text x="264" y="1985" font-family="Nunito, DejaVu Sans, sans-serif" font-size="26" font-weight="700" letter-spacing="0" text-anchor="middle" fill="#19352F">Dapat ide</text>
+<g id="r0220-please" inkscape:label="please" transform="translate(720 1798) rotate(0) scale(0.84)">
+<g id="r0153-Reza-please" inkscape:label="Reza-please" transform="translate(0 0)">
+<g id="r0154-Lengan-baju" inkscape:label="Lengan-baju" transform="scale(1 1)">
+<path d="M-65 85Q-110 88 -121 139L-86 163L-60 140Z" fill="#FFF2D8" stroke="#19352F" stroke-width="2.55"/>
+<path d="M-118 129Q-101 136 -83 151" fill="none" stroke="#19352F" stroke-width="1.7"/>
+</g>
+<g id="r0155-Lengan-baju" inkscape:label="Lengan-baju" transform="scale(-1 1)">
+<path d="M-65 85Q-110 88 -121 139L-86 163L-60 140Z" fill="#FFF2D8" stroke="#19352F" stroke-width="2.55"/>
+<path d="M-118 129Q-101 136 -83 151" fill="none" stroke="#19352F" stroke-width="1.7"/>
+</g>
+<path d="M-70 77Q-90 107 -87 162Q0 190 87 162Q90 107 70 77Z" fill="#236B52" stroke="#19352F" stroke-width="2.55"/>
+<path d="M-16 77Q-8 112 -11 174H11Q8 112 16 77Z" fill="#FFF2D8" stroke="#19352F" stroke-width="2.55"/>
+<path d="M-23 87Q-16 118 -19 171M23 87Q16 118 19 171" fill="none" stroke="#F5B84B" stroke-width="3"/>
+<g id="r0156-Kepala" inkscape:label="Kepala" transform="rotate(4)">
+<g id="r0157-Telinga" inkscape:label="Telinga" transform="translate(-93 -60) rotate(-22) scale(1)">
+<path d="M-37 20C-48 -24 -31 -62 -16 -66C3 -71 41 -37 43 0L35 25Z" fill="#AD9988" stroke="#19352F" stroke-width="2.55"/>
+<path d="M-28 10C-32 -25 -20 -53 -11 -52C2 -48 29 -23 32 6Z" fill="#FFF2D8" stroke="none" stroke-width="0"/>
+<path d="M-19 10Q-21 -27 -10 -39Q9 -26 21 7Z" fill="#443C38" stroke="none" stroke-width="0"/>
+</g>
+<g id="r0158-Telinga" inkscape:label="Telinga" transform="translate(90 -60) rotate(22) scale(1)">
+<path d="M-37 20C-48 -24 -31 -62 -16 -66C3 -71 41 -37 43 0L35 25Z" fill="#AD9988" stroke="#19352F" stroke-width="2.55"/>
+<path d="M-28 10C-32 -25 -20 -53 -11 -52C2 -48 29 -23 32 6Z" fill="#FFF2D8" stroke="none" stroke-width="0"/>
+<path d="M-19 10Q-21 -27 -10 -39Q9 -26 21 7Z" fill="#443C38" stroke="none" stroke-width="0"/>
+</g>
+<path d="M-118 -28C-106 -74 -69 -95 -25 -99Q-18 -111 2 -118L-3 -104Q15 -115 31 -110L21 -100Q97 -95 118 -28Q129 -6 149 -1Q147 8 132 14L154 26Q146 40 124 43L135 51Q106 85 0 91Q-106 85 -135 51L-124 43Q-146 40 -154 26L-132 14Q-147 8 -149 -1Q-129 -6 -118 -28Z" fill="#AD9988" stroke="#19352F" stroke-width="2.55"/>
+<path d="M-151 26Q-125 18 -90 -19Q-51 -56 -22 -19L0 3L22 -19Q51 -56 90 -19Q125 18 151 26Q142 39 121 43L133 51Q106 84 0 90Q-106 84 -133 51L-121 43Q-142 39 -151 26" fill="#FFF2D8" stroke="none" stroke-width="0"/>
+<g id="r0159-Topeng" inkscape:label="Topeng" transform="scale(-1 1)">
+<path d="M4 9Q19 -40 52 -36C81 -35 92 -5 122 3C101 38 69 40 40 22Q17 10 4 9" fill="#443C38" stroke="none" stroke-width="0"/>
+</g>
+<g id="r0160-Topeng" inkscape:label="Topeng" transform="scale(1 1)">
+<path d="M4 9Q19 -40 52 -36C81 -35 92 -5 122 3C101 38 69 40 40 22Q17 10 4 9" fill="#443C38" stroke="none" stroke-width="0"/>
+</g>
+<path d="M-118 -28C-106 -74 -69 -95 -25 -99Q-18 -111 2 -118L-3 -104Q15 -115 31 -110L21 -100Q97 -95 118 -28Q129 -6 149 -1Q147 8 132 14L154 26Q146 40 124 43L135 51Q106 85 0 91Q-106 85 -135 51L-124 43Q-146 40 -154 26L-132 14Q-147 8 -149 -1Q-129 -6 -118 -28Z" fill="none" stroke="#19352F" stroke-width="2.55"/>
+<g id="r0161-Mata-Kiri" inkscape:label="Mata-Kiri" transform="translate(-49 0)">
+<ellipse cx="0" cy="0" rx="24" ry="27" transform="rotate(0 0 0)" fill="#FFFDF4" stroke="none" stroke-width="2.55"/>
+<ellipse cx="5" cy="1" rx="19" ry="23" transform="rotate(0 5 1)" fill="#19352F" stroke="none" stroke-width="2.55"/>
+<g id="r0162-Spark" inkscape:label="Spark" transform="translate(1 -6) rotate(0) scale(0.4)">
+<path d="M0 -24 Q3 -3 18 0 Q3 3 0 24 Q-3 3 -18 0 Q-3 -3 0 -24" fill="#FFFDF4" stroke="none" stroke-width="0"/>
+</g>
+<ellipse cx="11" cy="9" rx="3.5" ry="3.5" transform="rotate(0 11 9)" fill="#FFFDF4" stroke="none" stroke-width="2.55"/>
+<g id="r0163-Alis" inkscape:label="Alis" transform="scale(-1 1)">
+<path d="M-18 -45Q-7 -31 14 -31" fill="none" stroke="#FFF2D8" stroke-width="6"/>
+</g>
+</g>
+<g id="r0164-Mata-Kanan" inkscape:label="Mata-Kanan" transform="translate(49 0)">
+<ellipse cx="0" cy="0" rx="24" ry="27" transform="rotate(0 0 0)" fill="#FFFDF4" stroke="none" stroke-width="2.55"/>
+<ellipse cx="-5" cy="1" rx="19" ry="23" transform="rotate(0 -5 1)" fill="#19352F" stroke="none" stroke-width="2.55"/>
+<g id="r0165-Spark" inkscape:label="Spark" transform="translate(-9 -6) rotate(0) scale(0.4)">
+<path d="M0 -24 Q3 -3 18 0 Q3 3 0 24 Q-3 3 -18 0 Q-3 -3 0 -24" fill="#FFFDF4" stroke="none" stroke-width="0"/>
+</g>
+<ellipse cx="1" cy="9" rx="3.5" ry="3.5" transform="rotate(0 1 9)" fill="#FFFDF4" stroke="none" stroke-width="2.55"/>
+<g id="r0166-Alis" inkscape:label="Alis" transform="scale(1 1)">
+<path d="M-18 -45Q-7 -31 14 -31" fill="none" stroke="#FFF2D8" stroke-width="6"/>
+</g>
+</g>
+<g id="r0167-Moncong" inkscape:label="Moncong" transform="translate(0 0)">
+<path d="M-14 21C-12 12 12 12 14 21C15 26 6 33 0 33C-6 33 -15 26 -14 21" fill="#19352F" stroke="none" stroke-width="0"/>
+<path d="M-20 42Q0 60 20 42" fill="none" stroke="#19352F" stroke-width="3.5"/>
+<g id="r0168-Pipi" inkscape:label="Pipi" transform="scale(-1 1)">
+<path d="M48 45L53 39M57 46L62 40M66 45L71 39" fill="none" stroke="#ED865D" stroke-width="3.3"/>
+</g>
+<g id="r0169-Pipi" inkscape:label="Pipi" transform="scale(1 1)">
+<path d="M48 45L53 39M57 46L62 40M66 45L71 39" fill="none" stroke="#ED865D" stroke-width="3.3"/>
+</g>
+</g>
+</g>
+<g id="r0170-Memohon" inkscape:label="Memohon" transform="scale(-1 1)">
+<path d="M102 125C122 158 92 171 40 161Q20 158 30 133Q35 124 55 127C80 130 92 111 102 125Z" fill="#AD9988" stroke="#19352F" stroke-width="2.55"/>
+<path d="M35 156C8 155 0 126 0 100Q1 79 14 88Q26 85 29 97Q41 96 42 119L53 131Q51 147 35 156Z" fill="#443C38" stroke="#19352F" stroke-width="2.55"/>
+<path d="M14 88L15 105M29 97L29 111" fill="none" stroke="#19352F" stroke-width="2"/>
+</g>
+<g id="r0171-Memohon" inkscape:label="Memohon" transform="scale(1 1)">
+<path d="M102 125C122 158 92 171 40 161Q20 158 30 133Q35 124 55 127C80 130 92 111 102 125Z" fill="#AD9988" stroke="#19352F" stroke-width="2.55"/>
+<path d="M35 156C8 155 0 126 0 100Q1 79 14 88Q26 85 29 97Q41 96 42 119L53 131Q51 147 35 156Z" fill="#443C38" stroke="#19352F" stroke-width="2.55"/>
+<path d="M14 88L15 105M29 97L29 111" fill="none" stroke="#19352F" stroke-width="2"/>
+</g>
+<g id="r0172-Spark" inkscape:label="Spark" transform="translate(-144 82) rotate(0) scale(0.8)">
+<path d="M0 -24 Q3 -3 18 0 Q3 3 0 24 Q-3 3 -18 0 Q-3 -3 0 -24" fill="#F5B84B" stroke="none" stroke-width="0"/>
+</g>
+<g id="r0173-Spark" inkscape:label="Spark" transform="translate(159 -56) rotate(0) scale(0.95)">
+<path d="M0 -24 Q3 -3 18 0 Q3 3 0 24 Q-3 3 -18 0 Q-3 -3 0 -24" fill="#F5B84B" stroke="none" stroke-width="0"/>
+</g>
+<g id="r0174-Spark" inkscape:label="Spark" transform="translate(180 -37) rotate(0) scale(0.4)">
+<path d="M0 -24 Q3 -3 18 0 Q3 3 0 24 Q-3 3 -18 0 Q-3 -3 0 -24" fill="#F5B84B" stroke="none" stroke-width="0"/>
+</g>
+</g>
+
+</g>
+<text x="720" y="1985" font-family="Nunito, DejaVu Sans, sans-serif" font-size="26" font-weight="700" letter-spacing="0" text-anchor="middle" fill="#19352F">Menunggu</text>
+<g id="r0221-party" inkscape:label="party" transform="translate(1176 1798) rotate(0) scale(0.84)">
+<g id="r0175-Reza-party" inkscape:label="Reza-party" transform="translate(0 0)">
+<g id="r0176-Semangat" inkscape:label="Semangat" transform="translate(-15 12)">
+<path d="M-109 95Q-129 81 -135 62L-167 78Q-162 108 -133 128L-109 120Z" fill="#AD9988" stroke="#19352F" stroke-width="2.55"/>
+<path d="M-37 69Q-85 105 -110 89Q-131 100 -135 129Q-110 149 -70 141Z" fill="#FFF2D8" stroke="#19352F" stroke-width="2.55"/>
+<path d="M-103 92Q-124 107 -127 134" fill="none" stroke="#19352F" stroke-width="1.65"/>
+<g id="r0177-Kepalan" inkscape:label="Kepalan" transform="translate(-155 65) rotate(-20) scale(0.93)">
+<path d="M-30 -8C-31 -19 -25 -26 -16 -25C-12 -34 -1 -35 5 -28C12 -32 23 -26 22 -14L21 -9C35 -7 36 5 30 16C25 26 15 31 0 31C-20 31 -33 16 -30 -8Z" fill="#443C38" stroke="#19352F" stroke-width="2.55"/>
+<path d="M21 -9Q11 -12 2 -5C-8 2 0 14 9 9L15 6M-16 -25L-15 -14M5 -28L6 -17" fill="none" stroke="#19352F" stroke-width="2.2"/>
+</g>
+</g>
+<g id="r0178-Semangat" inkscape:label="Semangat" transform="translate(15 12) scale(-1 1)">
+<path d="M-109 95Q-129 81 -135 62L-167 78Q-162 108 -133 128L-109 120Z" fill="#AD9988" stroke="#19352F" stroke-width="2.55"/>
+<path d="M-37 69Q-85 105 -110 89Q-131 100 -135 129Q-110 149 -70 141Z" fill="#FFF2D8" stroke="#19352F" stroke-width="2.55"/>
+<path d="M-103 92Q-124 107 -127 134" fill="none" stroke="#19352F" stroke-width="1.65"/>
+<g id="r0179-Kepalan" inkscape:label="Kepalan" transform="translate(-155 65) rotate(-20) scale(0.93)">
+<path d="M-30 -8C-31 -19 -25 -26 -16 -25C-12 -34 -1 -35 5 -28C12 -32 23 -26 22 -14L21 -9C35 -7 36 5 30 16C25 26 15 31 0 31C-20 31 -33 16 -30 -8Z" fill="#443C38" stroke="#19352F" stroke-width="2.55"/>
+<path d="M21 -9Q11 -12 2 -5C-8 2 0 14 9 9L15 6M-16 -25L-15 -14M5 -28L6 -17" fill="none" stroke="#19352F" stroke-width="2.2"/>
+</g>
+</g>
+<g id="r0180-Konfeti" inkscape:label="Konfeti" transform="translate(-183 -36) rotate(20) scale(1)">
+<rect x="-6" y="-12" width="12" height="24" rx="2" fill="#236B52" stroke="none" stroke-width="2.55"/>
+</g>
+<g id="r0181-Konfeti" inkscape:label="Konfeti" transform="translate(-163 -101) rotate(-25) scale(1)">
+<rect x="-6" y="-12" width="12" height="24" rx="2" fill="#F5B84B" stroke="none" stroke-width="2.55"/>
+</g>
+<g id="r0182-Konfeti" inkscape:label="Konfeti" transform="translate(164 -59) rotate(33) scale(1)">
+<rect x="-6" y="-12" width="12" height="24" rx="2" fill="#F5B84B" stroke="none" stroke-width="2.55"/>
+</g>
+<g id="r0183-Konfeti" inkscape:label="Konfeti" transform="translate(206 -14) rotate(60) scale(1)">
+<rect x="-6" y="-12" width="12" height="24" rx="2" fill="#ED865D" stroke="none" stroke-width="2.55"/>
+</g>
+<g id="r0184-Konfeti" inkscape:label="Konfeti" transform="translate(-217 115) rotate(15) scale(1)">
+<rect x="-6" y="-12" width="12" height="24" rx="2" fill="#ED865D" stroke="none" stroke-width="2.55"/>
+</g>
+<g id="r0185-Konfeti" inkscape:label="Konfeti" transform="translate(207 135) rotate(-30) scale(1)">
+<rect x="-6" y="-12" width="12" height="24" rx="2" fill="#236B52" stroke="none" stroke-width="2.55"/>
+</g>
+<path d="M-70 77Q-90 107 -87 162Q0 190 87 162Q90 107 70 77Z" fill="#236B52" stroke="#19352F" stroke-width="2.55"/>
+<path d="M-16 77Q-8 112 -11 174H11Q8 112 16 77Z" fill="#FFF2D8" stroke="#19352F" stroke-width="2.55"/>
+<path d="M-23 87Q-16 118 -19 171M23 87Q16 118 19 171" fill="none" stroke="#F5B84B" stroke-width="3"/>
+<g id="r0186-Parcel" inkscape:label="Parcel" transform="translate(50 130) rotate(0) scale(1)">
+<path d="M0 -13L12 -6V7L0 14L-12 7V-6ZM-12 -6L0 1L12 -6M0 1V14M-6 -9.5L6 -2.5V2" fill="none" stroke="#F5B84B" stroke-width="2.7"/>
+</g>
+<g id="r0187-Kepala" inkscape:label="Kepala" transform="rotate(-4)">
+<g id="r0188-Telinga" inkscape:label="Telinga" transform="translate(-93 -60) rotate(-22) scale(1)">
+<path d="M-37 20C-48 -24 -31 -62 -16 -66C3 -71 41 -37 43 0L35 25Z" fill="#AD9988" stroke="#19352F" stroke-width="2.55"/>
+<path d="M-28 10C-32 -25 -20 -53 -11 -52C2 -48 29 -23 32 6Z" fill="#FFF2D8" stroke="none" stroke-width="0"/>
+<path d="M-19 10Q-21 -27 -10 -39Q9 -26 21 7Z" fill="#443C38" stroke="none" stroke-width="0"/>
+</g>
+<g id="r0189-Telinga" inkscape:label="Telinga" transform="translate(90 -60) rotate(22) scale(1)">
+<path d="M-37 20C-48 -24 -31 -62 -16 -66C3 -71 41 -37 43 0L35 25Z" fill="#AD9988" stroke="#19352F" stroke-width="2.55"/>
+<path d="M-28 10C-32 -25 -20 -53 -11 -52C2 -48 29 -23 32 6Z" fill="#FFF2D8" stroke="none" stroke-width="0"/>
+<path d="M-19 10Q-21 -27 -10 -39Q9 -26 21 7Z" fill="#443C38" stroke="none" stroke-width="0"/>
+</g>
+<path d="M-118 -28C-106 -74 -69 -95 -25 -99Q-18 -111 2 -118L-3 -104Q15 -115 31 -110L21 -100Q97 -95 118 -28Q129 -6 149 -1Q147 8 132 14L154 26Q146 40 124 43L135 51Q106 85 0 91Q-106 85 -135 51L-124 43Q-146 40 -154 26L-132 14Q-147 8 -149 -1Q-129 -6 -118 -28Z" fill="#AD9988" stroke="#19352F" stroke-width="2.55"/>
+<path d="M-151 26Q-125 18 -90 -19Q-51 -56 -22 -19L0 3L22 -19Q51 -56 90 -19Q125 18 151 26Q142 39 121 43L133 51Q106 84 0 90Q-106 84 -133 51L-121 43Q-142 39 -151 26" fill="#FFF2D8" stroke="none" stroke-width="0"/>
+<g id="r0190-Topeng" inkscape:label="Topeng" transform="scale(-1 1)">
+<path d="M4 9Q19 -40 52 -36C81 -35 92 -5 122 3C101 38 69 40 40 22Q17 10 4 9" fill="#443C38" stroke="none" stroke-width="0"/>
+</g>
+<g id="r0191-Topeng" inkscape:label="Topeng" transform="scale(1 1)">
+<path d="M4 9Q19 -40 52 -36C81 -35 92 -5 122 3C101 38 69 40 40 22Q17 10 4 9" fill="#443C38" stroke="none" stroke-width="0"/>
+</g>
+<path d="M-118 -28C-106 -74 -69 -95 -25 -99Q-18 -111 2 -118L-3 -104Q15 -115 31 -110L21 -100Q97 -95 118 -28Q129 -6 149 -1Q147 8 132 14L154 26Q146 40 124 43L135 51Q106 85 0 91Q-106 85 -135 51L-124 43Q-146 40 -154 26L-132 14Q-147 8 -149 -1Q-129 -6 -118 -28Z" fill="none" stroke="#19352F" stroke-width="2.55"/>
+<g id="r0192-Mata-Kiri" inkscape:label="Mata-Kiri" transform="translate(-49 0)">
+<path d="M-18 5Q-2 -16 18 5" fill="none" stroke="#FFF2D8" stroke-width="5"/>
+<g id="r0193-Alis" inkscape:label="Alis" transform="scale(-1 1)">
+<path d="M-17 -32Q-13 -45 -2 -44Q13 -43 18 -34Q2 -39 -17 -32" fill="#FFF2D8" stroke="none" stroke-width="0"/>
+</g>
+</g>
+<g id="r0194-Mata-Kanan" inkscape:label="Mata-Kanan" transform="translate(49 0)">
+<path d="M-18 5Q-2 -16 18 5" fill="none" stroke="#FFF2D8" stroke-width="5"/>
+<g id="r0195-Alis" inkscape:label="Alis" transform="scale(1 1)">
+<path d="M-17 -32Q-13 -45 -2 -44Q13 -43 18 -34Q2 -39 -17 -32" fill="#FFF2D8" stroke="none" stroke-width="0"/>
+</g>
+</g>
+<g id="r0196-Moncong" inkscape:label="Moncong" transform="translate(0 0)">
+<path d="M-14 21C-12 12 12 12 14 21C15 26 6 33 0 33C-6 33 -15 26 -14 21" fill="#19352F" stroke="none" stroke-width="0"/>
+<path d="M-36 35Q1 50 36 35C29 83 -24 84 -36 35Z" fill="#19352F" stroke="#19352F" stroke-width="2.55"/>
+<path d="M-23 57Q-1 41 23 57Q2 81 -23 57Z" fill="#ED865D" stroke="none" stroke-width="0"/>
+<path d="M-25 40L-18 48L-13 42Z M25 40L18 48L13 42Z" fill="#FFFDF4" stroke="none" stroke-width="0"/>
+<g id="r0197-Pipi" inkscape:label="Pipi" transform="scale(-1 1)">
+<path d="M48 45L53 39M57 46L62 40M66 45L71 39" fill="none" stroke="#ED865D" stroke-width="3.3"/>
+</g>
+<g id="r0198-Pipi" inkscape:label="Pipi" transform="scale(1 1)">
+<path d="M48 45L53 39M57 46L62 40M66 45L71 39" fill="none" stroke="#ED865D" stroke-width="3.3"/>
+</g>
+</g>
+</g>
+</g>
+
+</g>
+<text x="1176" y="1985" font-family="Nunito, DejaVu Sans, sans-serif" font-size="26" font-weight="700" letter-spacing="0" text-anchor="middle" fill="#19352F">Berhasil</text>
+<path d="M68 2031H1372" fill="none" stroke="#A8D5BA" stroke-width="2"/>
+<text x="70" y="2096" font-family="Nunito, DejaVu Sans, sans-serif" font-size="28" font-weight="750" letter-spacing="0" text-anchor="start" fill="#19352F">Forest &amp; Honey</text>
+<rect x="403" y="2060" width="51" height="51" rx="14" fill="#236B52" stroke="none" stroke-width="2.55"/>
+<text x="467" y="2094" font-family="Nunito, DejaVu Sans, sans-serif" font-size="20" font-weight="600" letter-spacing="0" text-anchor="start" fill="#19352F">#236B52</text>
+<rect x="602" y="2060" width="51" height="51" rx="14" fill="#A8D5BA" stroke="none" stroke-width="2.55"/>
+<text x="666" y="2094" font-family="Nunito, DejaVu Sans, sans-serif" font-size="20" font-weight="600" letter-spacing="0" text-anchor="start" fill="#19352F">#A8D5BA</text>
+<rect x="801" y="2060" width="51" height="51" rx="14" fill="#F5B84B" stroke="none" stroke-width="2.55"/>
+<text x="865" y="2094" font-family="Nunito, DejaVu Sans, sans-serif" font-size="20" font-weight="600" letter-spacing="0" text-anchor="start" fill="#19352F">#F5B84B</text>
+<rect x="1000" y="2060" width="51" height="51" rx="14" fill="#AD9988" stroke="none" stroke-width="2.55"/>
+<text x="1064" y="2094" font-family="Nunito, DejaVu Sans, sans-serif" font-size="20" font-weight="600" letter-spacing="0" text-anchor="start" fill="#19352F">#AD9988</text>
+<rect x="1199" y="2060" width="51" height="51" rx="14" fill="#19352F" stroke="none" stroke-width="2.55"/>
+<text x="1263" y="2094" font-family="Nunito, DejaVu Sans, sans-serif" font-size="20" font-weight="600" letter-spacing="0" text-anchor="start" fill="#19352F">#19352F</text>
+</svg>
