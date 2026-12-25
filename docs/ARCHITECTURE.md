@@ -1,6 +1,6 @@
 # Arsitektur Raksa di Convex
 
-**Desain P0 untuk [stack yang dipilih](STACK.md).** Nama fungsi di sini adalah kontrak target. Belum ada fungsi yang di-deploy. SPA React di Vercel memakai klien Convex. Logika bisnis berada di Convex Cloud. Alur transaksi mengikuti [DOMAIN](DOMAIN.md) dan keputusan adaptif mengikuti [REZA](REZA.md).
+**Desain P0 untuk [stack yang dipilih](STACK.md).** Nama fungsi di sini adalah kontrak target. Query internal `budget:calculate` sudah diuji di Convex lokal. Deployment cloud belum tersedia. SPA React di Vercel memakai klien Convex. Logika bisnis berada di Convex Cloud. Alur transaksi mengikuti [DOMAIN](DOMAIN.md) dan keputusan adaptif mengikuti [REZA](REZA.md).
 
 ```mermaid
 flowchart LR

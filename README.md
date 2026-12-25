@@ -2,7 +2,45 @@
 
 Raksa membantu pemilik toko komputer menjaga janji kepada pembeli saat stok, harga, atau syarat dealer berubah. Reza, agen pengadaan Raksa, menelusuri bukti, meminta klarifikasi, dan menyusun rencana pengganti. Pemilik tetap memegang keputusan pembelian.
 
-**Status saat ini — rancangan pra-implementasi.** Repositori berisi spesifikasi, contoh sintetis, dan pemeriksa dokumentasi. Aplikasi, integrasi model, deployment, kredensial demo, serta hasil uji pengguna belum tersedia.
+**Status awal** — ruang pesanan lokal dengan simulasi HPP, DP dan margin. Backend Convex memiliki query internal untuk anggaran dan komponen Workflow terdaftar. Penyimpanan pesanan, autentikasi, agen Gemini, impor, ekspor, dan deployment publik masih dalam rencana.
+
+## Mulai cepat
+
+Diuji dengan Bun 1.4.5 dan Node.js 26.15.1. Jalankan dari akar repo.
+
+```sh
+bun install --frozen-lockfile
+bun run dev
+```
+
+Buka alamat Vite di terminal. Halaman contoh bekerja tanpa akun dan tanpa API key. Geser Total HPP pesanan #0281 melewati Rp9.400.000 untuk melihat peringatan margin, lalu tekan Reset. Data sintetis hanya ada di memori halaman. Kalkulasi berjalan lokal menggunakan fungsi yang sama dengan backend.
+
+## Backend lokal
+
+Pada clone baru tanpa konfigurasi Convex, jalankan perintah berikut di terminal terpisah. CLI mengunduh backend lokal, menulis `.env.local`, menerapkan skema kosong dan memasang Workflow. Mulai ulang Vite setelah variabel lingkungan berubah.
+
+```sh
+CONVEX_AGENT_MODE=anonymous bun run backend
+```
+
+Selama backend aktif, uji dari terminal lain. Hasil yang diharapkan adalah `balance` 8000000 dan `maxCost` 9400000.
+
+```sh
+bunx convex run budget:calculate '{"price":10000000,"deposit":2000000,"minimumBps":600}'
+```
+
+Untuk sesi berikutnya gunakan `bun run backend`. Periksa target deployment sebelum menjalankannya. Lihat [.env.example](.env.example) dan [konfigurasi target](docs/STACK.md). Simpan kunci Gemini hanya di environment server saat integrasi. Sertakan `convex/_generated/` dan `bun.lock` di Git.
+
+## Pengujian
+
+```sh
+bun run check
+bunx playwright install chromium
+bun run e2e
+bun run preview
+```
+
+`check` menjalankan Vitest, convex-test, pemeriksaan TypeScript, build Vite dan pemeriksaan dokumentasi dengan Python 3.10+. Playwright memulai Vite sendiri di port 4173. Jika memakai Chromium lokal, isi `CHROMIUM_PATH` dengan lokasi executable sebagai pengganti langkah instalasi browser. Jalankan preview setelah build selesai.
 
 ## Stack MVP
 
@@ -32,19 +70,6 @@ Raksa membantu pemilik toko komputer menjaga janji kepada pembeli saat stok, har
 
 Reza menemukan dua catatan berbeda tentang Office. Pemilik menyetujui permintaan klarifikasi. Dealer menyatakan lisensi hanya trial. Reza menghitung ulang lewat alat, mengusulkan alternatif, dan menampilkan bukti untuk setiap perubahan. Pembeli memutuskan perubahan warna. Pemilik melihat biaya terakhir dan mengizinkan PO. Jika biaya berubah sebelum eksekusi, Raksa menahan PO dan membuka kembali investigasi.
 
-## Menjalankan pemeriksaan yang tersedia
+## Rilis dan pengakuan
 
-Dari akar repo dengan Python 3.10+ dan pustaka standar, jalankan perintah berikut.
-
-```sh
-python3 docs/check.py
-```
-
-Pemeriksaan mencakup rujukan dokumen lokal, pemetaan kebutuhan ke skenario uji, contoh JSON, dan konsistensi angka kasus sintetis. Pengujian aplikasi dan evaluasi model masih perlu dibangun.
-
-## Status pengembangan
-
-- **Prasyarat aplikasi** — Bun, Node.js yang kompatibel dengan toolchain, akses Convex Cloud, Gemini API dan Vercel. Versi persis dan perintah aplikasi akan dicatat setelah bootstrap.
-- **Konfigurasi** — pemeriksa dokumen tidak memakai variabel lingkungan. Lihat [konfigurasi target](docs/STACK.md). Saat bootstrap, dokumentasikan penerapan skema, seed, dev, build dan tes berdasarkan skrip yang sudah dijalankan.
-- **Akses demo** — rencananya satu ruang data sintetis terisolasi per sesi. Isi URL dan cara masuk yang telah diverifikasi sebelum penyerahan.
-- **Lisensi dan pengakuan** — tim belum memilih lisensi distribusi. Dokumentasi awal dibantu Codex. Catat kontribusi tim, pemakaian AI, aset dan lisensi dependensi aktual sebelum publikasi.
+Konfigurasi Vercel memuat fallback SPA. Deployment, kredensial demo dan uji pengguna belum tersedia. Tim belum memilih lisensi distribusi. Codex membantu menyusun dokumentasi, ilustrasi dan kode awal. Catat kontribusi tim dan lisensi dependensi sebelum publikasi.

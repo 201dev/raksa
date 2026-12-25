@@ -1,6 +1,6 @@
 # Keputusan teknologi Raksa
 
-**Disetujui untuk MVP · Belum diinstal.** Tim empat orang memakai satu repo TypeScript. Fondasi frontend dan Convex mengikuti pengalaman Curvis. Waktu integrasi diprioritaskan untuk membuktikan bahwa Reza dapat memilih alat, menunggu manusia, lalu mengubah rencana saat bukti berubah.
+**Disetujui untuk MVP · Fondasi lokal tersedia.** Tim empat orang memakai satu repo TypeScript. Fondasi frontend dan Convex mengikuti pengalaman Curvis. Waktu integrasi diprioritaskan untuk membuktikan bahwa Reza dapat memilih alat, menunggu manusia, lalu mengubah rencana saat bukti berubah.
 
 ## Pilihan dan batas tanggung jawab
 
@@ -17,7 +17,7 @@
 | Pengujian | Vitest, convex-test, Playwright | Fungsi murni, integrasi fungsi Convex dan alur multi-peran di browser |
 | Rilis | Vercel dan Convex Cloud | Vercel menyajikan frontend Vite. Convex menjalankan backend, workflow dan penyimpanan |
 
-React 19 dan Tailwind CSS 4 adalah target versi mayor. Catat versi Bun, Node.js, CLI Convex, SDK, komponen workflow dan dependensi lain yang benar-benar lolos uji dalam manifest, lockfile, serta [README](../README.md) saat bootstrap. Belum ada hasil ukur latensi, biaya, atau akurasi model untuk chat toko.
+React 19 dan Tailwind CSS 4 adalah target versi mayor. Catat versi Bun, Node.js, CLI Convex, SDK, komponen workflow dan dependensi lain yang benar-benar lolos uji dalam manifest, lockfile, serta [README](../README.md) saat bootstrap. Versi instalasi awal ada di [manifest](../package.json) dan [lockfile](../bun.lock). SDK Gemini telah dipasang. Integrasi agen, parser dan ekspor masih direncanakan. Belum ada hasil ukur latensi, biaya, atau akurasi model untuk chat toko.
 
 ## Alasan memilih arsitektur ini
 
