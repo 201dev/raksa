@@ -17,7 +17,7 @@
 | Pengujian | Vitest, convex-test, Playwright | Fungsi murni, integrasi fungsi Convex dan alur multi-peran di browser |
 | Rilis | Vercel dan Convex Cloud | Vercel menyajikan frontend Vite. Convex menjalankan backend, workflow dan penyimpanan |
 
-React 19 dan Tailwind CSS 4 adalah target versi mayor. Catat versi Bun, Node.js, CLI Convex, SDK, komponen workflow dan dependensi lain yang benar-benar lolos uji dalam manifest, lockfile, serta [README](../README.md) saat bootstrap. Versi instalasi awal ada di [manifest](../package.json) dan [lockfile](../bun.lock). Paket `@google/genai` tercatat dalam instalasi awal dan tidak digunakan untuk target integrasi Reza. Integrasi agen, parser dan ekspor masih direncanakan. Belum ada hasil ukur latensi, biaya, atau akurasi model untuk chat toko.
+React 19 dan Tailwind CSS 4 adalah target versi mayor. Catat versi Bun, Node.js, CLI Convex, SDK, komponen workflow dan dependensi lain yang benar-benar lolos uji dalam manifest, lockfile, serta [README](../README.md) saat bootstrap. Versi instalasi awal ada di [manifest](../package.json) dan [lockfile](../bun.lock). Integrasi agen, parser dan ekspor masih direncanakan. Belum ada hasil ukur latensi, biaya, atau akurasi model untuk chat toko.
 
 ## Alasan memilih arsitektur ini
 

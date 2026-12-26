@@ -33,7 +33,7 @@ Untuk sesi berikutnya gunakan `bun run backend`. Periksa target deployment sebel
 
 ### Konfigurasi Reza saat integrasi
 
-Pratinjau lokal dan tes otomatis standar tidak memerlukan kunci model. Paket `@google/genai` masih tercatat di manifest dan lockfile dari instalasi awal. Integrasi Arilo belum diterapkan.
+Pratinjau lokal dan tes otomatis standar tidak memerlukan kunci model. Integrasi Arilo belum diterapkan.
 
 Atur `ARILO_API_KEY` dan `ARILO_MODEL` hanya di environment backend Convex. Verifikasi ID aktual GLM 5.3 Flash di Arilo sebelum mengisi `ARILO_MODEL`. Jangan gunakan awalan `VITE_` atau mencetak kunci ke log.
 
