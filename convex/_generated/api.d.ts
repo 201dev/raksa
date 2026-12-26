@@ -28,6 +28,7 @@ import type * as lib_idempotency from "../lib/idempotency.js";
 import type * as offers from "../offers.js";
 import type * as orders from "../orders.js";
 import type * as recoveries from "../recoveries.js";
+import type * as stores from "../stores.js";
 import type * as workflows_recoverOrder from "../workflows/recoverOrder.js";
 
 import type {
@@ -57,6 +58,7 @@ declare const fullApi: ApiFromModules<{
   offers: typeof offers;
   orders: typeof orders;
   recoveries: typeof recoveries;
+  stores: typeof stores;
   "workflows/recoverOrder": typeof workflows_recoverOrder;
 }>;
 

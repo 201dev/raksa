@@ -82,6 +82,7 @@ export default defineSchema({
     name: v.string(),
     slug: v.string(),
     timezone: v.string(),
+    defaultMinimumBps: v.optional(v.number()),
     createdAt: v.number(),
   }).index("by_slug", ["slug"]),
 

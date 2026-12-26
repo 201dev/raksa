@@ -1,5 +1,6 @@
 import { mutation, query } from "./_generated/server";
 import { v } from "convex/values";
+import { evaluatePreDeposit } from "../shared/domain/preDeposit";
 import { assertStoreScope, requireOwnerSession, sha256Hex } from "./lib/auth";
 import { getServerNowMs } from "./lib/clock";
 import { raksaError } from "./lib/errors";
@@ -287,5 +288,89 @@ export const recordHold = mutation({
         return { resultId: holdId, result: holdId };
       },
     );
+  },
+});
+
+// R12: Informative pre-deposit check — never writes orders/payments, never calls LLM, never borrows holds.
+export const preview = query({
+  args: {
+    sessionToken: v.string(),
+    offerId: v.id("offers"),
+    targetPrice: v.number(),
+    minimumBps: v.optional(v.number()),
+    deadlineExclusive: v.number(),
+    requirements: v.object({
+      minRamGb: v.number(),
+      officeLicense: v.string(),
+      warrantyType: v.string(),
+      color: v.string(),
+      negotiableWithConsent: v.optional(v.array(v.string())),
+    }),
+  },
+  handler: async (ctx, args) => {
+    const session = await requireOwnerSession(ctx, args.sessionToken);
+    const now = getServerNowMs();
+
+    const store = await ctx.db.get(session.storeId);
+    const effectiveMinimumBps = args.minimumBps ?? store?.defaultMinimumBps;
+    if (effectiveMinimumBps === undefined) {
+      throw raksaError(
+        "VALIDATION_ERROR",
+        "Atur margin minimum bawaan toko atau masukkan target margin untuk pemeriksaan awal.",
+      );
+    }
+
+    const offer = assertStoreScope(await ctx.db.get(args.offerId), session.storeId);
+    const claims = (
+      await Promise.all(offer.claimIds.map((id) => ctx.db.get(id)))
+    ).filter((c): c is NonNullable<typeof c> => Boolean(c && c.storeId === session.storeId));
+
+    const hasConflict = claims.some((c) => c.status === "CONFLICT");
+
+    const result = evaluatePreDeposit(
+      {
+        targetPrice: args.targetPrice,
+        minimumBps: effectiveMinimumBps,
+        deadlineExclusive: args.deadlineExclusive,
+        minRamGb: args.requirements.minRamGb,
+        officeLicense: args.requirements.officeLicense,
+        warrantyType: args.requirements.warrantyType,
+        color: args.requirements.color,
+        negotiableWithConsent: args.requirements.negotiableWithConsent ?? [],
+      },
+      {
+        offerId: offer._id,
+        sku: offer.sku,
+        condition: offer.condition,
+        availabilityStatus: offer.availabilityStatus,
+        quantity: offer.quantity,
+        cost: {
+          unit: offer.costUnit,
+          shipping: offer.costShipping,
+          license: offer.costLicense,
+          other: offer.costOther,
+        },
+        ramGb: offer.ramGb ?? null,
+        officeLicense: offer.officeLicense ?? null,
+        warrantyType: offer.warrantyType ?? null,
+        color: offer.color ?? null,
+        readyAt: offer.readyAt,
+        priceExpiresAt: offer.priceExpiresAt,
+        hasConflict,
+        hasAmbiguousSku: false,
+      },
+      now,
+    );
+
+    return {
+      ...result,
+      evidenceLocators: claims.map((c) => ({
+        claimId: c._id,
+        locator: c.locator,
+        field: c.field,
+        value: c.value,
+        status: c.status,
+      })),
+    };
   },
 });
