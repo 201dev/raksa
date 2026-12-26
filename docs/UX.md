@@ -2,6 +2,10 @@
 
 Tujuan layar pertama adalah membantu pemilik menjawab tiga pertanyaan. Pesanan apa yang terancam? Bukti apa yang berubah? Keputusan apa yang perlu saya ambil?
 
+## Ruang kerja pemilik
+
+Tampilkan nama toko dari sesi pada antrean, ruang pesanan dan pengaturan. Siapkan dua akun demo terpisah. Bersihkan data tampilan ketika sesi berganti. Antrean menjadi beranda dengan tindakan “Pesanan baru”. Di pengaturan, pemilik melihat nama toko dan mengubah margin minimum bawaan. Tampilkan persen, simpan basis poin, jelaskan dampak hanya pada pesanan baru. Pratinjau v1 menampilkan margin dan batas HPP sebelum konfirmasi.
+
 ## Alur pemilik
 
 **Antrean pesanan → ruang pesanan → tinjau bukti → izinkan pertanyaan → balasan dealer → tinjau revisi → persetujuan pembeli bila perlu → otorisasi PO → ekspor.**
@@ -24,7 +28,7 @@ PO lama dibatalkan dealer A. Lihat bukti pembatalan.
 Dealer    HPP total      Margin    Status                     Bukti
 A         —              —         Stok habis                 Chat 09.10
 B         Rp9.800.000    2%        Lisensi melewati batas     Form 09.20
-C         Rp9.300.000    7%        Ditahan hingga 15.00 WIB   PDF & form
+C         Rp9.300.000    7%        Ditahan hingga 15.00 WIB   XLSX & form
 
 Rencana v2    Abu-abu → Biru     Harga dan tenggat tetap
 [Tinjau sumber]    [Tolak]    [Setujui PO C · Rp9.300.000]

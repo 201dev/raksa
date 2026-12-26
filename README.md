@@ -1,8 +1,8 @@
 # Raksa
 
-Raksa membantu pemilik toko komputer menjaga janji kepada pembeli saat stok, harga, atau syarat dealer berubah. Reza, agen pengadaan Raksa, menelusuri bukti, meminta klarifikasi, dan menyusun rencana pengganti. Pemilik tetap memegang keputusan pembelian.
+Raksa dirancang sebagai **Vertical SaaS untuk pengadaan toko komputer independen**. Setiap toko bekerja di ruang privat dengan dealer, bukti, dan kebijakannya sendiri. Reza membantu pemilik memeriksa penawaran, menjaga margin, dan mencari pengganti saat pasokan berubah. Pemilik memutuskan pembelian. Pembeli menyetujui perubahan janji.
 
-**Status awal** — ruang pesanan lokal dengan simulasi HPP, DP dan margin. Backend Convex memiliki query internal untuk anggaran dan komponen Workflow terdaftar. Penyimpanan pesanan, autentikasi, integrasi Reza dengan Arilo, impor, ekspor, dan deployment publik masih dalam rencana.
+**Status prototipe lokal** — ruang pesanan lokal dengan simulasi HPP, DP dan margin. Backend Convex memiliki query internal untuk anggaran dan komponen Workflow terdaftar. Penyimpanan pesanan, autentikasi, integrasi Reza dengan Arilo, impor, ekspor, dan deployment publik masih dalam rencana.
 
 ## Mulai cepat
 
@@ -55,7 +55,7 @@ Playwright memulai Vite sendiri di port 4173. Jika memakai Chromium lokal, isi `
 - **Web** — TypeScript, Bun, React 19, Vite, React Router, Tailwind CSS 4, shadcn/ui, Radix UI, Motion dan Lucide React.
 - **Backend** — Convex Cloud, Convex Database dan File Storage. Frontend di Vercel.
 - **Reza** — GLM 5.3 Flash melalui Arilo. P0 hanya mengirim teks dengan maksimal satu panggilan aktif per akun Arilo, tanpa beralih model atau penyedia. Zod memvalidasi keputusan. Satu workflow Convex menyimpan langkah dan menunggu respons manusia.
-- **Dokumen dan pengujian** — ExcelJS, PDF.js, pdf-lib, Vitest, convex-test dan Playwright.
+- **Dokumen dan pengujian** — ExcelJS, pdf-lib (ekspor PO), PDF.js (impor P1), Vitest, convex-test dan Playwright.
 
 ## Mulai dari sini
 

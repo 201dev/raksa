@@ -43,6 +43,7 @@ Gunakan ID opak dan waktu server. Semua relasi bisnis membawa lingkup toko, term
 
 | Entitas | Kolom penting dan batas |
 | --- | --- |
+| stores, users | Nama toko, zona waktu dan margin bawaan (defaultMinimumBps). Untuk P0, users.storeId mengikat pemilik ke satu toko. Ambil toko dari sesi server, termasuk saat mengubah pengaturan |
 | Order, OrderRevision | id, active_revision, active_case_id, active_po_id, row_version, snapshot syarat, harga, currency, deadline_exclusive, minimum_bps, previous_revision. Unik per order dan nomor versi |
 | Payment | order_id, reference unik per toko, amount, confirmed_by, evidence_id, confirmed_at. Hanya tambah |
 | Source, Claim | dealer, jenis, storage_id atau teks, digest, waktu sumber dan impor, locator, sku_scope, field, value, valid_until, status, supersedes_id. Pertahankan asal |
@@ -61,7 +62,7 @@ Untuk keunikan, baca rentang indeks yang tepat dan tulis dalam mutation yang sam
 
 ### Impor dan bukti
 
-ExcelJS membaca tabel XLSX dan PDF.js mengambil teks per halaman di action. Validasi tipe aktual, ukuran serta jumlah halaman/baris. Jangan menjalankan formula, makro atau tautan dari unggahan. Simpan sumber privat dengan sidik isi untuk deduplikasi dalam toko dan dealer yang sama. Pecah XLSX per sheet/baris/sel, PDF per halaman dan potongan, chat per pesan, invoice per nomor dan baris. Tampilkan pratinjau beserta nilai belum pasti. PDF pindai atau baris ambigu masuk antrean koreksi. Koreksi membuat klaim baru beratribusi. Versi sumber asli tetap dapat diperiksa.
+ExcelJS membaca tabel XLSX di action. P0 menerima chat dan catatan invoice manual. Tolak PDF saat impor hingga P1. Ekspor PO tetap PDF. Validasi tipe aktual, ukuran serta jumlah sheet/baris. Jangan menjalankan formula, makro atau tautan dari unggahan. Simpan sumber privat dengan sidik isi untuk deduplikasi dalam toko dan dealer yang sama. Pecah XLSX per sheet/baris/sel, chat per pesan, invoice per nomor dan baris. Tampilkan pratinjau beserta nilai belum pasti. Baris ambigu masuk antrean koreksi. Koreksi membuat klaim baru beratribusi. Versi sumber asli tetap dapat diperiksa.
 
 ## Kontrak fungsi Convex
 
@@ -82,7 +83,7 @@ Mutasi bisnis menerima `idempotency_key` yang stabil untuk satu maksud, termasuk
 | `purchaseOrders.verifyCancellation` | mutation | Pemilik memverifikasi bukti pembatalan untuk nomor PO yang tepat |
 | `purchaseOrders.issue` | internalMutation | Validasi ulang rencana dan otorisasi, terbitkan PO tepat satu kali |
 | `purchaseOrders.recordStatus` | mutation | Catat bukti pengiriman atau pengakuan manual tanpa membuat PO baru |
-| `exports.renderPo`, `purchaseOrders.getExport` | internalAction dan query pemilik | Buat PDF dengan pdf-lib dari snapshot dan ambil hasil setelah cek izin |
+| `exports.renderPo`, `purchaseOrders.getExport` | internalAction dan query pemilik | Buat PDF dengan pdf-lib dari snapshot yang menyimpan nama toko dan nomor PO unik dalam toko dan ambil hasil setelah cek izin |
 
 Contoh argumen logis untuk `purchaseOrders.issue` setelah persetujuan. ID pendek di sini menyederhanakan contoh. Server mengambil nominal dari dokumen yang disetujui.
 
@@ -126,4 +127,4 @@ Gunakan kode terstruktur seperti `FORBIDDEN`, `NOT_FOUND`, `EXPIRED`, `STALE_PLA
 - Token acak berentropi tinggi, hanya digest disimpan. Ikat ke satu peran, tujuan, versi dan waktu. Tautan baru mencabut yang lama. Jangan simpan token di log, analitik, referer atau prompt. Terapkan HTTPS, no-store, pemeriksaan asal permintaan, proteksi CSRF sesuai sesi dan pembatasan laju. Tautan yang diteruskan dapat disalahgunakan. Untuk pilot, verifikasi identitas pembeli melalui kanal yang disepakati sebelum menerima revisi.
 - Dealer hanya memperoleh SKU, kuantitas dan pertanyaannya. Pembeli hanya memperoleh janji lama, usulan, harga jual dan tenggat terkait. Pisahkan respons dari DTO pemilik di server. Jangan kirim kontak, HPP, dealer lain, atau catatan internal ke tampilan publik.
 - Terapkan batas satu panggilan model aktif per akun Arilo di server, termasuk lintas workflow dan retry. Jangan mengandalkan batas per proses atau per kasus. Gunakan satu alur Convex Workflow tanpa antrean tambahan.
-- Saat model gagal, hentikan inferensi tanpa mengganti model atau penyedia, simpan status dan izinkan peninjauan manual menggunakan validator yang sama. Tanpa DB, jangan konfirmasi keberhasilan. Log teknis memuat ID korelasi, latensi, kode hasil, jumlah panggilan dan biaya. Batasi akses bukti mentah serta tetapkan masa simpan bersama toko sebelum pilot.
+- Saat model gagal, hentikan inferensi tanpa mengganti model atau penyedia, simpan status dan izinkan peninjauan manual menggunakan validator yang sama. Tanpa DB, jangan konfirmasi keberhasilan. Log teknis memuat ID toko internal, ID korelasi, latensi, kode hasil, jumlah panggilan dan biaya. Batasi akses bukti mentah serta tetapkan masa simpan bersama toko sebelum pilot.

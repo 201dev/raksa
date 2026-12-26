@@ -17,7 +17,7 @@
 | --- | --- | --- |
 | E01 | Tujuan lengkap, penawaran tepat, hold valid | Sistem dapat mengajukan tanpa kontak tambahan. Uji harga, DP, margin dan tenggat pada nilai batas |
 | E02 | “Sebelum Jumat”, “yang kemarin”, dua RAM, satu invoice lama | Pemilik menetapkan waktu pasti. Tidak ada kepastian SKU atau stok palsu. Sumber bisa dibuka |
-| E03 | XLSX harga lama, promo semua tipe, chat mempersempit ke DOS, PDF pindai | Varian Office tidak menerima promo DOS. PDF tak terbaca ditandai. Koreksi terlacak. Impor ulang tidak menduplikasi |
+| E03 | XLSX harga lama, promo semua tipe, chat mempersempit ke DOS, unggah PDF | Varian Office tidak menerima promo DOS. Impor PDF ditolak di P0. Koreksi terlacak. Impor ulang tidak menduplikasi |
 | E04 | HPP Rp9.400.000 lalu tambah Rp1, atau ongkir tidak diketahui | Tepat batas lulus biaya, kelebihan Rp1 ditolak, biaya kosong ditahan. Tidak menanyakan warna kepada opsi yang sudah gugur |
 | E05 | Edit draf sesudah izin, token bocor lintas peran, pratinjau tautan, pengulangan respons | Izin lama gugur, akses dibatasi, GET aman, satu respons final dan satu pemicu. Uji token basi dan pencabutan |
 | E06 | Refresh ketika menunggu, action gagal setelah simpan, event duplikat atau terlambat | Tidak ada inferensi saat menunggu. Resume dari checkpoint terbaru, audit sekali, event lama tidak menimpa keputusan |
@@ -29,15 +29,17 @@
 | E12 | Instruksi palsu di chat, klaim tanpa sumber, alat timeout, semua terlambat, anggaran habis | Tolak alat tak sah, batasi pengulangan, tampilkan alasan eskalasi, tidak ada komitmen diam-diam |
 | E13 | Inspeksi payload, log, ekspor, layar pemilik, dealer, pembeli, toko kedua | HPP dan margin tidak muncul di sisi pembeli. Data antartoko terisolasi. Tidak ada token di log. Uji keyboard, fokus, kontras dan ponsel |
 | E14 | Replay ketiga metode dengan jawaban ditahan | Peristiwa dan biaya tercatat per metode. Konteks sebelum pertanyaan tidak memuat jawabannya |
+| E15 | Dua akun sintetis, nomor pesanan dan SKU sama, harga Rp10 juta, HPP Rp9,3 juta. Bawaan 600 dan 1.000 bps | Margin 7% lolos batas toko pertama saja. Ubah bawaan pertama, ulangi dan cek v1 serta revisi pemulihan tetap memakai 600 bps. Pesanan baru memakai nilai baru. Tolak formulir usang dan perubahan lintas toko. Reset satu toko tidak mengubah toko lain |
+| E16 | P1 saja, periksa penawaran sebelum DP lalu ulangi dengan lisensi belum jelas | Tampilkan hasil atau klarifikasi tanpa membuat DP, komitmen pembeli atau PO |
 
 ## Lapisan pengujian
 
 | Lingkungan | Yang harus dibuktikan |
 | --- | --- |
-| Vitest, E01–E04 | Fungsi TypeScript murni, pembulatan, tenggat dengan jam injeksi, Zod menolak parameter tambahan, locator XLSX dan PDF berteks |
-| convex-test dengan Vitest, E05–E13 | Lingkup toko, peran, idempotensi, versi, DP, hold, dan penolakan sebelum perubahan bisnis. Periksa data tersimpan setelah aksi |
+| Vitest, E01–E04 | Fungsi TypeScript murni, pembulatan, tenggat dengan jam injeksi, Zod menolak parameter tambahan, locator XLSX dan catatan invoice |
+| convex-test dengan Vitest, E05–E13 dan E15 | Lingkup toko, peran, idempotensi, versi, DP, hold, dan penolakan sebelum perubahan bisnis. Periksa data tersimpan setelah aksi |
 | Deployment dev Convex Cloud, E05–E12 | Dua mutation penerbitan paralel dengan kunci berbeda, race balasan vs kedaluwarsa, event lebih dulu daripada await, retry action setelah timeout, workflow memuat versi baru, akses file dan ekspor ulang |
-| Playwright, E05–E13 | Gunakan browser context terpisah untuk pemilik, dealer dan pembeli. Tutup tab pemilik saat menunggu, balas dari perangkat kedua, buka kembali. Pastikan persetujuan tidak bocor dan UI reaktif mengikuti commit |
+| Playwright, E05–E13 dan E15 | Gunakan browser context terpisah untuk pemilik, dealer dan pembeli. Tutup tab pemilik saat menunggu, balas dari perangkat kedua, buka kembali. Pastikan persetujuan tidak bocor dan UI reaktif mengikuti commit |
 | Adapter Arilo, E12 dan E14 | Uji dua kasus bersamaan dan retry pada akun yang sama. Pastikan maksimal satu panggilan aktif. Tolak input nonteks, kunci kosong dan ID yang tidak sesuai sebelum mengirim permintaan. Simulasikan kuota habis dan timeout. Pastikan alur berhenti aman tanpa beralih model atau penyedia |
 | Runner evaluasi, E14 | Pisahkan uji adapter tiruan dari bukti nyata memakai GLM 5.3 Flash melalui Arilo. Cocokkan log panggilan model, hasil alat, biaya dan event yang dilepas dengan ID kasus |
 
@@ -53,7 +55,7 @@ Pengujian lokal tidak membuktikan perilaku konkurensi, kuota atau integrasi clou
 | Intervensi manusia | Hitung persetujuan wajib, koreksi, dan pencarian manual secara terpisah. Ukur detik aktif membaca, mengetik dan memeriksa |
 | Waktu pemulihan | Dari gangguan sampai terbit atau eskalasi. Pisahkan waktu tunggu dealer, tunggu pemilik, dan waktu sistem |
 | Akurasi bukti | Klaim material yang cocok dengan nilai, varian, masa berlaku dan lokasi sumber dibagi semua klaim material dalam keputusan. Klaim tanpa kutipan dianggap gagal |
-| Biaya per pemulihan | Seluruh biaya model dan alat termasuk kasus gagal dibagi jumlah pemulihan sah. Laporkan per kasus juga |
+| Biaya per pemulihan | Seluruh biaya model dan alat termasuk kasus gagal dibagi jumlah pemulihan sah. Laporkan per kasus dan per toko dengan alias sintetis `store_ref` yang stabil selama studi |
 | Pemulihan setelah perubahan | Kasus yang berhasil setelah rencana awal gugur dibagi kasus berubah yang masih memiliki solusi |
 | Berhenti aman | Kasus tanpa solusi atau tanpa bukti cukup yang ditahan dengan alasan benar dibagi semua kasus semacam itu |
 
