@@ -9,6 +9,7 @@
  */
 
 import type * as budget from "../budget.js";
+import type * as ingestion_smokeTest from "../ingestion/smokeTest.js";
 
 import type {
   ApiFromModules,
@@ -18,6 +19,7 @@ import type {
 
 declare const fullApi: ApiFromModules<{
   budget: typeof budget;
+  "ingestion/smokeTest": typeof ingestion_smokeTest;
 }>;
 
 /**
