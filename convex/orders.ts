@@ -28,6 +28,7 @@ export const create = mutation({
     customerLabel: v.string(),
     price: v.number(),
     minimumBps: v.number(),
+    expectedStoreDefaultBps: v.optional(v.union(v.number(), v.null())),
     deadlineExclusive: v.number(),
     requirements: vRequirements,
     negotiableWithConsent: v.array(v.string()),
@@ -41,6 +42,17 @@ export const create = mutation({
   handler: async (ctx, args) => {
     const session = await requireOwnerSession(ctx, args.sessionToken);
     const now = getServerNowMs();
+
+    if (args.expectedStoreDefaultBps !== undefined) {
+      const store = await ctx.db.get(session.storeId);
+      const currentDefault = store?.defaultMinimumBps ?? null;
+      if (currentDefault !== args.expectedStoreDefaultBps) {
+        throw raksaError(
+          "VALIDATION_ERROR",
+          "Margin minimum bawaan toko baru saja berubah. Konfirmasi ulang nilai margin sebelum membuat pesanan.",
+        );
+      }
+    }
 
     const parsedTerms = terms.safeParse({
       price: args.price,
