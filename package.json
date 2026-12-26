@@ -10,8 +10,9 @@
     "build": "tsc --noEmit && vite build",
     "preview": "vite preview",
     "test": "vitest run",
+    "test:docs": "vitest run tests/docs",
     "e2e": "playwright test",
-    "check": "bun run test && bun run build && python3 docs/check.py"
+    "check": "bun run test && bun run build"
   },
   "dependencies": {
     "@convex-dev/workflow": "^0.5.1",

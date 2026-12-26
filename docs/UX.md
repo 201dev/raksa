@@ -30,7 +30,7 @@ Rencana v2    Abu-abu → Biru     Harga dan tenggat tetap
 [Tinjau sumber]    [Tolak]    [Setujui PO C · Rp9.300.000]
 ```
 
-Detail waktu dan angka berasal dari [kasus sintetis](examples/RQ-0281.json). Tombol persetujuan hanya aktif jika server mengizinkan. Jika C berubah menjadi Rp9,5 juta, ganti tombol dengan “Periksa ulang”. Jelaskan bahwa margin turun ke 5% dan v1 masih aktif.
+Detail waktu dan angka berasal dari [kasus sintetis](../evals/fixtures/RQ-0281.json). Tombol persetujuan hanya aktif jika server mengizinkan. Jika C berubah menjadi Rp9,5 juta, ganti tombol dengan “Periksa ulang”. Jelaskan bahwa margin turun ke 5% dan v1 masih aktif.
 
 ## Implementasi di React
 

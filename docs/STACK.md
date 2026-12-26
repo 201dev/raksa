@@ -48,7 +48,7 @@ shared/
   domain/                       margin, kelayakan, kendala murni
   schemas/                      skema Zod dan tipe DTO
 tests/{unit,integration,e2e}/
-evals/{fixtures,baselines}/
+evals/{fixtures,templates,baselines}/
 evals/runner.ts
 ```
 

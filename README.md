@@ -46,7 +46,9 @@ bun run e2e
 bun run preview
 ```
 
-`check` menjalankan Vitest, convex-test, pemeriksaan TypeScript, build Vite dan pemeriksaan dokumentasi dengan Python 3.10+. Playwright memulai Vite sendiri di port 4173. Jika memakai Chromium lokal, isi `CHROMIUM_PATH` dengan lokasi executable sebagai pengganti langkah instalasi browser. Jalankan preview setelah build selesai.
+`bun run check` menjalankan seluruh tes Vitest (termasuk convex-test), pemeriksaan TypeScript dan build Vite. Gunakan `bun run test:docs` untuk memeriksa tautan, contoh JSON, pemetaan kebutuhan, [fixture](evals/fixtures/RQ-0281.json) dan [templat CSV](evals/templates/results.csv) saja.
+
+Playwright memulai Vite sendiri di port 4173. Jika memakai Chromium lokal, isi `CHROMIUM_PATH` dengan lokasi executable sebagai pengganti langkah instalasi browser. Jalankan preview setelah build selesai.
 
 ## Stack MVP
 
@@ -67,7 +69,7 @@ bun run preview
 | Mengembangkan satu agen yang memilih alat dan melanjutkan pekerjaan | [Kontrak Reza](docs/REZA.md) |
 | Mendesain layar pemilik, dealer, dan pembeli | [Panduan UI/UX](docs/UX.md) |
 | Melihat pose dan ekspresi maskot | [Lembar karakter Reza](assets/reza/Reza-Character-Sheet.svg) |
-| Menguji alur dan membandingkan tiga metode | [Evaluasi](docs/EVALUATION.md) dan [kasus RQ-0281](docs/examples/RQ-0281.json) |
+| Menguji alur dan membandingkan tiga metode | [Evaluasi](docs/EVALUATION.md) dan [kasus RQ-0281](evals/fixtures/RQ-0281.json) |
 | Membagi pekerjaan empat anggota dan menyiapkan demo | [Rencana pengerjaan](docs/DELIVERY.md) |
 
 ## Contoh penggunaan yang dituju

@@ -45,7 +45,7 @@ Pisahkan keputusan **PROPOSE** dari pemberian izin. Simpan rencana, masuk WAIT_O
 
 ## Contoh interaksi saat rencana berubah
 
-Diagram ini menggambarkan satu jalur [RQ-0281](examples/RQ-0281.json). Keputusan alat bergantung pada hasil yang benar-benar ditemukan. Tautan dan PO hanya dibagikan keluar oleh pemilik.
+Diagram ini menggambarkan satu jalur [RQ-0281](../evals/fixtures/RQ-0281.json). Keputusan alat bergantung pada hasil yang benar-benar ditemukan. Tautan dan PO hanya dibagikan keluar oleh pemilik.
 
 ```mermaid
 sequenceDiagram

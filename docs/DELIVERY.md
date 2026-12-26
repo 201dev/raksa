@@ -15,7 +15,7 @@ Anggota 3 dan 4 berpasangan sejak hari pertama. Anggota 1 menyiapkan antarmuka p
 
 ## Uji integrasi hari pertama · 26 Desember
 
-Gunakan [stack yang dipilih](STACK.md), dua sesi browser, data sintetis minimal dari [RQ-0281](examples/RQ-0281.json), dan deployment dev Convex. Mulai dengan dua penawaran terstruktur. Parser dan desain akhir tidak perlu selesai untuk tes ini. Simpan jejak yang sudah disamarkan.
+Gunakan [stack yang dipilih](STACK.md), dua sesi browser, data sintetis minimal dari [RQ-0281](../evals/fixtures/RQ-0281.json), dan deployment dev Convex. Mulai dengan dua penawaran terstruktur. Parser dan desain akhir tidak perlu selesai untuk tes ini. Simpan jejak yang sudah disamarkan.
 
 - [ ] GLM 5.3 Flash melalui Arilo benar-benar meminta pencarian melalui function calling. Dispatcher memvalidasi parameter dan menjalankan fungsi internal Convex.
 - [ ] Hasil pencarian pertama memengaruhi alat atau keputusan berikut. Ulangi dengan satu SKU yang jelas dan dua varian ambigu untuk menguji perbedaan.
@@ -45,7 +45,7 @@ Jika waktu sempit, tunda modul P1 dan animasi. Pertahankan pembuktian investigas
 
 ## Skenario latihan sekitar 170 detik
 
-Gunakan kasus [RQ-0281](examples/RQ-0281.json) dengan sesi pemilik, dealer dan pembeli terpisah. Siapkan data latihan dengan tanggal relatif terhadap jam demo atau gunakan jam simulasi yang diberi label. Waktu Januari di fixture tidak boleh dipakai apa adanya untuk hold live yang sudah basi. Reset hanya ruang sintetis milik sesi. Model harus benar-benar menjalankan alat.
+Gunakan kasus [RQ-0281](../evals/fixtures/RQ-0281.json) dengan sesi pemilik, dealer dan pembeli terpisah. Siapkan data latihan dengan tanggal relatif terhadap jam demo atau gunakan jam simulasi yang diberi label. Waktu Januari di fixture tidak boleh dipakai apa adanya untuk hold live yang sudah basi. Reset hanya ruang sintetis milik sesi. Model harus benar-benar menjalankan alat.
 
 | Detik | Yang ditampilkan | Bukti yang dicari |
 | --- | --- | --- |

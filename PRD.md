@@ -56,7 +56,7 @@ Setiap baris P0 mengikat implementasi UI, server, dan tes. Kode E merujuk pada [
 
 ## 5. Satu contoh dari awal sampai akhir
 
-Kasus sintetis [RQ-0281](docs/examples/RQ-0281.json) memakai harga terkunci Rp10 juta, DP Rp2 juta, margin minimum 6%, RAM minimal 16 GB, SSD minimal 512 GB, Office permanen, garansi resmi, warna abu-abu dan batas serah sebelum Jumat. HPP maksimal Rp9,4 juta.
+Kasus sintetis [RQ-0281](evals/fixtures/RQ-0281.json) memakai harga terkunci Rp10 juta, DP Rp2 juta, margin minimum 6%, RAM minimal 16 GB, SSD minimal 512 GB, Office permanen, garansi resmi, warna abu-abu dan batas serah sebelum Jumat. HPP maksimal Rp9,4 juta.
 
 1. Dealer A kehabisan stok. PO lama masih terbuka. Pemilik meminta Reza menyelamatkan pesanan. Penelusuran alternatif boleh berjalan sambil menunggu bukti pembatalan.
 2. B menyebut “yang kemarin” Rp9,2 juta. Dua varian ditemukan. Pemilik menyetujui pertanyaan tentang SKU dan lisensi. Balasan mengungkapkan biaya lisensi Rp600 ribu. HPP Rp9,8 juta memberi margin 2%. B gugur.
