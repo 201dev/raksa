@@ -3,6 +3,7 @@ import { dirname, relative, resolve, sep } from "node:path";
 import { expect, it } from "vitest";
 import { z } from "zod";
 import fixture from "../../evals/fixtures/RQ-0281.json";
+import { evaluateCost } from "../../shared/domain/cost";
 import { budget, checkMargin } from "../../shared/domain/margin";
 
 const root = realpathSync(process.cwd());
@@ -43,6 +44,8 @@ function ids(prefix: string, count: number) {
   );
 }
 it("memetakan R01–R12 ke seluruh skenario E01–E16", () => {
+  const p0 = read("PRD.md").split("## 4. Kebutuhan P0")[1]?.split("## 5.")[0];
+  expect(p0).toMatch(/^\| R12 \|.*E16/m);
   const rows = [...read("PRD.md").matchAll(/^\| (R\d{2}) \| (.+)$/gm)];
   const scenarios = [
     ...read("docs/EVALUATION.md").matchAll(/^\| (E\d{2}) \|/gm),
@@ -59,6 +62,24 @@ it("memetakan R01–R12 ke seluruh skenario E01–E16", () => {
     return cases;
   });
   expect(new Set(refs)).toEqual(new Set(scenarios));
+});
+
+it("E16 membedakan biaya Office yang belum jelas, termasuk, atau tambahan sebelum DP", () => {
+  const target = { price: 10_000_000, minimumBps: 600, deposit: 0 };
+  const preview = (license: number | null) =>
+    evaluateCost(target, { unit: 9_200_000, shipping: 0, license, other: 0 });
+
+  expect(preview(null)).toMatchObject({
+    maxCost: 9_400_000,
+    totalCost: null,
+    reasons: ["UNKNOWN_COST"],
+  });
+  expect(preview(0)).toMatchObject({ marginBps: 800, reasons: [] });
+  expect(preview(600_000)).toMatchObject({
+    totalCost: 9_800_000,
+    marginBps: 200,
+    reasons: ["MARGIN_LOW"],
+  });
 });
 
 const {

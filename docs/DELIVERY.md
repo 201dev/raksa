@@ -1,6 +1,6 @@
 # Rencana pengerjaan dan demo
 
-Bahan koordinasi empat anggota. Pembagian dan tanggal kerja berikut adalah usulan. Gunakan [PRD](../PRD.md) untuk cakupan. Jalur kritis adalah pemulihan satu pesanan end-to-end dengan satu balasan yang benar-benar mengubah keputusan.
+Bahan koordinasi empat anggota. Pembagian dan tanggal kerja berikut adalah usulan. Gunakan [PRD](../PRD.md) untuk cakupan. Jalur kritis mencakup pemeriksaan sebelum DP (R12) dan pemulihan satu pesanan end-to-end dengan satu balasan yang benar-benar mengubah keputusan.
 
 ## Penanggung jawab dan titik temu
 
@@ -33,10 +33,10 @@ Gunakan [stack yang dipilih](STACK.md), dua sesi browser, data sintetis minimal 
 | --- | --- | --- |
 | 26 Des 2026 | Bootstrap Bun, deploy React dan Convex, uji integrasi Reza | Lima butir di atas diuji dan kegagalan dicatat. Mulai validasi toko dengan izin |
 | 27–28 Des | Dua sesi toko, margin bawaan, order, DP, bukti, aturan biaya, alat dasar dan idempotensi | Satu kasus bisa diperiksa dan ditahan. Tes angka batas dan otorisasi lulus |
-| 29–30 Des | Impor XLSX, chat dan catatan invoice, pencarian, UI investigasi | Setiap klaim bisa ditelusuri ke lokasi sumber. Reza membedakan dua varian |
+| 29–30 Des | Impor XLSX, chat dan catatan invoice, pencarian, UI investigasi dan pemeriksaan sebelum DP | Setiap klaim bisa ditelusuri ke lokasi sumber. Reza membedakan dua varian |
 | 31 Des | Persetujuan lengkap, token serta resume lintas sesi | Balasan, penolakan, kedaluwarsa dan replay menghasilkan satu transisi sah |
 | 1–2 Jan 2027 | Recovery lengkap, pembatalan lama, revisi dan ekspor PO | Dua akhir berbeda, validasi ulang biaya dan DP tetap utuh |
-| 3 Jan | Integrasi ujung ke ujung dan pembekuan fitur internal | P0 berjalan di deployment. Uji E15 di dua toko sebelum pembekuan. Sisa waktu untuk perbaikan dan pembuktian |
+| 3 Jan | Integrasi ujung ke ujung dan pembekuan fitur internal | P0 berjalan di deployment. Uji E15 dan E16 di dua toko sebelum pembekuan. Sisa waktu untuk perbaikan dan pembuktian |
 | 4 Jan | Tes keselamatan, benchmark A/B/C dan manual bila tersedia | Laporkan hasil riil dan kegagalan. Prioritaskan perbaikan yang menghalangi demo aman |
 | 5 Jan | Versi rilis, dokumentasi, video, proposal dan poster | Commit, deployment dan video sama. Jika kode berubah, verifikasi dan rekam ulang |
 | 6 Jan | Waktu cadangan, pemeriksaan akhir dan pengumpulan | Tautan serta kuota diuji dari sesi bersih sebelum tenggat |
@@ -45,12 +45,12 @@ Jika waktu sempit, tunda modul P1 dan animasi. Pertahankan pembuktian investigas
 
 ## Skenario latihan sekitar 170 detik
 
-Gunakan kasus [RQ-0281](../evals/fixtures/RQ-0281.json) dengan sesi pemilik, dealer dan pembeli terpisah. Siapkan data latihan dengan tanggal relatif terhadap jam demo atau gunakan jam simulasi yang diberi label. Waktu Januari di fixture tidak boleh dipakai apa adanya untuk hold live yang sudah basi. Reset hanya ruang sintetis milik sesi. Model harus benar-benar menjalankan alat.
+Mulai dengan pemeriksaan sebelum DP mandiri, lalu buka pesanan lain yang sudah punya DP. Gunakan kasus [RQ-0281](../evals/fixtures/RQ-0281.json) dengan sesi pemilik, dealer dan pembeli terpisah. Siapkan data latihan dengan tanggal relatif terhadap jam demo atau gunakan jam simulasi yang diberi label. Waktu Januari di fixture tidak boleh dipakai apa adanya untuk hold live yang sudah basi. Reset hanya ruang sintetis milik sesi. Model harus benar-benar menjalankan alat.
 
 | Detik | Yang ditampilkan | Bukti yang dicari |
 | --- | --- | --- |
-| 0–15 | Pesanan v1 dan DP Rp2 juta, chat A baru masuk | Stok kosong dan status PO lama terpisah |
-| 15–35 | Pemilik memberi tujuan tanpa menaikkan harga | Syarat yang dikunci dan prioritas |
+| 0–15 | Investigate dan Prevent. Buka penawaran Rp9,2 juta dan biaya Office yang belum jelas | Sumber, batas HPP Rp9,4 juta, pertanyaan prioritas, tanpa transaksi |
+| 15–35 | Recover. Buka RQ-0281 v1 dengan DP Rp2 juta dan chat stok A habis. Pertahankan harga | Janji awal dan status PO lama terpisah |
 | 35–60 | Reza mencari tiga daftar harga, riwayat dan invoice | Alat aktual, dua varian, lokasi sumber |
 | 60–80 | Pemilik menyetujui draf klarifikasi B, membuka tautan di sesi dealer | Persetujuan terjadi sebelum aksi |
 | 80–100 | Dealer menulis bahwa Office trial dan lisensi menambah Rp600 ribu | Balasan memicu penilaian ulang, margin menjadi 2% |
@@ -65,7 +65,7 @@ Latihan kedua memakai perubahan harga sebelum penerbitan. Tunjukkan penolakan ot
 Rujukan tim adalah panduan Software Development Tech League halaman 7 dan 16–24. PDF panitia disimpan di luar repo. Cek kembali template panitia saat pengumpulan.
 
 - [ ] **Implementasi.** Tujuan tingkat tinggi, pemecahan tugas, pemanggilan alat nyata, keputusan manusia sebelum aksi kritis. Prioritas preliminary meliputi agen dan manusia 25%, fungsi 20%, masalah dan nilai 20%, arsitektur 15%, UX dan poster 10%, dampak 10%.
-- [ ] **Proposal.** Template resmi, Vertical SaaS per toko, masalah dan bukti lapangan, tiga fitur inti, pembeda, diagram arsitektur, alur, model dan alat aktual, versi dependensi, pembagian kerja, dampak serta keterbatasan. PDF maksimal 10 MB, isi maksimal 10 halaman, pustaka IEEE maksimal 1, lampiran maksimal 5 dengan 3–6 tangkapan layar aplikasi berjalan.
+- [ ] **Proposal.** Template resmi, Vertical SaaS per toko, masalah dan bukti lapangan, **Investigate → Prevent → Recover**, diagram arsitektur, alur, model dan alat aktual, versi dependensi, pembagian kerja, dampak serta keterbatasan. PDF maksimal 10 MB, isi maksimal 10 halaman, pustaka IEEE maksimal 1, lampiran maksimal 5 dengan 3–6 tangkapan layar aplikasi berjalan.
 - [ ] **Repo dan deployment.** Repo publik, README berisi judul, fitur, stack, prasyarat, variabel lingkungan, langkah mulai, contoh, akses demo, lisensi dan pengakuan. Uji dari clone bersih. Audit file privat, rahasia dan hak pakai aset. Jangan sertakan otomatis seluruh folder eksplorasi.
 - [ ] **Video.** Satu rekaman layar berkelanjutan 90–180 detik, minimal 720p, versi yang sama dengan kode dan deployment. Pakai data sintetis atau terbuka sesuai lisensi. Uji akses video dari browser tanpa sesi.
 - [ ] **Poster dan orisinalitas.** Poster potret 1080 × 1350 JPG/PNG maksimal 5 MB, QR menuju preview tanpa login. Pakai identitas tim, judul, UI dan fitur atau arsitektur. Surat template resmi ditandatangani ketua, PDF maksimal 2 MB. Deklarasikan bantuan AI dan atribusi. Tinjau hak pakai, riwayat karya serta kontribusi inti seluruh anggota.

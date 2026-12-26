@@ -56,6 +56,8 @@ Gunakan ID opak dan waktu server. Semua relasi bisnis membawa lingkup toko, term
 
 ### Indeks dan keunikan
 
+**R12 · Sebelum DP.** Validasi masukan dan keluaran, baca toko dari sesi dan muat ulang penawaran, margin serta bukti pada jam server. Gunakan fungsi murni biaya, spesifikasi dan waktu bersama tanpa memanggil orders.create atau pemeriksa hold berbasis order. Bila fungsi anggaran membutuhkan deposit, nol hanya untuk perhitungan. Jangan tulis pembayaran. Query reaktif tidak memanggil model. Gunakan hasil interpretasi sumber yang sudah tersedia. Bukti ambigu menghasilkan saran pertanyaan untuk pemilik. Setelah kedaluwarsa, tandai hasil usang dan minta pemeriksaan ulang. Pembuatan v1 merupakan tindakan terpisah dengan validasi baru.
+
 Definisikan indeks di `convex/schema.ts`. Untuk pencarian penawaran gunakan `by_store_sku` dan `by_store_dealer_time`. Untuk chat gunakan search index dengan filter toko dan dealer. Simpan timeline lewat `by_store_case_sequence`. Hindari membaca semua dokumen untuk setiap langkah.
 
 Untuk keunikan, baca rentang indeks yang tepat dan tulis dalam mutation yang sama. Contohnya `by_store_payment_ref`, `by_store_dealer_hold_ref`, `by_store_order_revision`, `by_store_plan`, `by_store_po_number` serta `by_store_actor_operation_key`. Indeks mempercepat pencarian. Mutation harus menolak duplikasi secara eksplisit. Baca dan perbarui dokumen order bersama saat mengubah `active_case_id` atau `active_po_id` agar transaksi bersamaan berbenturan pada data yang sama. Lihat [optimistic concurrency control](https://docs.convex.dev/database/advanced/occ).
@@ -70,6 +72,7 @@ Mutasi bisnis menerima `idempotency_key` yang stabil untuk satu maksud, termasuk
 
 | Fungsi target | Jenis | Kontrak |
 | --- | --- | --- |
+| `offers.preview` | query pemilik | Kebutuhan, harga target, margin, tenggat dan ID penawaran → batas HPP, status awal, alasan, lokasi bukti, waktu pemeriksaan dan hal yang perlu ditanyakan (R12) |
 | `orders.create` | mutation | Janji, harga dan tenggat menghasilkan order serta v1 |
 | `orders.confirmPayment` | mutation | Pemilik mengonfirmasi referensi, nominal dan bukti DP unik |
 | `sources.createUploadUrl`, `sources.submit` | mutation | Otorisasi unggahan terbatas, kaitkan file atau chat dengan toko dan dealer, jadwalkan impor |
