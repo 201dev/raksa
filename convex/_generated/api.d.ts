@@ -9,6 +9,8 @@
  */
 
 import type * as agent_ariloClient from "../agent/ariloClient.js";
+import type * as agent_day1Spike from "../agent/day1Spike.js";
+import type * as agent_day1SpikeSetup from "../agent/day1SpikeSetup.js";
 import type * as agent_dispatcher from "../agent/dispatcher.js";
 import type * as agent_instructions from "../agent/instructions.js";
 import type * as agent_parseDecision from "../agent/parseDecision.js";
@@ -36,6 +38,8 @@ import type {
 
 declare const fullApi: ApiFromModules<{
   "agent/ariloClient": typeof agent_ariloClient;
+  "agent/day1Spike": typeof agent_day1Spike;
+  "agent/day1SpikeSetup": typeof agent_day1SpikeSetup;
   "agent/dispatcher": typeof agent_dispatcher;
   "agent/instructions": typeof agent_instructions;
   "agent/parseDecision": typeof agent_parseDecision;
