@@ -9,7 +9,15 @@
  */
 
 import type * as budget from "../budget.js";
+import type * as devSeed from "../devSeed.js";
 import type * as ingestion_smokeTest from "../ingestion/smokeTest.js";
+import type * as lib_audit from "../lib/audit.js";
+import type * as lib_auth from "../lib/auth.js";
+import type * as lib_clock from "../lib/clock.js";
+import type * as lib_errors from "../lib/errors.js";
+import type * as lib_idempotency from "../lib/idempotency.js";
+import type * as offers from "../offers.js";
+import type * as orders from "../orders.js";
 
 import type {
   ApiFromModules,
@@ -19,7 +27,15 @@ import type {
 
 declare const fullApi: ApiFromModules<{
   budget: typeof budget;
+  devSeed: typeof devSeed;
   "ingestion/smokeTest": typeof ingestion_smokeTest;
+  "lib/audit": typeof lib_audit;
+  "lib/auth": typeof lib_auth;
+  "lib/clock": typeof lib_clock;
+  "lib/errors": typeof lib_errors;
+  "lib/idempotency": typeof lib_idempotency;
+  offers: typeof offers;
+  orders: typeof orders;
 }>;
 
 /**
