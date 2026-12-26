@@ -4,9 +4,13 @@ Tujuan layar pertama adalah membantu pemilik menjawab tiga pertanyaan. Pesanan a
 
 ## Ruang kerja pemilik
 
-Tampilkan nama toko dari sesi pada antrean, ruang pesanan dan pengaturan. Siapkan dua akun demo terpisah. Bersihkan data tampilan ketika sesi berganti. Antrean menjadi beranda dengan tindakan “Pesanan baru”. Di pengaturan, pemilik melihat nama toko dan mengubah margin minimum bawaan. Tampilkan persen, simpan basis poin, jelaskan dampak hanya pada pesanan baru. Pratinjau v1 menampilkan margin dan batas HPP sebelum konfirmasi.
+Tampilkan nama toko dari sesi pada antrean, ruang pesanan dan pengaturan. Siapkan dua akun demo terpisah. Bersihkan data tampilan ketika sesi berganti. Antrean menjadi beranda dengan tindakan “Periksa sebelum DP” dan “Pesanan baru”. Di pengaturan, pemilik melihat nama toko dan mengubah margin minimum bawaan. Tampilkan persen, simpan basis poin, jelaskan dampak hanya pada pesanan baru. Pratinjau v1 menampilkan margin dan batas HPP sebelum konfirmasi.
 
-## Alur pemilik
+## Periksa sebelum DP
+
+Masukkan kebutuhan laptop, harga jual target dan tenggat. Tinjau margin bawaan, pilih penawaran toko atau tambahkan XLSX dan chat tanpa nomor pesanan. Tampilkan batas HPP, hasil awal per kandidat, bukti yang bisa dibuka, waktu berlaku dan satu pertanyaan prioritas. Bedakan “Gugur”, “Perlu klarifikasi” dan “Lolos pemeriksaan awal”. Tampilkan “Unit belum dicadangkan” walau margin lulus. Biaya yang belum jelas tetap ditandai. Setelah pemilik menambahkan bukti, tampilkan apa yang berubah. Tidak ada tombol terbitkan PO atau konfirmasi DP di layar ini.
+
+## Pemulihan setelah DP
 
 **Antrean pesanan → ruang pesanan → tinjau bukti → izinkan pertanyaan → balasan dealer → tinjau revisi → persetujuan pembeli bila perlu → otorisasi PO → ekspor.**
 

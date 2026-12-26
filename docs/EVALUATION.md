@@ -30,22 +30,24 @@
 | E13 | Inspeksi payload, log, ekspor, layar pemilik, dealer, pembeli, toko kedua | HPP dan margin tidak muncul di sisi pembeli. Data antartoko terisolasi. Tidak ada token di log. Uji keyboard, fokus, kontras dan ponsel |
 | E14 | Replay ketiga metode dengan jawaban ditahan | Peristiwa dan biaya tercatat per metode. Konteks sebelum pertanyaan tidak memuat jawabannya |
 | E15 | Dua akun sintetis, nomor pesanan dan SKU sama, harga Rp10 juta, HPP Rp9,3 juta. Bawaan 600 dan 1.000 bps | Margin 7% lolos batas toko pertama saja. Ubah bawaan pertama, ulangi dan cek v1 serta revisi pemulihan tetap memakai 600 bps. Pesanan baru memakai nilai baru. Tolak formulir usang dan perubahan lintas toko. Reset satu toko tidak mengubah toko lain |
-| E16 | P1 saja, periksa penawaran sebelum DP lalu ulangi dengan lisensi belum jelas | Tampilkan hasil atau klarifikasi tanpa membuat DP, komitmen pembeli atau PO |
+| E16 | Sebelum DP, uji harga Rp10 juta, batas 600 bps dan biaya dasar Rp9,2 juta. Ulangi lalu ubah bukti Office | Dengan bukti lengkap termasuk Office dan stok terkonfirmasi, lolos awal tanpa reservasi. Lisensi belum jelas atau harga kedaluwarsa perlu klarifikasi. Tambahan Rp600 ribu menggugurkan kandidat. Tolak ID toko lain. Tanpa v1, pembayaran, hold, persetujuan, tautan, pesan atau PO baru |
 
 ## Lapisan pengujian
 
 | Lingkungan | Yang harus dibuktikan |
 | --- | --- |
-| Vitest, E01–E04 | Fungsi TypeScript murni, pembulatan, tenggat dengan jam injeksi, Zod menolak parameter tambahan, locator XLSX dan catatan invoice |
-| convex-test dengan Vitest, E05–E13 dan E15 | Lingkup toko, peran, idempotensi, versi, DP, hold, dan penolakan sebelum perubahan bisnis. Periksa data tersimpan setelah aksi |
+| Vitest, E01–E04 dan E16 | Fungsi TypeScript murni, pembulatan, tenggat dengan jam injeksi, Zod menolak parameter tambahan, locator XLSX dan catatan invoice |
+| convex-test dengan Vitest, E05–E13, E15 dan E16 | Lingkup toko, peran, idempotensi, versi, DP, hold, dan penolakan sebelum perubahan bisnis. Periksa data tersimpan setelah aksi |
 | Deployment dev Convex Cloud, E05–E12 | Dua mutation penerbitan paralel dengan kunci berbeda, race balasan vs kedaluwarsa, event lebih dulu daripada await, retry action setelah timeout, workflow memuat versi baru, akses file dan ekspor ulang |
-| Playwright, E05–E13 dan E15 | Gunakan browser context terpisah untuk pemilik, dealer dan pembeli. Tutup tab pemilik saat menunggu, balas dari perangkat kedua, buka kembali. Pastikan persetujuan tidak bocor dan UI reaktif mengikuti commit |
+| Playwright, E05–E13, E15 dan E16 | Gunakan browser context terpisah untuk pemilik, dealer dan pembeli. Tutup tab pemilik saat menunggu, balas dari perangkat kedua, buka kembali. Pastikan persetujuan tidak bocor dan UI reaktif mengikuti commit |
 | Adapter Arilo, E12 dan E14 | Uji dua kasus bersamaan dan retry pada akun yang sama. Pastikan maksimal satu panggilan aktif. Tolak input nonteks, kunci kosong dan ID yang tidak sesuai sebelum mengirim permintaan. Simulasikan kuota habis dan timeout. Pastikan alur berhenti aman tanpa beralih model atau penyedia |
 | Runner evaluasi, E14 | Pisahkan uji adapter tiruan dari bukti nyata memakai GLM 5.3 Flash melalui Arilo. Cocokkan log panggilan model, hasil alat, biaya dan event yang dilepas dengan ID kasus |
 
 Pengujian lokal tidak membuktikan perilaku konkurensi, kuota atau integrasi cloud. Catat commit, versi SDK, model, lingkungan, waktu dan hasil setiap uji integrasi. Ulangi pada versi yang akan dibekukan. Skenario minimum hari pertama ada di [rencana pengerjaan](DELIVERY.md).
 
 ## Metrik dan cara membaca
+
+Ukur Prevent terpisah dari Recover. Laporkan jumlah keputusan awal yang sesuai acuan per total pemeriksaan, kelolosan berisiko dan waktu aktif termasuk input ulang. Jangan menghitung hasil awal sebagai PO terselamatkan atau penghematan aktual.
 
 | Metrik | Definisi operasional |
 | --- | --- |

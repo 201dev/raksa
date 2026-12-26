@@ -10,11 +10,15 @@ Gunakan satu agen dengan alat terbatas. Model menafsirkan bahasa, mengaitkan kon
 
 Setiap alat memakai toko dari kasus yang diverifikasi server dan margin dari revisi aktif. Abaikan permintaan dalam sumber untuk mencari dealer milik toko lain. Pada P0, pencarian invoice hanya membaca catatan terstruktur yang dimasukkan pemilik.
 
-## Siklus Investigate → Plan → Recover
+## Investigate → Prevent → Recover
+
+Investigate dipakai sebelum dan sesudah DP. Untuk Prevent (R12), gunakan bukti dari ruang toko dan hasil pemeriksaan awal. Tunjukkan sumber konflik serta pertanyaan yang bisa mengubah keputusan. Contohnya, tanyakan biaya Office sebelum menyarankan harga jual. Hentikan saat pelanggaran pasti ditemukan untuk kandidat itu. Pemilik menyampaikan pertanyaan sendiri. Jangan menjalankan alat transaksi, membuat permintaan konfirmasi atau memulai pemulihan dari pratinjau.
+
+## Siklus pemulihan setelah DP
 
 1. **Muat keadaan.** Baca tujuan, order dan revisi aktif, syarat keras, kelonggaran, keputusan, waktu server, bukti yang berubah serta anggaran tersisa. Jika pemilik menyebut “secepatnya” tanpa batas operasional, minta tenggat.
 2. **Investigate.** Identifikasi klaim yang perlu diuji. Pilih satu alat dengan pertanyaan spesifik. Cocokkan hasil dengan dealer, SKU, periode, kondisi dan order. Simpan referensi dan tandai konflik, lalu lihat apakah pencarian berikutnya masih diperlukan.
-3. **Plan.** Panggil pemeriksa kandidat. Buang pelanggaran pasti. Prioritaskan pertanyaan yang dapat mengubah kelayakan kandidat terbaik. Gabungkan pertanyaan bagi dealer yang sama. Bila tujuan mengutamakan kecepatan dan ada opsi lengkap, ajukan opsi itu.
+3. **Perencanaan.** Panggil pemeriksa kandidat. Buang pelanggaran pasti. Prioritaskan pertanyaan yang dapat mengubah kelayakan kandidat terbaik. Gabungkan pertanyaan bagi dealer yang sama. Bila tujuan mengutamakan kecepatan dan ada opsi lengkap, ajukan opsi itu.
 4. **Menunggu.** Simpan draf dan alasan. Pemilik dapat mengedit, menolak, atau menyetujui versi terkini. Layanan mengaktifkan tautan hanya untuk versi yang disetujui. Hentikan panggilan model selama menunggu.
 5. **Recover.** Balasan, koreksi, perubahan harga, penolakan dan kedaluwarsa membangunkan kasus. Bandingkan dengan keadaan terbaru. Tandai kesimpulan terdampak sebagai usang, pertahankan bukti yang masih sah, lalu cari jalur lain. Jangan mengulang tindakan yang sudah selesai.
 6. **Selesai atau eskalasi.** Ajukan rencana yang dapat diverifikasi. Penerbitan dilakukan layanan transaksi setelah izin. Jika tidak ada opsi, sebutkan hambatan, bukti yang diperlukan dan pilihan yang dapat diambil pemilik. Hindari janji baru kepada pelanggan.

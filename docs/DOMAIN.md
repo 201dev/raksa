@@ -6,6 +6,12 @@ Acuan untuk R01–R12 di [PRD](../PRD.md). Kebijakan di bawah adalah rancangan M
 
 Pemilik menetapkan margin minimum bawaan dalam basis poin. Saat membuat v1, server memeriksa toko dan nilai yang dilihat pemilik. Jika bawaan berubah sejak formulir dibuka, minta konfirmasi ulang. Jika kosong, minta nilai eksplisit. Salin nilai ke revisi dan pertahankan saat pemulihan. Mengubah bawaan tidak mengubah pesanan, persetujuan atau PO lama. Biaya wajib dan aturan bukti tetap berlaku untuk semua toko.
 
+## Pemeriksaan sebelum DP (R12)
+
+Gunakan harga target dan margin toko yang dikonfirmasi. Periksa SKU, kondisi, lisensi, garansi, biaya, stok, validitas harga dan waktu siap. Dahulukan pelanggaran pasti (“Gugur”), lalu bukti kurang, konflik atau kedaluwarsa (“Perlu klarifikasi”). Jika semua syarat awal terpenuhi dan stok terkonfirmasi untuk SKU serta waktu yang tepat, tampilkan “Lolos pemeriksaan awal”. Selalu tampilkan status reservasi terpisah. Stok LISTED saja perlu klarifikasi.
+
+Hasil bersifat informatif. Jangan gunakan status transaksi ELIGIBLE, mengarang ID pesanan atau meminjam hold dari pesanan lain. Saat membuat pesanan, periksa ulang syarat dan bukti. Aturan hold, persetujuan dan penerbitan di bawah tetap berlaku penuh.
+
 ## Janji yang dijaga
 
 - **Order** menyimpan identitas pesanan dan menunjuk revisi aktif. **OrderRevision** menyimpan versi kesepakatan, spesifikasi wajib, batas biaya, harga jual, tenggat, warna, dan atribut yang boleh dinegosiasikan. Kata “sebelum Jumat” membutuhkan tanggal, jam dan zona yang dikonfirmasi. Gunakan waktu siap diambil di toko, termasuk transit dan persiapan.

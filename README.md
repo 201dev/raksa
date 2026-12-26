@@ -2,6 +2,8 @@
 
 Raksa dirancang sebagai **Vertical SaaS untuk pengadaan toko komputer independen**. Setiap toko bekerja di ruang privat dengan dealer, bukti, dan kebijakannya sendiri. Reza membantu pemilik memeriksa penawaran, menjaga margin, dan mencari pengganti saat pasokan berubah. Pemilik memutuskan pembelian. Pembeli menyetujui perubahan janji.
 
+**Investigate → Prevent → Recover** adalah pembeda yang diuji di MVP. Reza menelusuri bukti dealer, menandai risiko biaya dan stok sebelum DP, lalu mencari pengganti yang menjaga kesepakatan jika pasokan berubah setelah DP.
+
 **Status prototipe lokal** — ruang pesanan lokal dengan simulasi HPP, DP dan margin. Backend Convex memiliki query internal untuk anggaran dan komponen Workflow terdaftar. Penyimpanan pesanan, autentikasi, integrasi Reza dengan Arilo, impor, ekspor, dan deployment publik masih dalam rencana.
 
 ## Mulai cepat
