@@ -23,7 +23,7 @@ export async function requireOwnerSession(
   sessionToken: string | null | undefined,
 ): Promise<OwnerSession> {
   if (!sessionToken || sessionToken.trim().length < 16) {
-    throw raksaError("FORBIDDEN", "Sesi pemilik tidak valid atau belum masuk.");
+    throw raksaError("FORBIDDEN", "Silakan masuk dengan akun pemilik toko terlebih dahulu.");
   }
 
   const tokenDigest = await sha256Hex(sessionToken);
@@ -34,12 +34,12 @@ export async function requireOwnerSession(
 
   const now = getServerNowMs();
   if (!session || session.revokedAt !== undefined || !(now < session.expiresAt)) {
-    throw raksaError("FORBIDDEN", "Sesi pemilik tidak ditemukan atau sudah kedaluwarsa.");
+    throw raksaError("FORBIDDEN", "Sesi Anda sudah berakhir. Silakan masuk kembali.");
   }
 
   const user = await ctx.db.get(session.userId);
   if (!user || user.role !== "OWNER" || user.storeId !== session.storeId) {
-    throw raksaError("FORBIDDEN", "Akun tidak memiliki hak akses pemilik toko.");
+    throw raksaError("FORBIDDEN", "Akun ini tidak memiliki akses ke ruang toko tersebut.");
   }
 
   return {

@@ -48,16 +48,16 @@ export const create = mutation({
       minimumBps: args.minimumBps,
     });
     if (!parsedTerms.success) {
-      throw raksaError("VALIDATION_ERROR", "Harga jual atau margin minimum tidak valid.");
+      throw raksaError("VALIDATION_ERROR", "Periksa kembali harga jual dan target margin minimum.");
     }
     if (!Number.isInteger(args.deadlineExclusive) || args.deadlineExclusive <= now) {
       throw raksaError(
         "VALIDATION_ERROR",
-        "Tenggat wajib berupa timestamp UTC pasti di masa depan.",
+        "Pilih tanggal dan jam batas serah terima yang masih akan datang.",
       );
     }
     if (!args.displayNumber.trim() || !args.customerLabel.trim()) {
-      throw raksaError("VALIDATION_ERROR", "Nomor pesanan dan label pembeli wajib diisi.");
+      throw raksaError("VALIDATION_ERROR", "Nomor pesanan dan nama pembeli wajib diisi.");
     }
 
     const digest = await sha256Hex(
@@ -89,7 +89,7 @@ export const create = mutation({
           )
           .first();
         if (dup) {
-          throw raksaError("VALIDATION_ERROR", "Nomor tampilan pesanan sudah dipakai di toko ini.");
+          throw raksaError("VALIDATION_ERROR", "Nomor pesanan ini sudah digunakan. Gunakan nomor lain.");
         }
 
         const orderId = await ctx.db.insert("orders", {
@@ -164,7 +164,7 @@ export const confirmPayment = mutation({
 
     const parsedAmount = rupiah.positive().safeParse(args.amount);
     if (!parsedAmount.success || !args.reference.trim()) {
-      throw raksaError("VALIDATION_ERROR", "Referensi dan nominal DP positif wajib diisi.");
+      throw raksaError("VALIDATION_ERROR", "Isi nomor referensi transfer dan nominal DP lebih dari Rp0.");
     }
     if (args.evidenceId) {
       assertStoreScope(await ctx.db.get(args.evidenceId), session.storeId);
@@ -196,7 +196,7 @@ export const confirmPayment = mutation({
           )
           .first();
         if (dupRef) {
-          throw raksaError("VALIDATION_ERROR", "Referensi pembayaran DP sudah pernah dicatat.");
+          throw raksaError("VALIDATION_ERROR", "Nomor referensi DP ini sudah tercatat sebelumnya.");
         }
 
         const existingPayments = await ctx.db
@@ -209,7 +209,7 @@ export const confirmPayment = mutation({
         const currentDeposit = existingPayments.reduce((sum, p) => sum + p.amount, 0);
         const totalDeposit = currentDeposit + args.amount;
         if (totalDeposit > revision.price) {
-          throw raksaError("VALIDATION_ERROR", "Total DP tidak boleh melebihi harga jual.");
+          throw raksaError("VALIDATION_ERROR", "Total DP melebihi harga jual pesanan.");
         }
 
         const paymentId = await ctx.db.insert("payments", {

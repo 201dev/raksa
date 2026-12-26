@@ -92,13 +92,13 @@ function buildSafeEscalation(
     caseId,
     baseRevision,
     evidenceIds: [],
-    blocker: "Keluaran model tidak lolos validasi skema setelah 1x percobaan perbaikan.",
+    blocker: "Reza belum dapat memastikan langkah berikutnya secara otomatis dan perlu peninjauan pemilik.",
     missingEvidence: [validationError],
     ownerOptions: [
       "Tinjau bukti terbaru secara manual",
-      "Ulangi investigasi setelah memperbarui catatan dealer",
+      "Ulangi pengecekan setelah memperbarui catatan dealer",
     ],
-    summary: "Eskalasi otomatis karena format keputusan model tidak valid.",
+    summary: "Memerlukan peninjauan pemilik sebelum melanjutkan pemulihan.",
   };
 }
 

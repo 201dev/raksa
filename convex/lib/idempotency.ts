@@ -17,7 +17,7 @@ export async function withIdempotency<T>(
   execute: () => Promise<{ resultId?: string; result: T }>,
 ): Promise<T> {
   if (!params.key.trim()) {
-    throw raksaError("VALIDATION_ERROR", "idempotencyKey wajib diisi.");
+    throw raksaError("VALIDATION_ERROR", "Permintaan tidak dapat diproses. Muat ulang halaman lalu coba lagi.");
   }
 
   const existing = await ctx.db
@@ -35,7 +35,7 @@ export async function withIdempotency<T>(
     if (existing.payloadDigest !== params.payloadDigest) {
       throw raksaError(
         "IDEMPOTENCY_CONFLICT",
-        "Kunci idempotensi yang sama dipakai ulang dengan isi permintaan berbeda.",
+        "Permintaan ini bentrok dengan perubahan yang baru diproses. Muat ulang halaman lalu coba lagi.",
       );
     }
     return JSON.parse(existing.resultJson) as T;

@@ -223,7 +223,7 @@ export const recordHold = mutation({
       assertStoreScope(await ctx.db.get(args.offerId), session.storeId);
     }
     if (!args.ref.trim() || !args.sku.trim() || args.quantity < 1) {
-      throw raksaError("VALIDATION_ERROR", "Referensi hold, SKU, dan kuantitas wajib valid.");
+      throw raksaError("VALIDATION_ERROR", "Lengkapi nomor referensi hold, SKU, dan jumlah unit minimal 1.");
     }
 
     const digest = await sha256Hex(
@@ -256,7 +256,7 @@ export const recordHold = mutation({
           )
           .first();
         if (dupHold) {
-          throw raksaError("VALIDATION_ERROR", "Referensi hold sudah tercatat untuk dealer ini.");
+          throw raksaError("VALIDATION_ERROR", "Nomor referensi hold ini sudah tercatat untuk dealer tersebut.");
         }
 
         const holdId = await ctx.db.insert("holds", {
