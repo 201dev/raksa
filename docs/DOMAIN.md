@@ -1,6 +1,10 @@
 # Aturan domain dan transaksi
 
-Acuan untuk R01–R09 di [PRD](../PRD.md). Kebijakan di bawah adalah rancangan MVP untuk diuji dengan toko. Gunakan satu pemeriksa deterministik untuk UI, alat Reza, persetujuan, dan penerbitan. Selalu kirim kode alasan bersama hasilnya.
+Acuan untuk R01–R12 di [PRD](../PRD.md). Kebijakan di bawah adalah rancangan MVP untuk diuji dengan toko. Gunakan satu pemeriksa deterministik untuk UI, alat Reza, persetujuan, dan penerbitan. Selalu kirim kode alasan bersama hasilnya.
+
+## Kebijakan toko
+
+Pemilik menetapkan margin minimum bawaan dalam basis poin. Saat membuat v1, server memeriksa toko dan nilai yang dilihat pemilik. Jika bawaan berubah sejak formulir dibuka, minta konfirmasi ulang. Jika kosong, minta nilai eksplisit. Salin nilai ke revisi dan pertahankan saat pemulihan. Mengubah bawaan tidak mengubah pesanan, persetujuan atau PO lama. Biaya wajib dan aturan bukti tetap berlaku untuk semua toko.
 
 ## Janji yang dijaga
 

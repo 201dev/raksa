@@ -1,16 +1,16 @@
 # Raksa · Product Requirements Document
 
-**Draf 0.2 · Sasaran MVP Tech League · Tim empat orang**
+**Draf 0.3 · Sasaran MVP Tech League · Tim empat orang**
 
-Raksa adalah aplikasi web untuk pemilik toko komputer yang membeli barang dari beberapa dealer. Reza, satu agen pengadaan, membantu pemilik memenuhi pesanan saat informasi penawaran tidak lengkap atau rencana pembelian gagal. Ukuran keberhasilan utamanya ialah pesanan yang kembali punya rencana pengadaan sah dengan kerja manual lebih sedikit.
+Raksa dirancang sebagai **Vertical SaaS untuk pengadaan toko komputer independen**. Setiap toko bekerja di ruang privat dengan dealer, bukti, dan kebijakannya sendiri. Reza membantu pemilik memeriksa penawaran, menjaga margin, dan mencari pengganti saat pasokan berubah. Pemilik memutuskan pembelian. Pembeli menyetujui perubahan janji. Raksa tidak mempertemukan penjual dengan pelanggan atau membagikan harga antartoko.
 
 ## 1. Pengguna dan keputusan
 
-**Pengguna utama** adalah pemilik yang merangkap staf purchasing. Ia harus memutuskan unit mana yang dapat dipesan, apa yang perlu ditanyakan, dan kapan sebaiknya menahan transaksi. Ia menanggung selisih biaya dan janji kepada pelanggan. Dealer mengonfirmasi penawaran melalui tautan terbatas. Pembeli hanya meninjau perubahan yang menyentuh kesepakatannya.
+**Pengguna utama** adalah pemilik yang merangkap staf purchasing. Prioritaskan toko yang rutin mencari laptop berdasarkan permintaan pembeli lewat beberapa dealer dan menerima daftar harga terpisah. Ia harus memutuskan unit mana yang dapat dipesan, apa yang perlu ditanyakan, dan kapan sebaiknya menahan transaksi. Ia menanggung selisih biaya dan janji kepada pelanggan. Dealer mengonfirmasi penawaran melalui tautan terbatas. Pembeli hanya meninjau perubahan yang menyentuh kesepakatannya.
 
 **Hipotesis masalah.** Pemilik sering membaca ulang chat, Excel, PDF, dan invoice untuk memahami varian, garansi, stok, dan harga. Tulisan “ready” di daftar lama belum membuktikan ada unit yang dicadangkan. Pembelian termurah dapat gagal ketika biaya lisensi atau tenggat baru diketahui setelah DP.
 
-**Validasi yang masih diperlukan.** Dengan izin toko, telaah hingga 20 pesanan DP berurutan, termasuk yang lancar. Ukur berapa yang perlu konfirmasi ulang, penyebab, jumlah kontak, menit kerja aktif, kerugian dan waktu tunggu. Minta pemilik memperagakan dua kejadian jika tersedia. Tanyakan apakah reservasi sebelum DP sudah mencegah masalah. Jika insiden pasca-DP jarang, ukur ulang beban verifikasi sebelum penawaran. Jika keduanya kecil, tinjau ulang prioritas produk. Akses toko, frekuensi masalah dan dampak belum terbukti.
+**Validasi yang masih diperlukan.** Targetkan 3–5 toko. Catat jumlah permintaan bulanan, waktu memeriksa penawaran sebelum DP, biaya input ulang, kesediaan dealer membuka tautan dan minat pilot berbayar per toko. Langganan per toko masih hipotesis. Dengan izin toko, telaah hingga 20 pesanan DP berurutan, termasuk yang lancar. Ukur berapa yang perlu konfirmasi ulang, penyebab, jumlah kontak, menit kerja aktif, kerugian dan waktu tunggu. Minta pemilik memperagakan dua kejadian jika tersedia. Tanyakan apakah reservasi sebelum DP sudah mencegah masalah. Jika insiden pasca-DP jarang, ukur ulang beban verifikasi sebelum penawaran. Jika keduanya kecil, tinjau ulang prioritas produk. Akses toko, frekuensi masalah dan dampak belum terbukti.
 
 ## 2. Hasil yang dicari
 
@@ -26,13 +26,13 @@ Tiga fitur inti adalah investigasi bukti, klarifikasi adaptif, dan pemulihan pes
 
 ## 3. Batas produk
 
-**P0 untuk demo utuh.** Satu toko per ruang kerja, satu baris pesanan laptop dengan kuantitas satu, beberapa dealer, data katalog terbatas, satu mata uang IDR. Dukung unggah XLSX tabular dan PDF berteks, tempel chat, pencarian riwayat dan invoice lama, persetujuan, tautan konfirmasi tanpa akun, revisi, serta PO internal yang dapat diekspor. Pemilik membagikan tautan dan berkas secara manual. Data demo sintetis.
+**P0 untuk demo utuh.** Siapkan dua ruang kerja sintetis pada satu deployment dengan sesi pemilik terpisah. Per toko, demonstrasikan pemulihan setelah DP untuk satu unit laptop. Gunakan beberapa dealer, katalog terbatas dan mata uang IDR. Dukung unggah XLSX tabular, tempel chat, pencarian riwayat dan catatan invoice terstruktur yang dimasukkan manual, persetujuan, tautan konfirmasi tanpa akun, revisi, serta PO internal yang dapat diekspor. Pemilik membagikan tautan dan berkas secara manual. Data demo sintetis.
 
-**P1 setelah alur inti stabil.** Audit sebelum DP, katalog, brosur, perbandingan publik, QR, penerimaan barang, nomor seri, pelunasan, dan penerbitan invoice. Membaca invoice lama tetap P0.
+**P1 setelah alur inti stabil.** R12 (pemeriksaan sebelum DP), pendaftaran mandiri, impor PDF berteks, ekstraksi invoice otomatis, katalog, brosur, perbandingan publik, QR, penerimaan barang, nomor seri, pelunasan, dan penerbitan invoice. Membaca invoice lama tetap P0.
 
 **Eksplorasi bersyarat.** Jika toko sering berebut satu unit untuk tiga pembeli, uji pemulihan beberapa pesanan. Reza mengekstrak fleksibilitas pembeli dan mencari bukti tambahan, pengoptimasi membagi unit tanpa duplikasi, manusia memutuskan perubahan. Untuk paket PC, cek PSU, casing dan GPU dengan aturan, lalu uji perubahan seperti unit bekas display atau komponen sudah dikirim. Keduanya di luar P0.
 
-**Di luar cakupan awal.** Integrasi wajib WhatsApp Business atau API distributor, OCR semua format, pengiriman pesan otomatis, pembayaran, refund, ERP penuh, serta jaminan stok langsung dari daftar harga.
+**Di luar cakupan awal.** Marketplace, penagihan langganan, manajemen staf dan cabang, integrasi wajib WhatsApp Business atau API distributor, OCR semua format, pengiriman pesan otomatis, pembayaran, refund, ERP penuh, serta jaminan stok langsung dari daftar harga.
 
 ### Keputusan teknis MVP
 
@@ -45,14 +45,22 @@ Setiap baris P0 mengikat implementasi UI, server, dan tes. Kode E merujuk pada [
 | ID | Kebutuhan | Diterima apabila | Uji |
 | --- | --- | --- | --- |
 | R01 | Simpan tujuan dan janji awal | Pemilik melihat syarat wajib, fleksibilitas, tenggat pasti, harga, DP terkonfirmasi dan versi. Ambiguitas ditanyakan sebelum penguncian | E01, E02 |
-| R02 | Impor dan investigasi bukti | Klik harga membuka baris, halaman atau pesan asal. Riwayat tidak otomatis membuktikan stok. Kesalahan ekstraksi bisa dikoreksi tanpa menghapus sumber | E02, E03 |
+| R02 | Impor dan investigasi bukti | Klik harga membuka sel XLSX, baris catatan invoice atau pesan asal. Riwayat tidak otomatis membuktikan stok. Kesalahan ekstraksi bisa dikoreksi tanpa menghapus sumber | E02, E03 |
 | R03 | Saring dan prioritaskan | Kode menghitung biaya dan menahan konflik. Reza menghindari pertanyaan pada opsi yang sudah gugur dan dapat berhenti pada opsi lengkap | E01, E04 |
 | R04 | Klarifikasi dua arah | Pemilik menyetujui isi dan penerima sebelum tautan aktif. Dealer dapat membalas tanpa akun. Respons tersimpan dan pekerjaan dilanjutkan setelah refresh | E05, E06 |
 | R05 | Susun ulang rencana | Perubahan membatalkan kandidat, menampilkan alasannya dan memicu pencarian atau eskalasi. Alternatif yang mengubah janji tampil terpisah | E07, E08 |
 | R06 | Lindungi keputusan manusia | Pembeli melihat beda janji dan boleh menolak. Pemilik melihat biaya serta menyetujui PO tepat versi. Perubahan setelah persetujuan memblokir eksekusi lama | E08, E09 |
-| R07 | Terbitkan hasil secara aman | Satu PO aktif, kaitan ke PO terdahulu, DP dan v1 tetap utuh, ekspor dapat diulang. Sistem membedakan diterbitkan, dikirim dan diterima | E09, E10, E11 |
+| R07 | Terbitkan hasil secara aman | Nomor PO unik per toko dan identitas toko tersimpan di snapshot ekspor. Satu PO aktif, kaitan ke PO terdahulu, DP dan v1 tetap utuh, ekspor dapat diulang. Sistem membedakan diterbitkan, dikirim dan diterima | E09, E10, E11 |
 | R08 | Jejak dan pemulihan kegagalan | Pemilik dapat menelusuri tindakan, waktu, sumber, dan pengambil keputusan. Error, batas langkah, atau bukti tak cukup berakhir aman dan bisa dilanjutkan | E06, E12 |
-| R09 | Pisahkan akses dan ukur dampak | Respons tiap peran memuat data yang diizinkan. Metrik dapat dihitung per kasus dan metode tanpa memublikasikan data privat | E05, E13, E14 |
+| R09 | Pisahkan akses dan ukur dampak | Respons tiap peran memuat data yang diizinkan. Biaya dan metrik dapat dihitung per toko, kasus dan metode tanpa memublikasikan data privat | E05, E13, E14 |
+| R10 | Ruang kerja privat | Sesi pemilik menentukan toko di server. Dua toko dapat memakai nomor pesanan sama. Pencarian Reza, tautan, reset demo dan ekspor tetap terisolasi | E13, E15 |
+| R11 | Margin minimum bawaan | Pemilik mengatur margin toko. V1 menyimpan nilai yang dikonfirmasi. Perubahan bawaan hanya berlaku bagi pesanan baru | E01, E15 |
+
+### Setelah MVP
+
+| ID | Kebutuhan P1 | Diterima apabila | Uji |
+| --- | --- | --- | --- |
+| R12 | Periksa penawaran sebelum DP | Gunakan bukti dan pemeriksa yang sama untuk menyajikan kandidat dan pertanyaan tanpa mencatat pembayaran, mengunci janji atau menerbitkan PO | E16 |
 
 ## 5. Satu contoh dari awal sampai akhir
 
@@ -66,6 +74,8 @@ Kasus sintetis [RQ-0281](evals/fixtures/RQ-0281.json) memakai harga terkunci Rp1
 **Makna selesai.** Pemulihan pengadaan berarti PO pengganti yang valid telah diterbitkan dan bisa diserahkan oleh pemilik. Status ini tidak menyatakan unit sudah sampai, pembeli sudah lunas, atau dealer sudah menerima PO.
 
 ## 6. Keputusan kelayakan
+
+Ukur pemakaian berulang lewat jumlah hari aktif dan pesanan yang diperiksa per toko per minggu selama pilot. Pisahkan pemeriksaan rutin dari pemulihan. Bandingkan waktu termasuk input ulang, biaya AI dan kerugian yang benar-benar terdokumentasi. Jangan menghitung selisih harga kandidat yang ditolak sebagai penghematan aktual.
 
 Target internal awal adalah nol substitusi tanpa izin, nol PO ganda, penurunan waktu aktif pemilik minimal 30% dibanding manual, dan lebih banyak kasus kompleks terselesaikan dibanding baseline terbaik. Ukur penghentian aman secara terpisah dari keberhasilan pengadaan. Belum ada hasil eksperimen. Ikuti [protokol evaluasi](docs/EVALUATION.md) sebelum mengklaim manfaat.
 

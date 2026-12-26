@@ -42,13 +42,13 @@ function ids(prefix: string, count: number) {
     (_, i) => prefix + String(i + 1).padStart(2, "0"),
   );
 }
-it("memetakan R01–R09 ke seluruh skenario E01–E14", () => {
+it("memetakan R01–R12 ke seluruh skenario E01–E16", () => {
   const rows = [...read("PRD.md").matchAll(/^\| (R\d{2}) \| (.+)$/gm)];
   const scenarios = [
     ...read("docs/EVALUATION.md").matchAll(/^\| (E\d{2}) \|/gm),
   ].map((m) => m[1]);
-  expect(rows.map((m) => m[1])).toEqual(ids("R", 9));
-  expect(scenarios).toEqual(ids("E", 14));
+  expect(rows.map((m) => m[1])).toEqual(ids("R", 12));
+  expect(scenarios).toEqual(ids("E", 16));
   const refs = rows.flatMap(([, id, row]) => {
     const cases =
       row
@@ -150,6 +150,7 @@ it("memuat metrik wajib tanpa duplikasi di templat CSV", () => {
   expect(fields).toEqual(
     expect.arrayContaining([
       "method",
+      "store_ref",
       "case_id",
       "active_owner_s",
       "cost_idr",

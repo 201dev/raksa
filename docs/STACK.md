@@ -13,7 +13,7 @@
 | Model | GLM 5.3 Flash melalui Arilo | Interpretasi bahasa dealer, pemilihan alat, pertanyaan dan usulan. P0 hanya mengirim teks |
 | Kontrak | Zod dan validator Convex `v` | Zod untuk keluaran model, formulir dan normalisasi. Validator Convex untuk argumen, hasil fungsi dan dokumen. Aturan transaksi tetap di server |
 | Orkestrasi | `@convex-dev/workflow` | Satu workflow per kasus aktif, langkah persisten, jeda untuk keputusan, lanjut lewat event, retry selektif |
-| Dokumen | ExcelJS, PDF.js (`pdfjs-dist`), pdf-lib | XLSX tabular, PDF berteks per halaman, ekspor PO dari snapshot. PDF pindai memerlukan koreksi manual |
+| Dokumen | ExcelJS, PDF.js (`pdfjs-dist`), pdf-lib | P0 memakai XLSX tabular dan ekspor PO dari snapshot. Impor PDF berteks dengan PDF.js masuk P1 |
 | Pengujian | Vitest, convex-test, Playwright | Fungsi murni, integrasi fungsi Convex dan alur multi-peran di browser |
 | Rilis | Vercel dan Convex Cloud | Vercel menyajikan frontend Vite. Convex menjalankan backend, workflow dan penyimpanan |
 
@@ -42,7 +42,7 @@ convex/
   requests.ts, recoveries.ts    gerbang manusia dan status kasus
   agent/                        adapter Arilo, instruksi, keputusan, tools/
   workflows/recoverOrder.ts     urutan langkah dan event
-  ingestion/                    Excel, PDF, chat
+  ingestion/                    Excel, chat, catatan invoice
   exports/                      pembuatan PO
 shared/
   domain/                       margin, kelayakan, kendala murni

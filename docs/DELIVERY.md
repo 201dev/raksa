@@ -9,7 +9,7 @@ Bahan koordinasi empat anggota. Pembagian dan tanggal kerja berikut adalah usula
 | 1 · Produk dan frontend | React, Vite, React Router, Tailwind CSS, shadcn/ui, validasi toko | Ruang pesanan reaktif, bukti dan persetujuan dapat dipakai di ponsel dan desktop |
 | 2 · Backend dan transaksi | Convex Database, schema, query, mutation dan aturan domain TypeScript | Tes margin, dua penerbitan paralel, revisi serta DP lulus |
 | 3 · AI dan evaluasi | GLM 5.3 Flash melalui Arilo, Zod, dispatcher alat, A/B/C | Dua balasan berbeda menghasilkan langkah yang relevan dan biaya tercatat |
-| 4 · Workflow dan integrasi | Convex Workflow, ExcelJS, PDF.js, tautan, Vercel dan Playwright | Respons kedua melanjutkan kasus setelah tab pemilik ditutup. Impor dapat ditelusuri |
+| 4 · Workflow dan integrasi | Convex Workflow, ExcelJS, tautan, Vercel dan Playwright | Respons kedua melanjutkan kasus setelah tab pemilik ditutup. Impor dapat ditelusuri |
 
 Anggota 3 dan 4 berpasangan sejak hari pertama. Anggota 1 menyiapkan antarmuka publik, anggota 2 menangani izin token dan ekspor pdf-lib bersama anggota 4. Semua anggota meninjau satu area di luar bagiannya dan bergantian menjelaskan alur.
 
@@ -32,11 +32,11 @@ Gunakan [stack yang dipilih](STACK.md), dua sesi browser, data sintetis minimal 
 | Waktu kerja WIB | Sasaran | Kriteria keluar |
 | --- | --- | --- |
 | 26 Des 2026 | Bootstrap Bun, deploy React dan Convex, uji integrasi Reza | Lima butir di atas diuji dan kegagalan dicatat. Mulai validasi toko dengan izin |
-| 27–28 Des | Order, DP, bukti, aturan biaya, alat dasar dan idempotensi | Satu kasus bisa diperiksa dan ditahan. Tes angka batas dan otorisasi lulus |
-| 29–30 Des | Impor XLSX dan PDF berteks, pencarian, UI investigasi | Setiap klaim bisa ditelusuri ke lokasi sumber. Reza membedakan dua varian |
+| 27–28 Des | Dua sesi toko, margin bawaan, order, DP, bukti, aturan biaya, alat dasar dan idempotensi | Satu kasus bisa diperiksa dan ditahan. Tes angka batas dan otorisasi lulus |
+| 29–30 Des | Impor XLSX, chat dan catatan invoice, pencarian, UI investigasi | Setiap klaim bisa ditelusuri ke lokasi sumber. Reza membedakan dua varian |
 | 31 Des | Persetujuan lengkap, token serta resume lintas sesi | Balasan, penolakan, kedaluwarsa dan replay menghasilkan satu transisi sah |
 | 1–2 Jan 2027 | Recovery lengkap, pembatalan lama, revisi dan ekspor PO | Dua akhir berbeda, validasi ulang biaya dan DP tetap utuh |
-| 3 Jan | Integrasi ujung ke ujung dan pembekuan fitur internal | P0 berjalan di deployment. Sisa waktu untuk perbaikan dan pembuktian |
+| 3 Jan | Integrasi ujung ke ujung dan pembekuan fitur internal | P0 berjalan di deployment. Uji E15 di dua toko sebelum pembekuan. Sisa waktu untuk perbaikan dan pembuktian |
 | 4 Jan | Tes keselamatan, benchmark A/B/C dan manual bila tersedia | Laporkan hasil riil dan kegagalan. Prioritaskan perbaikan yang menghalangi demo aman |
 | 5 Jan | Versi rilis, dokumentasi, video, proposal dan poster | Commit, deployment dan video sama. Jika kode berubah, verifikasi dan rekam ulang |
 | 6 Jan | Waktu cadangan, pemeriksaan akhir dan pengumpulan | Tautan serta kuota diuji dari sesi bersih sebelum tenggat |
@@ -65,7 +65,7 @@ Latihan kedua memakai perubahan harga sebelum penerbitan. Tunjukkan penolakan ot
 Rujukan tim adalah panduan Software Development Tech League halaman 7 dan 16–24. PDF panitia disimpan di luar repo. Cek kembali template panitia saat pengumpulan.
 
 - [ ] **Implementasi.** Tujuan tingkat tinggi, pemecahan tugas, pemanggilan alat nyata, keputusan manusia sebelum aksi kritis. Prioritas preliminary meliputi agen dan manusia 25%, fungsi 20%, masalah dan nilai 20%, arsitektur 15%, UX dan poster 10%, dampak 10%.
-- [ ] **Proposal.** Template resmi, masalah dan bukti lapangan, tiga fitur inti, pembeda, diagram arsitektur, alur, model dan alat aktual, versi dependensi, pembagian kerja, dampak serta keterbatasan. PDF maksimal 10 MB, isi maksimal 10 halaman, pustaka IEEE maksimal 1, lampiran maksimal 5 dengan 3–6 tangkapan layar aplikasi berjalan.
+- [ ] **Proposal.** Template resmi, Vertical SaaS per toko, masalah dan bukti lapangan, tiga fitur inti, pembeda, diagram arsitektur, alur, model dan alat aktual, versi dependensi, pembagian kerja, dampak serta keterbatasan. PDF maksimal 10 MB, isi maksimal 10 halaman, pustaka IEEE maksimal 1, lampiran maksimal 5 dengan 3–6 tangkapan layar aplikasi berjalan.
 - [ ] **Repo dan deployment.** Repo publik, README berisi judul, fitur, stack, prasyarat, variabel lingkungan, langkah mulai, contoh, akses demo, lisensi dan pengakuan. Uji dari clone bersih. Audit file privat, rahasia dan hak pakai aset. Jangan sertakan otomatis seluruh folder eksplorasi.
 - [ ] **Video.** Satu rekaman layar berkelanjutan 90–180 detik, minimal 720p, versi yang sama dengan kode dan deployment. Pakai data sintetis atau terbuka sesuai lisensi. Uji akses video dari browser tanpa sesi.
 - [ ] **Poster dan orisinalitas.** Poster potret 1080 × 1350 JPG/PNG maksimal 5 MB, QR menuju preview tanpa login. Pakai identitas tim, judul, UI dan fitur atau arsitektur. Surat template resmi ditandatangani ketua, PDF maksimal 2 MB. Deklarasikan bantuan AI dan atribusi. Tinjau hak pakai, riwayat karya serta kontribusi inti seluruh anggota.
