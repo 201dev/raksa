@@ -44,17 +44,16 @@ function Guide() {
         <Dialog.Overlay className="fixed inset-0 bg-black/40" />
         <Dialog.Content className="fixed top-1/2 left-1/2 w-[min(90%,420px)] -translate-1/2 rounded-3xl bg-white p-7 shadow-lg">
           <Dialog.Title className="text-xl font-bold">
-            Cara mencoba Raksa
+            Ringkasan hitungan margin
           </Dialog.Title>
           <Dialog.Description className="my-5 leading-7">
-            Geser biaya pengadaan untuk melihat dampaknya pada margin. HPP
-            mencakup harga unit, ongkir, lisensi tambahan dan biaya lain. DP
-            mengurangi sisa tagihan pembeli. Margin tetap dihitung dari harga
-            jual penuh.
+            HPP mencakup harga unit, ongkir, lisensi tambahan, dan biaya lain.
+            DP hanya mengurangi sisa tagihan pembeli, sedangkan target margin
+            tetap dihitung dari harga jual penuh.
           </Dialog.Description>
-          <p className="text-sm">
-            Data sintetis. Simulasi ini tidak menyimpan perubahan, menjalankan
-            AI, atau menghubungi dealer.
+          <p className="text-sm text-muted">
+            Perubahan pada kalkulator ini hanya untuk simulasi cepat sebelum
+            memutuskan penawaran dealer.
           </p>
           <Dialog.Close asChild>
             <Button className="absolute right-2 top-2" aria-label="Tutup">
@@ -139,17 +138,22 @@ export default function Order() {
             <Box size={36} className="rounded-xl bg-pine p-1.5 text-white" />
             Raksa
           </div>
-          <span className="ml-auto whitespace-nowrap rounded-full bg-[#fff2d5] px-3 py-1.5 text-xs font-bold">
-            Demo lokal
+          <span className="ml-auto whitespace-nowrap rounded-full bg-[#eef6ef] px-3 py-1.5 text-xs font-semibold text-pine">
+            Surya Komputer
           </span>
           <Guide />
         </div>
       </header>
       <main className="wrap py-8">
         <div className="mb-5 flex flex-wrap items-center justify-between gap-2">
-          <h1 className="text-2xl font-extrabold tracking-tight sm:text-3xl">
-            Pesanan #0281
-          </h1>
+          <div className="flex flex-wrap items-center gap-2.5">
+            <h1 className="text-2xl font-extrabold tracking-tight sm:text-3xl">
+              Pesanan #0281
+            </h1>
+            <span className="rounded-full bg-[#fff2d5] px-2.5 py-0.5 text-xs font-semibold text-[#7a5200]">
+              Data contoh
+            </span>
+          </div>
           <span className="flex items-center gap-2 text-sm font-semibold text-muted">
             <CalendarDays size={17} />
             Serah sebelum Jumat, 8 Jan 2027
@@ -213,9 +217,6 @@ export default function Order() {
             </dl>
           </section>
         </div>
-        <p className="mt-6 text-center text-xs text-muted">
-          Data simulasi · Reza belum terhubung ke AI
-        </p>
       </main>
     </>
   );
