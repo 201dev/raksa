@@ -17,27 +17,29 @@ Gunakan satu agen dengan alat terbatas. Model menafsirkan bahasa, mengaitkan kon
 5. **Recover.** Balasan, koreksi, perubahan harga, penolakan dan kedaluwarsa membangunkan kasus. Bandingkan dengan keadaan terbaru. Tandai kesimpulan terdampak sebagai usang, pertahankan bukti yang masih sah, lalu cari jalur lain. Jangan mengulang tindakan yang sudah selesai.
 6. **Selesai atau eskalasi.** Ajukan rencana yang dapat diverifikasi. Penerbitan dilakukan layanan transaksi setelah izin. Jika tidak ada opsi, sebutkan hambatan, bukti yang diperlukan dan pilihan yang dapat diambil pemilik. Hindari janji baru kepada pelanggan.
 
-## Implementasi dengan Gemini dan Convex Workflow
+## Implementasi dengan Arilo dan Convex Workflow
 
-Gunakan [Google Gen AI SDK](https://aistudio.google.com/docs/function-calling) di `convex/agent/` dan [Convex Workflow](https://github.com/convex/workflow) di `convex/workflows/recoverOrder.ts`. Model awal adalah `gemini-3.8-flash`. Gunakan satu agen. Pekerjaan yang sepenuhnya terstruktur bisa melewati inferensi dan langsung memakai pemeriksa kelayakan.
+Gunakan adapter `convex/agent/ariloClient.ts` untuk GLM 5.3 Flash melalui Arilo dan satu [Convex Workflow](https://github.com/convex/workflow) di `convex/workflows/recoverOrder.ts`. Validasi [konfigurasi server](STACK.md) sebelum inferensi. Pada P0, kirim hanya teks yang diperlukan. Ekstrak bukti dari berkas di server dan tolak masukan model nonteks. Pekerjaan yang sepenuhnya terstruktur bisa melewati inferensi dan langsung memakai pemeriksa kelayakan.
 
 | Tahap workflow | Pelaksana | Hasil yang persisten |
 | --- | --- | --- |
 | `step.runQuery` | Baca tujuan dan state kasus terkini, ambil bukti minimum | Versi dasar untuk menilai keputusan |
-| `step.runAction` | Internal action memanggil Gemini menggunakan `@google/genai`. Berikan deklarasi alat yang diizinkan pada tahap ini | Usulan langkah yang lolos Zod, ID sumber, latensi dan pemakaian token |
+| `step.runAction` | `internalAction` memanggil Arilo. Berikan deklarasi alat yang diizinkan pada tahap ini | Usulan langkah yang lolos Zod, ID sumber, latensi dan pemakaian token |
 | `step.runQuery` atau `step.runMutation` | Dispatcher TypeScript memetakan nama alat yang diizinkan ke fungsi internal tetap | Hasil pencarian atau draf internal, disertai referensi bukti |
 | `step.runMutation` | Periksa versi lagi, catat hasil dan anggaran, bentuk gerbang bila perlu | Checkpoint dan aktivitas yang boleh dilihat pemilik |
 | `step.awaitEvent` | Menunggu ID gerbang tertentu tanpa inferensi. Mutation memberi sinyal lewat `sendEvent` | Keputusan atau bukti tersimpan di DB, lanjut dengan query baru |
 | `step.runMutation` | Jalur khusus transaksi memanggil `purchaseOrders.issue` ketika status READY | Nomor PO dan revisi, atau penolakan yang memicu penilaian baru |
 
-Setiap langkah menghasilkan satu keputusan internal. Adapter memetakan function call SDK ke `CALL_TOOL`, memvalidasi argumen dengan Zod dan menambahkan identitas serta versi dari server. Jika ada beberapa panggilan, proses secara terkontrol sesuai anggaran dan cek versi sebelum setiap efek. Jangan mengeksekusi daftar fungsi arbitrer yang dikembalikan model. Untuk kelanjutan percakapan alat, pertahankan identitas panggilan dan format hasil yang disyaratkan SDK. Setelah jeda manusia, bangun konteks baru dari checkpoint dan bukti terkini.
+Setiap langkah menghasilkan satu keputusan internal. Adapter memetakan function call dari respons Arilo ke `CALL_TOOL`, memvalidasi argumen dengan Zod dan menambahkan identitas serta versi dari server. Jika ada beberapa panggilan, proses secara terkontrol sesuai anggaran dan cek versi sebelum setiap efek. Jangan mengeksekusi daftar fungsi arbitrer yang dikembalikan model. Untuk kelanjutan percakapan alat, pertahankan identitas panggilan dan format hasil yang disyaratkan API Arilo. Setelah jeda manusia, bangun konteks baru dari checkpoint dan bukti terkini.
 
 Pisahkan keputusan **PROPOSE** dari pemberian izin. Simpan rencana, masuk WAIT_OWNER untuk tindakan berikut yang relevan, dan pertahankan workflow sampai terbit atau eskalasi. Persetujuan untuk mengirim pertanyaan, menerima perubahan warna dan menerbitkan PO memiliki gerbang berbeda. Jika draf disetujui, `requests.activate` menyediakan tautan kepada pemilik. Pemilik membagikannya sendiri.
 
 ### Aturan implementasi loop
 
 - Gunakan handler workflow deterministik. Tempatkan I/O model hanya di action. Jangan menunggu dengan loop polling atau menahan HTTP request pada saat WAIT_OWNER, LINK_READY atau WAIT_REPLY.
-- Terapkan batas langkah sebelum panggilan. Rekam upaya dengan ID stabil per kasus dan langkah, termasuk retry yang menghabiskan kuota. Jangan memakai retry otomatis berlapis di SDK dan workflow. Pilih retry terbatas untuk kegagalan sementara dan cek hasil tersimpan dahulu. Jika upaya tidak dapat dipastikan, catat sebagai tidak pasti.
+- Terapkan batas langkah sebelum panggilan. Rekam upaya dengan ID stabil per kasus dan langkah, termasuk retry yang menghabiskan kuota. Jangan memakai retry otomatis berlapis di adapter dan workflow. Periksa hasil tersimpan sebelum mengulang. Batasi retry jaringan atau HTTP 5xx sementara hingga dua kali dengan jeda. Jika upaya tidak dapat dipastikan, catat sebagai tidak pasti.
+- Batasi satu panggilan aktif per akun Arilo di seluruh kasus, termasuk saat retry. Jangan mulai panggilan baru selama upaya sebelumnya mungkin masih aktif. Jika kuota habis atau batas retry tercapai, simpan status kegagalan dan hentikan inferensi tanpa mengganti model atau penyedia.
+- Catat setiap upaya di `agentRuns` lewat `internalMutation`, termasuk kegagalan dan timeout. Petakan ID dan versi model serta token masukan, keluaran dan total dari respons Arilo. Ukur latensi dan hitung estimasi biaya rupiah dari tarif yang telah diverifikasi. Tandai data yang tidak tersedia tanpa menganggap biaya nol.
 - Periksa kembali versi sebelum menyimpan draf atau menerima hasil model. Saat harga berubah di tengah inferensi, abaikan rekomendasi lama dan ambil data baru. Buat aktivitas dari hasil eksekusi yang nyata, bukan dari niat model.
 - Untuk SKU, cari kecocokan terstruktur terlebih dahulu. Jika hanya ada referensi informal, cari chat dan judul dengan indeks teks per toko dan dealer. Ambil potongan sumber dan locator. Jangan mengirim seluruh pricelist ke setiap putaran.
 
@@ -89,7 +91,7 @@ sequenceDiagram
 
 ## Alat dan hak akses
 
-Dari sepuluh operasi berikut, hanya delapan alat investigasi, evaluasi dan penyusunan usulan yang dapat ditawarkan ke model. Keluarkan `request_confirmation` dan `issue_po` dari seluruh deklarasi fungsi Gemini. Keduanya dipetakan ke jalur server di [arsitektur](ARCHITECTURE.md). Server menyuntikkan lingkup toko, kasus dan identitas. Model hanya memilih parameter bisnis. Semua hasil menyertakan ID, versi, waktu baca, status, serta referensi sumber bila tersedia. Bedakan hasil kosong dari alat gagal.
+Dari sepuluh operasi berikut, hanya delapan alat investigasi, evaluasi dan penyusunan usulan yang dapat ditawarkan ke model. Keluarkan `request_confirmation` dan `issue_po` dari seluruh deklarasi fungsi yang dikirim ke Arilo. Keduanya dipetakan ke jalur server di [arsitektur](ARCHITECTURE.md). Server menyuntikkan lingkup toko, kasus dan identitas. Model hanya memilih parameter bisnis. Semua hasil menyertakan ID, versi, waktu baca, status, serta referensi sumber bila tersedia. Bedakan hasil kosong dari alat gagal.
 
 | Alat | Input utama | Keluaran dan batas |
 | --- | --- | --- |

@@ -17,7 +17,7 @@ flowchart LR
     M --> W[Convex Workflow]
     M2 -->|sendEvent| W
     W -->|runAction| A[Reza internal action]
-    A --> G[Gemini 3.8 Flash]
+    A --> G[GLM 5.3 Flash melalui Arilo]
     G -->|usulan fungsi| A
     W -->|runQuery| T[Pencarian dan evaluasi]
     T --> DB
@@ -34,7 +34,7 @@ flowchart LR
 
 - **Query** membaca data sesuai lingkup toko dan mengembalikan DTO minimum. UI berlangganan status tanpa membuka riwayat workflow mentah. Waktu kedaluwarsa memerlukan mutation terjadwal, karena berlalunya jam saja tidak memicu perubahan data.
 - **Mutation** memvalidasi aktor, versi, aturan serta idempotensi dan menulis secara atomik. Gunakan `ctx.scheduler.runAt` untuk masa berlaku dan `runAfter` untuk tindakan latar yang perlu dijadwalkan bersama commit. Panggilan jaringan eksternal berjalan di action.
-- **Action** menangani Gemini, parsing dan PDF. Action membaca dan menulis lewat fungsi internal. Setiap panggilan balik ke mutation mengambil keputusan berdasarkan data terkini. Simpan argumen dan hasil langkah sesingkat mungkin, tanpa token, file mentah atau percakapan lengkap.
+- **Action** menangani parsing dan PDF. Hanya `internalAction` yang boleh memanggil Arilo dengan masukan teks. Action membaca dan menulis lewat fungsi internal. Setiap panggilan balik ke mutation mengambil keputusan berdasarkan data terkini. Simpan argumen dan hasil langkah sesingkat mungkin, tanpa token, file mentah atau percakapan lengkap.
 - **Workflow** mengatur urutan langkah dan jeda, sementara dokumen bisnis menyimpan kebenaran tentang harga, izin dan PO. Kembalikan ID bukti antar-langkah dan ambil konten seperlunya. Satu kasus memiliki satu workflow aktif.
 
 ## Penyimpanan minimum
@@ -125,4 +125,5 @@ Gunakan kode terstruktur seperti `FORBIDDEN`, `NOT_FOUND`, `EXPIRED`, `STALE_PLA
 
 - Token acak berentropi tinggi, hanya digest disimpan. Ikat ke satu peran, tujuan, versi dan waktu. Tautan baru mencabut yang lama. Jangan simpan token di log, analitik, referer atau prompt. Terapkan HTTPS, no-store, pemeriksaan asal permintaan, proteksi CSRF sesuai sesi dan pembatasan laju. Tautan yang diteruskan dapat disalahgunakan. Untuk pilot, verifikasi identitas pembeli melalui kanal yang disepakati sebelum menerima revisi.
 - Dealer hanya memperoleh SKU, kuantitas dan pertanyaannya. Pembeli hanya memperoleh janji lama, usulan, harga jual dan tenggat terkait. Pisahkan respons dari DTO pemilik di server. Jangan kirim kontak, HPP, dealer lain, atau catatan internal ke tampilan publik.
-- Saat model gagal, simpan status dan izinkan peninjauan manual menggunakan validator yang sama. Tanpa DB, jangan konfirmasi keberhasilan. Log teknis memuat ID korelasi, latensi, kode hasil, jumlah panggilan dan biaya. Batasi akses bukti mentah serta tetapkan masa simpan bersama toko sebelum pilot.
+- Terapkan batas satu panggilan model aktif per akun Arilo di server, termasuk lintas workflow dan retry. Jangan mengandalkan batas per proses atau per kasus. Gunakan satu alur Convex Workflow tanpa antrean tambahan.
+- Saat model gagal, hentikan inferensi tanpa mengganti model atau penyedia, simpan status dan izinkan peninjauan manual menggunakan validator yang sama. Tanpa DB, jangan konfirmasi keberhasilan. Log teknis memuat ID korelasi, latensi, kode hasil, jumlah panggilan dan biaya. Batasi akses bukti mentah serta tetapkan masa simpan bersama toko sebelum pilot.

@@ -36,7 +36,7 @@ Tiga fitur inti adalah investigasi bukti, klarifikasi adaptif, dan pemulihan pes
 
 ### Keputusan teknis MVP
 
-Tim membangun satu aplikasi TypeScript dengan React dan Vite di Vercel serta backend Convex Cloud. Reza memakai Gemini 3.8 Flash untuk memilih alat dan Convex Workflow untuk melanjutkan kasus setelah respons manusia. Pemilik dapat menutup browser saat menunggu. Saat kembali, ia melihat status yang tersimpan termasuk kegagalan, tanpa memulai kasus kedua. Semua perubahan transaksi diperiksa ulang oleh server. Lihat [keputusan stack](docs/STACK.md) dan [arsitektur](docs/ARCHITECTURE.md).
+Tim membangun satu aplikasi TypeScript dengan React dan Vite di Vercel serta backend Convex Cloud. Reza memakai GLM 5.3 Flash melalui Arilo untuk memilih alat. Pada P0, model hanya menerima teks hasil ekstraksi atau masukan pengguna. Setiap akun Arilo dibatasi satu panggilan aktif. Jika layanan gagal setelah percobaan ulang yang diizinkan, Reza berhenti tanpa mengganti model atau penyedia. Satu workflow Convex melanjutkan kasus setelah respons manusia. Pemilik dapat menutup browser saat menunggu. Saat kembali, ia melihat status yang tersimpan termasuk kegagalan, tanpa memulai kasus kedua. Semua perubahan transaksi diperiksa ulang oleh server. Lihat [keputusan stack](docs/STACK.md) dan [arsitektur](docs/ARCHITECTURE.md).
 
 ## 4. Kebutuhan dan kriteria penerimaan
 

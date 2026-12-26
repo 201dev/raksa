@@ -2,7 +2,7 @@
 
 Raksa membantu pemilik toko komputer menjaga janji kepada pembeli saat stok, harga, atau syarat dealer berubah. Reza, agen pengadaan Raksa, menelusuri bukti, meminta klarifikasi, dan menyusun rencana pengganti. Pemilik tetap memegang keputusan pembelian.
 
-**Status awal** — ruang pesanan lokal dengan simulasi HPP, DP dan margin. Backend Convex memiliki query internal untuk anggaran dan komponen Workflow terdaftar. Penyimpanan pesanan, autentikasi, agen Gemini, impor, ekspor, dan deployment publik masih dalam rencana.
+**Status awal** — ruang pesanan lokal dengan simulasi HPP, DP dan margin. Backend Convex memiliki query internal untuk anggaran dan komponen Workflow terdaftar. Penyimpanan pesanan, autentikasi, integrasi Reza dengan Arilo, impor, ekspor, dan deployment publik masih dalam rencana.
 
 ## Mulai cepat
 
@@ -29,7 +29,13 @@ Selama backend aktif, uji dari terminal lain. Hasil yang diharapkan adalah `bala
 bunx convex run budget:calculate '{"price":10000000,"deposit":2000000,"minimumBps":600}'
 ```
 
-Untuk sesi berikutnya gunakan `bun run backend`. Periksa target deployment sebelum menjalankannya. Lihat [.env.example](.env.example) dan [konfigurasi target](docs/STACK.md). Simpan kunci Gemini hanya di environment server saat integrasi. Sertakan `convex/_generated/` dan `bun.lock` di Git.
+Untuk sesi berikutnya gunakan `bun run backend`. Periksa target deployment sebelum menjalankannya. Lihat [.env.example](.env.example) dan [konfigurasi target](docs/STACK.md). Sertakan `convex/_generated/` dan `bun.lock` di Git.
+
+### Konfigurasi Reza saat integrasi
+
+Pratinjau lokal dan tes otomatis standar tidak memerlukan kunci model. Paket `@google/genai` masih tercatat di manifest dan lockfile dari instalasi awal. Integrasi Arilo belum diterapkan.
+
+Atur `ARILO_API_KEY` dan `ARILO_MODEL` hanya di environment backend Convex. Verifikasi ID aktual GLM 5.3 Flash di Arilo sebelum mengisi `ARILO_MODEL`. Jangan gunakan awalan `VITE_` atau mencetak kunci ke log.
 
 ## Pengujian
 
@@ -46,7 +52,7 @@ bun run preview
 
 - **Web** — TypeScript, Bun, React 19, Vite, React Router, Tailwind CSS 4, shadcn/ui, Radix UI, Motion dan Lucide React.
 - **Backend** — Convex Cloud, Convex Database dan File Storage. Frontend di Vercel.
-- **Reza** — Gemini 3.8 Flash melalui Google Gen AI SDK. Zod memvalidasi keputusan. Convex Workflow menyimpan langkah dan menunggu respons manusia.
+- **Reza** — GLM 5.3 Flash melalui Arilo. P0 hanya mengirim teks dengan maksimal satu panggilan aktif per akun Arilo, tanpa beralih model atau penyedia. Zod memvalidasi keputusan. Satu workflow Convex menyimpan langkah dan menunggu respons manusia.
 - **Dokumen dan pengujian** — ExcelJS, PDF.js, pdf-lib, Vitest, convex-test dan Playwright.
 
 ## Mulai dari sini

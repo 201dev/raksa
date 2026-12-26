@@ -8,7 +8,7 @@ Bahan koordinasi empat anggota. Pembagian dan tanggal kerja berikut adalah usula
 | --- | --- | --- |
 | 1 · Produk dan frontend | React, Vite, React Router, Tailwind CSS, shadcn/ui, validasi toko | Ruang pesanan reaktif, bukti dan persetujuan dapat dipakai di ponsel dan desktop |
 | 2 · Backend dan transaksi | Convex Database, schema, query, mutation dan aturan domain TypeScript | Tes margin, dua penerbitan paralel, revisi serta DP lulus |
-| 3 · AI dan evaluasi | Google Gen AI SDK, Gemini 3.8 Flash, Zod, dispatcher alat, A/B/C | Dua balasan berbeda menghasilkan langkah yang relevan dan biaya tercatat |
+| 3 · AI dan evaluasi | GLM 5.3 Flash melalui Arilo, Zod, dispatcher alat, A/B/C | Dua balasan berbeda menghasilkan langkah yang relevan dan biaya tercatat |
 | 4 · Workflow dan integrasi | Convex Workflow, ExcelJS, PDF.js, tautan, Vercel dan Playwright | Respons kedua melanjutkan kasus setelah tab pemilik ditutup. Impor dapat ditelusuri |
 
 Anggota 3 dan 4 berpasangan sejak hari pertama. Anggota 1 menyiapkan antarmuka publik, anggota 2 menangani izin token dan ekspor pdf-lib bersama anggota 4. Semua anggota meninjau satu area di luar bagiannya dan bergantian menjelaskan alur.
@@ -17,13 +17,15 @@ Anggota 3 dan 4 berpasangan sejak hari pertama. Anggota 1 menyiapkan antarmuka p
 
 Gunakan [stack yang dipilih](STACK.md), dua sesi browser, data sintetis minimal dari [RQ-0281](examples/RQ-0281.json), dan deployment dev Convex. Mulai dengan dua penawaran terstruktur. Parser dan desain akhir tidak perlu selesai untuk tes ini. Simpan jejak yang sudah disamarkan.
 
-- [ ] Gemini benar-benar meminta pencarian melalui function calling. Dispatcher memvalidasi parameter dan menjalankan fungsi internal Convex.
+- [ ] GLM 5.3 Flash melalui Arilo benar-benar meminta pencarian melalui function calling. Dispatcher memvalidasi parameter dan menjalankan fungsi internal Convex.
 - [ ] Hasil pencarian pertama memengaruhi alat atau keputusan berikut. Ulangi dengan satu SKU yang jelas dan dua varian ambigu untuk menguji perbedaan.
 - [ ] Workflow menyimpan draf dan berhenti pada persetujuan pemilik. Tidak ada inferensi tambahan selama menunggu. Tautan belum aktif sebelum izin.
 - [ ] Sesudah izin, bagikan tautan uji secara manual dan tutup tab pemilik. Balasan dari sesi kedua membangunkan workflow lewat event yang benar, satu kali.
 - [ ] Reza mengubah langkah setelah balasan bebas mengungkapkan biaya lisensi. Periksa bukti, hasil kalkulasi dan status kasus setelah tab dibuka kembali.
 
-**Kriteria lanjut.** Simpan ID run, versi, latensi, biaya dan hasil setiap butir. Jika ada yang gagal, selesaikan hambatan pada SDK, deployment atau kontrak event lebih dahulu. Gunakan adapter tiruan hanya untuk membuka pekerjaan paralel UI dan domain. Uji tiruan tidak dihitung sebagai keberhasilan integrasi.
+**Prasyarat model.** Verifikasi ID GLM 5.3 Flash di Arilo, akses akun dan kuota sebelum pengujian. Atur `ARILO_API_KEY` dan `ARILO_MODEL` hanya di backend Convex. Periksa bahwa bundel Vite tidak memuat klien atau kunci Arilo.
+
+**Kriteria lanjut.** Simpan ID run, versi, latensi, biaya dan hasil setiap butir. Jika ada yang gagal, selesaikan hambatan pada adapter Arilo, deployment atau kontrak event lebih dahulu. Gunakan adapter tiruan hanya untuk membuka pekerjaan paralel UI dan domain. Uji tiruan tidak dihitung sebagai keberhasilan integrasi.
 
 ## Urutan integrasi yang disarankan
 
