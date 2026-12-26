@@ -277,6 +277,7 @@ export default defineSchema({
   agentRuns: defineTable({
     storeId: v.id("stores"),
     caseId: v.id("recoveryCases"),
+    correlationId: v.optional(v.string()),
     modelId: v.string(),
     promptVersion: v.string(),
     decisionType: v.string(),
@@ -284,10 +285,21 @@ export default defineSchema({
     evidenceIds: v.array(v.string()),
     inputTokens: v.optional(v.number()),
     outputTokens: v.optional(v.number()),
+    totalTokens: v.optional(v.number()),
+    estimatedCostIdr: v.optional(v.union(v.number(), v.null())),
     latencyMs: v.number(),
     status: v.union(v.literal("OK"), v.literal("RETRY_SCHEMA"), v.literal("ERROR")),
+    errorCode: v.optional(v.string()),
     createdAt: v.number(),
   }).index("by_store_case", ["storeId", "caseId"]),
+
+  ariloLocks: defineTable({
+    accountKey: v.string(),
+    holderId: v.string(),
+    caseId: v.optional(v.id("recoveryCases")),
+    acquiredAt: v.number(),
+    expiresAt: v.number(),
+  }).index("by_account_key", ["accountKey"]),
 
   plans: defineTable({
     storeId: v.id("stores"),

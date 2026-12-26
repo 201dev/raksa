@@ -8,9 +8,12 @@
  * @module
  */
 
+import type * as agent_ariloClient from "../agent/ariloClient.js";
 import type * as agent_dispatcher from "../agent/dispatcher.js";
 import type * as agent_instructions from "../agent/instructions.js";
 import type * as agent_parseDecision from "../agent/parseDecision.js";
+import type * as agent_pricing from "../agent/pricing.js";
+import type * as agent_runs from "../agent/runs.js";
 import type * as agent_toolDeclarations from "../agent/toolDeclarations.js";
 import type * as budget from "../budget.js";
 import type * as devSeed from "../devSeed.js";
@@ -30,9 +33,12 @@ import type {
 } from "convex/server";
 
 declare const fullApi: ApiFromModules<{
+  "agent/ariloClient": typeof agent_ariloClient;
   "agent/dispatcher": typeof agent_dispatcher;
   "agent/instructions": typeof agent_instructions;
   "agent/parseDecision": typeof agent_parseDecision;
+  "agent/pricing": typeof agent_pricing;
+  "agent/runs": typeof agent_runs;
   "agent/toolDeclarations": typeof agent_toolDeclarations;
   budget: typeof budget;
   devSeed: typeof devSeed;
