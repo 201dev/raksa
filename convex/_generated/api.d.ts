@@ -8,8 +8,20 @@
  * @module
  */
 
+import type * as agent_dispatcher from "../agent/dispatcher.js";
+import type * as agent_instructions from "../agent/instructions.js";
+import type * as agent_parseDecision from "../agent/parseDecision.js";
+import type * as agent_toolDeclarations from "../agent/toolDeclarations.js";
 import type * as budget from "../budget.js";
+import type * as devSeed from "../devSeed.js";
 import type * as ingestion_smokeTest from "../ingestion/smokeTest.js";
+import type * as lib_audit from "../lib/audit.js";
+import type * as lib_auth from "../lib/auth.js";
+import type * as lib_clock from "../lib/clock.js";
+import type * as lib_errors from "../lib/errors.js";
+import type * as lib_idempotency from "../lib/idempotency.js";
+import type * as offers from "../offers.js";
+import type * as orders from "../orders.js";
 
 import type {
   ApiFromModules,
@@ -18,8 +30,20 @@ import type {
 } from "convex/server";
 
 declare const fullApi: ApiFromModules<{
+  "agent/dispatcher": typeof agent_dispatcher;
+  "agent/instructions": typeof agent_instructions;
+  "agent/parseDecision": typeof agent_parseDecision;
+  "agent/toolDeclarations": typeof agent_toolDeclarations;
   budget: typeof budget;
+  devSeed: typeof devSeed;
   "ingestion/smokeTest": typeof ingestion_smokeTest;
+  "lib/audit": typeof lib_audit;
+  "lib/auth": typeof lib_auth;
+  "lib/clock": typeof lib_clock;
+  "lib/errors": typeof lib_errors;
+  "lib/idempotency": typeof lib_idempotency;
+  offers: typeof offers;
+  orders: typeof orders;
 }>;
 
 /**
