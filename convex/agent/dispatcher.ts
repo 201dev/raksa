@@ -10,6 +10,12 @@ import {
 } from "../../shared/schemas/agentTools";
 import { appendAuditEvent } from "../lib/audit";
 import { getServerNowMs } from "../lib/clock";
+import {
+  runGetPreviousInvoice,
+  runLookupProductSpec,
+  runSearchDealerHistory,
+  runSearchPricelist,
+} from "./tools/searchTools";
 
 export const dispatchTool = internalMutation({
   args: {
@@ -75,152 +81,22 @@ export const dispatchTool = internalMutation({
     switch (args.toolName) {
       case "search_dealer_history": {
         const input = TOOL_ARG_SCHEMAS.search_dealer_history.parse(validated.data);
-        const dealerId = input.dealerId as Id<"dealers">;
-        const sources = await ctx.db
-          .query("sources")
-          .withSearchIndex("search_text", (q) =>
-            q.search("rawText", input.phrase).eq("storeId", args.storeId).eq("dealerId", dealerId),
-          )
-          .take(10);
-
-        const filtered = sources.filter((s) => {
-          if (input.fromMs !== undefined && s.sourceTime < input.fromMs) return false;
-          if (input.toMs !== undefined && s.sourceTime > input.toMs) return false;
-          return true;
-        });
-
-        if (filtered.length === 0) {
-          return { status: "EMPTY", tool: args.toolName, readAt, evidenceRefs: [], data: [] };
-        }
-        return {
-          status: "OK",
-          tool: args.toolName,
-          readAt,
-          evidenceRefs: filtered.map((s) => s._id),
-          data: filtered.map((s) => ({
-            sourceId: s._id,
-            title: s.title,
-            kind: s.kind,
-            sourceTime: s.sourceTime,
-            excerpt: (s.rawText ?? "").slice(0, 300),
-          })),
-        };
+        return runSearchDealerHistory(ctx, args.storeId, readAt, input);
       }
 
       case "search_pricelist": {
         const input = TOOL_ARG_SCHEMAS.search_pricelist.parse(validated.data);
-        const qLower = input.query.trim().toLowerCase();
-        const dealers = await ctx.db
-          .query("dealers")
-          .withIndex("by_store", (q) => q.eq("storeId", args.storeId))
-          .collect();
-        const scopedDealers = input.dealerId
-          ? dealers.filter((d) => d._id === input.dealerId)
-          : dealers;
-
-        const offers = (
-          await Promise.all(
-            scopedDealers.map((d) =>
-              ctx.db
-                .query("offers")
-                .withIndex("by_store_dealer_time", (q) =>
-                  q.eq("storeId", args.storeId).eq("dealerId", d._id),
-                )
-                .collect(),
-            ),
-          )
-        )
-          .flat()
-          .filter(
-            (o) =>
-              o.sku.toLowerCase().includes(qLower) || o.productName.toLowerCase().includes(qLower),
-          );
-
-        if (offers.length === 0) {
-          return { status: "EMPTY", tool: args.toolName, readAt, evidenceRefs: [], data: [] };
-        }
-        return {
-          status: "OK",
-          tool: args.toolName,
-          readAt,
-          evidenceRefs: offers.map((o) => o._id),
-          data: offers.map((o) => ({
-            offerId: o._id,
-            dealerId: o.dealerId,
-            sku: o.sku,
-            productName: o.productName,
-            availabilityStatus: o.availabilityStatus,
-            version: o.version,
-            costUnit: o.costUnit,
-            costShipping: o.costShipping,
-            costLicense: o.costLicense,
-            costOther: o.costOther,
-            readyAt: o.readyAt,
-            priceExpiresAt: o.priceExpiresAt,
-          })),
-        };
+        return runSearchPricelist(ctx, args.storeId, readAt, input);
       }
 
       case "lookup_product_spec": {
         const input = TOOL_ARG_SCHEMAS.lookup_product_spec.parse(validated.data);
-        const claims = await ctx.db
-          .query("claims")
-          .withIndex("by_store_sku", (q) =>
-            q.eq("storeId", args.storeId).eq("skuScope", input.exactCode.trim()),
-          )
-          .collect();
-
-        if (claims.length === 0) {
-          return { status: "EMPTY", tool: args.toolName, readAt, evidenceRefs: [], data: [] };
-        }
-        return {
-          status: "OK",
-          tool: args.toolName,
-          readAt,
-          evidenceRefs: claims.map((c) => c._id),
-          data: claims.map((c) => ({
-            claimId: c._id,
-            field: c.field,
-            value: c.value,
-            locator: c.locator,
-            status: c.status,
-          })),
-        };
+        return runLookupProductSpec(ctx, args.storeId, readAt, input);
       }
 
       case "get_previous_invoice": {
         const input = TOOL_ARG_SCHEMAS.get_previous_invoice.parse(validated.data);
-        const dealerId = input.dealerId as Id<"dealers">;
-        const invoices = await ctx.db
-          .query("sources")
-          .withIndex("by_store_dealer_time", (q) =>
-            q.eq("storeId", args.storeId).eq("dealerId", dealerId),
-          )
-          .collect();
-
-        const refLower = input.productRef.trim().toLowerCase();
-        const matches = invoices.filter(
-          (s) =>
-            s.kind === "INVOICE" &&
-            ((s.rawText ?? "").toLowerCase().includes(refLower) ||
-              s.title.toLowerCase().includes(refLower)),
-        );
-
-        if (matches.length === 0) {
-          return { status: "EMPTY", tool: args.toolName, readAt, evidenceRefs: [], data: [] };
-        }
-        return {
-          status: "OK",
-          tool: args.toolName,
-          readAt,
-          evidenceRefs: matches.map((m) => m._id),
-          data: matches.map((m) => ({
-            sourceId: m._id,
-            title: m.title,
-            sourceTime: m.sourceTime,
-            excerpt: (m.rawText ?? "").slice(0, 300),
-          })),
-        };
+        return runGetPreviousInvoice(ctx, args.storeId, readAt, input);
       }
 
       case "compare_evidence": {
