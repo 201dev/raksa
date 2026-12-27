@@ -3,6 +3,7 @@ import type { Id } from "./_generated/dataModel";
 import { components, internal } from "./_generated/api";
 import { v } from "convex/values";
 import { createEvent, sendEvent, start, type EventId, type WorkflowId } from "@convex-dev/workflow";
+import { canReplaceOldPo } from "../shared/domain/poSafety";
 import { assertStoreScope, requireOwnerSession, sha256Hex } from "./lib/auth";
 import { getServerNowMs } from "./lib/clock";
 import { raksaError } from "./lib/errors";
@@ -117,6 +118,8 @@ export const get = query({
   handler: async (ctx, args) => {
     const session = await requireOwnerSession(ctx, args.sessionToken);
     const recovery = assertStoreScope(await ctx.db.get(args.caseId), session.storeId);
+    const order = assertStoreScope(await ctx.db.get(recovery.orderId), session.storeId);
+    const activePo = order.activePoId ? await ctx.db.get(order.activePoId) : null;
 
     const [runs, requests, plans, timeline] = await Promise.all([
       ctx.db
@@ -145,7 +148,49 @@ export const get = query({
         .collect(),
     ]);
 
-    return { recovery, runs, requests, plans, timeline };
+    const poReplacementAllowed = canReplaceOldPo(activePo?.status);
+    const hasDraftRequest = requests.some((r) => r.status === "DRAFT");
+    const hasLinkReadyRequest = requests.some((r) => r.status === "LINK_READY");
+    const latestProposedPlan = plans.find((p) => p.status === "PROPOSED") ?? null;
+    const latestOffer = latestProposedPlan ? await ctx.db.get(latestProposedPlan.offerId) : null;
+    const offerReadyForPo = Boolean(
+      latestProposedPlan &&
+        latestOffer &&
+        !latestOffer.pendingIngestion &&
+        latestOffer.version === latestProposedPlan.offerVersion,
+    );
+
+    const allowedActions = {
+      canApproveDraft: hasDraftRequest,
+      canActivateLink: hasLinkReadyRequest,
+      canVerifyCancellation: Boolean(activePo && !poReplacementAllowed),
+      canAuthorizePo: Boolean(poReplacementAllowed && offerReadyForPo),
+    };
+
+    const metrics = {
+      totalRuns: runs.length,
+      totalTokens: runs.reduce((s, r) => s + (r.totalTokens ?? 0), 0),
+      totalEstimatedCostIdr: runs.reduce((s, r) => s + (r.estimatedCostIdr ?? 0), 0),
+      avgLatencyMs:
+        runs.length > 0
+          ? Math.round(runs.reduce((s, r) => s + r.latencyMs, 0) / runs.length)
+          : 0,
+    };
+
+    // Strip tokenDigest from owner projection DTO.
+    const safeRequests = requests.map(({ tokenDigest: _ignored, ...rest }) => rest);
+
+    return {
+      recovery,
+      orderRowVersion: order.rowVersion,
+      activePoStatus: activePo?.status ?? null,
+      allowedActions,
+      metrics,
+      runs,
+      requests: safeRequests,
+      plans,
+      timeline,
+    };
   },
 });
 
