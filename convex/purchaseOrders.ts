@@ -1,4 +1,5 @@
-import { internalMutation, mutation } from "./_generated/server";
+import { internalMutation, internalQuery, mutation, query } from "./_generated/server";
+import { internal } from "./_generated/api";
 import type { Id } from "./_generated/dataModel";
 import { v } from "convex/values";
 import { evaluateCandidate } from "../shared/domain/evaluator";
@@ -570,6 +571,72 @@ export const issue = internalMutation({
       resultId: poId,
     });
 
+    await ctx.scheduler.runAfter(0, internal.exports.renderPo.renderPo, {
+      storeId: args.storeId,
+      poId,
+    });
+
     return result;
+  },
+});
+
+export const getSnapshotForExport = internalQuery({
+  args: {
+    storeId: v.id("stores"),
+    poId: v.id("purchaseOrders"),
+  },
+  handler: async (ctx, args) => {
+    const po = await ctx.db.get(args.poId);
+    if (!po || po.storeId !== args.storeId) return null;
+    return {
+      _id: po._id,
+      number: po.number,
+      status: po.status,
+      snapshot: po.snapshot,
+      artifactStorageId: po.artifactStorageId ?? null,
+    };
+  },
+});
+
+export const attachExportArtifact = internalMutation({
+  args: {
+    storeId: v.id("stores"),
+    poId: v.id("purchaseOrders"),
+    artifactStorageId: v.id("_storage"),
+  },
+  returns: v.boolean(),
+  handler: async (ctx, args) => {
+    const po = await ctx.db.get(args.poId);
+    if (!po || po.storeId !== args.storeId) return false;
+    await ctx.db.patch(po._id, {
+      artifactStorageId: args.artifactStorageId,
+      updatedAt: getServerNowMs(),
+    });
+    return true;
+  },
+});
+
+// Owner-only PO export query — never accessible to buyers or other stores (E11, E13).
+export const getExport = query({
+  args: {
+    sessionToken: v.string(),
+    poId: v.id("purchaseOrders"),
+  },
+  handler: async (ctx, args) => {
+    const session = await requireOwnerSession(ctx, args.sessionToken);
+    const po = assertStoreScope(await ctx.db.get(args.poId), session.storeId);
+    const downloadUrl = po.artifactStorageId
+      ? await ctx.storage.getUrl(po.artifactStorageId)
+      : null;
+
+    return {
+      poId: po._id,
+      number: po.number,
+      status: po.status,
+      snapshot: JSON.parse(po.snapshot) as Record<string, unknown>,
+      artifactStorageId: po.artifactStorageId ?? null,
+      downloadUrl,
+      ready: downloadUrl !== null,
+    };
   },
 });

@@ -27,6 +27,8 @@ import type * as approvals from "../approvals.js";
 import type * as budget from "../budget.js";
 import type * as claims from "../claims.js";
 import type * as devSeed from "../devSeed.js";
+import type * as exports_poPdfBuilder from "../exports/poPdfBuilder.js";
+import type * as exports_renderPo from "../exports/renderPo.js";
 import type * as ingestion_chatParser from "../ingestion/chatParser.js";
 import type * as ingestion_parse from "../ingestion/parse.js";
 import type * as ingestion_smokeTest from "../ingestion/smokeTest.js";
@@ -74,6 +76,8 @@ declare const fullApi: ApiFromModules<{
   budget: typeof budget;
   claims: typeof claims;
   devSeed: typeof devSeed;
+  "exports/poPdfBuilder": typeof exports_poPdfBuilder;
+  "exports/renderPo": typeof exports_renderPo;
   "ingestion/chatParser": typeof ingestion_chatParser;
   "ingestion/parse": typeof ingestion_parse;
   "ingestion/smokeTest": typeof ingestion_smokeTest;
