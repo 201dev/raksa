@@ -1,5 +1,10 @@
-import { mutation } from "./_generated/server";
+import { internalMutation, mutation } from "./_generated/server";
+import type { Id } from "./_generated/dataModel";
 import { v } from "convex/values";
+import { evaluateCandidate } from "../shared/domain/evaluator";
+import { budget } from "../shared/domain/margin";
+import { canReplaceOldPo } from "../shared/domain/poSafety";
+import type { OfferCandidate, OrderRequirements } from "../shared/schemas/domain";
 import { assertStoreScope, requireOwnerSession, sha256Hex } from "./lib/auth";
 import { getServerNowMs } from "./lib/clock";
 import { raksaError } from "./lib/errors";
@@ -176,5 +181,395 @@ export const recordStatus = mutation({
         };
       },
     );
+  },
+});
+
+export const issue = internalMutation({
+  args: {
+    storeId: v.id("stores"),
+    caseId: v.id("recoveryCases"),
+    planId: v.id("plans"),
+    decisionId: v.id("decisions"),
+    expectedVersion: v.number(),
+    idempotencyKey: v.string(),
+  },
+  handler: async (ctx, args) => {
+    const now = getServerNowMs();
+    const idemDigest = await sha256Hex(
+      JSON.stringify({
+        storeId: args.storeId,
+        caseId: args.caseId,
+        planId: args.planId,
+        decisionId: args.decisionId,
+        expectedVersion: args.expectedVersion,
+      }),
+    );
+
+    // 1. Check idempotency key first (E11)
+    const existingIdem = await ctx.db
+      .query("idempotencyKeys")
+      .withIndex("by_store_actor_operation_key", (q) =>
+        q
+          .eq("storeId", args.storeId)
+          .eq("actor", "SYSTEM:PO_ISSUER")
+          .eq("operation", "purchaseOrders.issue")
+          .eq("key", args.idempotencyKey),
+      )
+      .first();
+
+    if (existingIdem) {
+      if (existingIdem.payloadDigest !== idemDigest) {
+        throw raksaError(
+          "IDEMPOTENCY_CONFLICT",
+          "Kunci penerbitan PO yang sama dipakai dengan rencana berbeda.",
+        );
+      }
+      return JSON.parse(existingIdem.resultJson);
+    }
+
+    const rejectWithAudit = async (
+      code: "STALE_PLAN" | "EXPIRED" | "ACTIVE_PO" | "INGESTING_PENDING" | "FORBIDDEN",
+      reasons: string[],
+      orderId?: Id<"orders">,
+      currentVersion?: number,
+    ) => {
+      await appendAuditEvent(ctx, {
+        storeId: args.storeId,
+        caseId: args.caseId,
+        orderId,
+        type: `PO_ISSUE_BLOCKED:${code}`,
+        actor: "SYSTEM",
+        outcome: code,
+        payloadDigest: idemDigest,
+        meta: JSON.stringify({ reasons }),
+      });
+      return {
+        ok: false as const,
+        code,
+        caseId: args.caseId,
+        currentVersion,
+        action: "RECHECK" as const,
+        reasons,
+      };
+    };
+
+    // 2. Load all authoritative records in one single Convex transaction
+    const store = await ctx.db.get(args.storeId);
+    const recovery = await ctx.db.get(args.caseId);
+    const plan = await ctx.db.get(args.planId);
+    const decision = await ctx.db.get(args.decisionId);
+
+    if (
+      !store ||
+      !recovery ||
+      !plan ||
+      !decision ||
+      recovery.storeId !== args.storeId ||
+      plan.storeId !== args.storeId ||
+      decision.storeId !== args.storeId
+    ) {
+      return rejectWithAudit("FORBIDDEN", ["NOT_FOUND"]);
+    }
+
+    const order = await ctx.db.get(recovery.orderId);
+    const activeRevision = order?.activeRevisionId
+      ? await ctx.db.get(order.activeRevisionId)
+      : null;
+    const offer = await ctx.db.get(plan.offerId);
+    const dealer = offer ? await ctx.db.get(offer.dealerId) : null;
+
+    if (!order || !activeRevision || !offer || !dealer || order.storeId !== args.storeId) {
+      return rejectWithAudit("FORBIDDEN", ["NOT_FOUND"], order?._id);
+    }
+
+    // 3. Guard against duplicate PO for same plan (parallel different-key calls)
+    const existingPoForPlan = await ctx.db
+      .query("purchaseOrders")
+      .withIndex("by_store_plan", (q) => q.eq("storeId", args.storeId).eq("planId", plan._id))
+      .first();
+    if (existingPoForPlan) {
+      return rejectWithAudit("ACTIVE_PO", ["PLAN_ALREADY_ISSUED"], order._id, order.rowVersion);
+    }
+
+    // 4. Version, ingestion, and old PO safety checks
+    if (offer.pendingIngestion) {
+      return rejectWithAudit("INGESTING_PENDING", ["OFFER_INGESTING"], order._id, order.rowVersion);
+    }
+    if (order.rowVersion !== args.expectedVersion || offer.version !== plan.offerVersion) {
+      return rejectWithAudit(
+        "STALE_PLAN",
+        ["VERSION_CHANGED"],
+        order._id,
+        order.rowVersion,
+      );
+    }
+
+    const activePo = order.activePoId ? await ctx.db.get(order.activePoId) : null;
+    if (activePo && !canReplaceOldPo(activePo.status)) {
+      return rejectWithAudit(
+        "ACTIVE_PO",
+        [`OLD_PO_${activePo.status}`],
+        order._id,
+        order.rowVersion,
+      );
+    }
+
+    // 5. Validate owner PO authorization decision (one-time & unexpired)
+    if (
+      decision.actor !== "OWNER" ||
+      decision.action !== "APPROVE_PO" ||
+      decision.outcome !== "APPROVED" ||
+      decision.planId !== plan._id ||
+      decision.consumedAt !== undefined ||
+      !(now < decision.expiresAt)
+    ) {
+      return rejectWithAudit("EXPIRED", ["OWNER_DECISION_INVALID"], order._id, order.rowVersion);
+    }
+
+    // 6. Validate buyer consent if plan changes promise (e.g. color)
+    const needsBuyerConsent = plan.diff.some((d) => d.requiresBuyerConsent);
+    if (needsBuyerConsent) {
+      const caseDecisions = await ctx.db
+        .query("decisions")
+        .withIndex("by_store_case", (q) =>
+          q.eq("storeId", args.storeId).eq("caseId", recovery._id),
+        )
+        .collect();
+      const buyerConsent = caseDecisions.find(
+        (d) =>
+          d.actor === "BUYER" &&
+          d.action === "BUYER_CONSENT" &&
+          d.outcome === "APPROVED" &&
+          now < d.expiresAt,
+      );
+      if (!buyerConsent) {
+        return rejectWithAudit("FORBIDDEN", ["BUYER_CONSENT_MISSING"], order._id, order.rowVersion);
+      }
+    }
+
+    // 7. Re-evaluate deterministically using active revision's minimumBps (NOT store default — R07/E15)
+    const payments = await ctx.db
+      .query("payments")
+      .withIndex("by_store_order", (q) =>
+        q.eq("storeId", args.storeId).eq("orderId", order._id),
+      )
+      .collect();
+    const totalDeposit = payments.reduce((sum, p) => sum + p.amount, 0);
+
+    const holds = await ctx.db
+      .query("holds")
+      .withIndex("by_store_order", (q) =>
+        q.eq("storeId", args.storeId).eq("orderId", order._id),
+      )
+      .collect();
+    const matchingHold =
+      holds.find(
+        (h) =>
+          (h.offerId === offer._id || (h.dealerId === offer.dealerId && h.sku === offer.sku)) &&
+          h.status === "ACTIVE",
+      ) ?? null;
+
+    const req: OrderRequirements = {
+      orderId: order._id,
+      terms: {
+        price: activeRevision.price,
+        deposit: totalDeposit,
+        minimumBps: activeRevision.minimumBps,
+      },
+      deadlineExclusive: activeRevision.deadlineExclusive,
+      minRamGb: activeRevision.requirements.minRamGb,
+      officeLicense: activeRevision.requirements.officeLicense,
+      warrantyType: activeRevision.requirements.warrantyType,
+      color: activeRevision.requirements.color,
+      negotiableWithConsent: activeRevision.negotiableWithConsent,
+    };
+
+    const candidate: OfferCandidate = {
+      id: offer._id,
+      dealerId: offer.dealerId,
+      sku: offer.sku,
+      availabilityStatus: offer.availabilityStatus,
+      quantity: offer.quantity,
+      cost: {
+        unit: offer.costUnit,
+        shipping: offer.costShipping,
+        license: offer.costLicense,
+        other: offer.costOther,
+      },
+      ramGb: offer.ramGb ?? null,
+      officeLicense: offer.officeLicense ?? null,
+      warrantyType: offer.warrantyType ?? null,
+      color: offer.color ?? null,
+      readyAt: offer.readyAt,
+      priceExpiresAt: offer.priceExpiresAt,
+      hasConflict: false,
+      hasAmbiguousSku: false,
+      hold: matchingHold
+        ? {
+            holdId: matchingHold._id,
+            dealerId: matchingHold.dealerId,
+            orderId: matchingHold.orderId,
+            sku: matchingHold.sku,
+            ref: matchingHold.ref,
+            quantity: matchingHold.quantity,
+            expiresAt: matchingHold.expiresAt,
+            status: matchingHold.status,
+          }
+        : null,
+    };
+
+    const evaluation = evaluateCandidate(req, candidate, now);
+    if (evaluation.decision !== "ELIGIBLE" && evaluation.decision !== "NEEDS_CONSENT") {
+      const isExpiry =
+        evaluation.reasons.includes("HOLD_EXPIRED") ||
+        evaluation.reasons.includes("STALE_PRICE");
+      return rejectWithAudit(
+        isExpiry ? "EXPIRED" : "STALE_PLAN",
+        evaluation.reasons,
+        order._id,
+        order.rowVersion,
+      );
+    }
+
+    // 8. Atomic commit: create v2 revision, unique PO number, consume hold & decision, preserve v1 & DP!
+    const nextRevisionVersion = activeRevision.version + 1;
+    const newColor =
+      plan.diff.find((d) => d.field === "color")?.after ?? activeRevision.requirements.color;
+
+    const newRevisionId = await ctx.db.insert("orderRevisions", {
+      storeId: args.storeId,
+      orderId: order._id,
+      version: nextRevisionVersion,
+      previousRevisionId: activeRevision._id,
+      price: activeRevision.price,
+      currency: "IDR",
+      minimumBps: activeRevision.minimumBps,
+      deadlineExclusive: activeRevision.deadlineExclusive,
+      requirements: {
+        ...activeRevision.requirements,
+        color: newColor,
+        skuHint: offer.sku,
+      },
+      negotiableWithConsent: activeRevision.negotiableWithConsent,
+      selectedDealerId: offer.dealerId,
+      selectedSku: offer.sku,
+      changeReason: activePo ? `Menggantikan ${activePo.number}` : "Penerbitan PO pemulihan",
+      createdAt: now,
+    });
+
+    const poNumber = `PO-${order.displayNumber}-V${nextRevisionVersion}`;
+    const dupPoNumber = await ctx.db
+      .query("purchaseOrders")
+      .withIndex("by_store_po_number", (q) =>
+        q.eq("storeId", args.storeId).eq("number", poNumber),
+      )
+      .first();
+    if (dupPoNumber) {
+      return rejectWithAudit("ACTIVE_PO", ["PO_NUMBER_EXISTS"], order._id, order.rowVersion);
+    }
+
+    const { balance } = budget({
+      price: activeRevision.price,
+      deposit: totalDeposit,
+      minimumBps: activeRevision.minimumBps,
+    });
+
+    const snapshotObj = {
+      storeName: store.name,
+      poNumber,
+      orderDisplayNumber: order.displayNumber,
+      revisionVersion: nextRevisionVersion,
+      previousRevisionVersion: activeRevision.version,
+      replacesPoNumber: activePo?.number ?? null,
+      dealerName: dealer.name,
+      dealerCode: dealer.code,
+      sku: offer.sku,
+      productName: offer.productName,
+      color: newColor,
+      ramGb: offer.ramGb ?? activeRevision.requirements.minRamGb,
+      officeLicense: offer.officeLicense ?? activeRevision.requirements.officeLicense,
+      warrantyType: offer.warrantyType ?? activeRevision.requirements.warrantyType,
+      costUnit: offer.costUnit,
+      costShipping: offer.costShipping,
+      costLicense: offer.costLicense,
+      costOther: offer.costOther,
+      totalCost: evaluation.totalCost,
+      sellingPrice: activeRevision.price,
+      confirmedDeposit: totalDeposit,
+      remainingBalance: balance,
+      holdRef: matchingHold?.ref ?? null,
+      issuedAt: now,
+    };
+
+    const poId = await ctx.db.insert("purchaseOrders", {
+      storeId: args.storeId,
+      orderId: order._id,
+      revisionId: newRevisionId,
+      replacesId: activePo?._id,
+      replaceReason: activePo ? `Menggantikan ${activePo.number}` : undefined,
+      planId: plan._id,
+      offerId: offer._id,
+      holdId: matchingHold?._id,
+      number: poNumber,
+      status: "ISSUED",
+      snapshot: JSON.stringify(snapshotObj),
+      issuedAt: now,
+      updatedAt: now,
+    });
+
+    if (matchingHold) {
+      await ctx.db.patch(matchingHold._id, {
+        status: "CONSUMED",
+        consumedByPoId: poId,
+      });
+    }
+
+    await ctx.db.patch(decision._id, { consumedAt: now });
+    await ctx.db.patch(plan._id, { status: "CONSUMED" });
+    await ctx.db.patch(recovery._id, {
+      state: "ISSUED",
+      nextActor: "OWNER",
+      updatedAt: now,
+    });
+    await ctx.db.patch(order._id, {
+      activeRevisionId: newRevisionId,
+      activePoId: poId,
+      rowVersion: order.rowVersion + 1,
+      updatedAt: now,
+    });
+
+    const result = {
+      ok: true as const,
+      poId,
+      poNumber,
+      revisionId: newRevisionId,
+      revisionVersion: nextRevisionVersion,
+      confirmedDeposit: totalDeposit,
+      remainingBalance: balance,
+    };
+
+    await ctx.db.insert("idempotencyKeys", {
+      storeId: args.storeId,
+      actor: "SYSTEM:PO_ISSUER",
+      operation: "purchaseOrders.issue",
+      key: args.idempotencyKey,
+      payloadDigest: idemDigest,
+      resultId: poId,
+      resultJson: JSON.stringify(result),
+      createdAt: now,
+    });
+
+    await appendAuditEvent(ctx, {
+      storeId: args.storeId,
+      caseId: recovery._id,
+      orderId: order._id,
+      type: "PO_ISSUED",
+      actor: "SYSTEM",
+      outcome: "ISSUED",
+      payloadDigest: idemDigest,
+      resultId: poId,
+    });
+
+    return result;
   },
 });
