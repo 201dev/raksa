@@ -1,4 +1,5 @@
 import { mutation, query } from "./_generated/server";
+import { internal } from "./_generated/api";
 import { v } from "convex/values";
 import { assertStoreScope, requireOwnerSession, sha256Hex } from "./lib/auth";
 import { getServerNowMs } from "./lib/clock";
@@ -190,6 +191,13 @@ export const submit = mutation({
               updatedAt: now,
             });
           }
+        }
+
+        if (args.kind === "XLSX" && args.storageId) {
+          await ctx.scheduler.runAfter(0, internal.ingestion.parse.parseSource, {
+            storeId: session.storeId,
+            sourceId,
+          });
         }
 
         await appendAuditEvent(ctx, {
