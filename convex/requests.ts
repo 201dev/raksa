@@ -398,3 +398,157 @@ export const respondDealer = action({
     });
   },
 });
+
+export const recordBuyerResponse = internalMutation({
+  args: {
+    tokenDigest: v.string(),
+    requestVersion: v.number(),
+    accepted: v.boolean(),
+    note: v.optional(v.string()),
+  },
+  returns: v.object({
+    decisionId: v.id("decisions"),
+    responseId: v.id("responses"),
+    outcome: v.union(v.literal("APPROVED"), v.literal("REJECTED")),
+    duplicate: v.boolean(),
+  }),
+  handler: async (ctx, args) => {
+    const req = await ctx.db
+      .query("requests")
+      .withIndex("by_token_digest", (q) => q.eq("tokenDigest", args.tokenDigest))
+      .first();
+
+    const now = getServerNowMs();
+    if (!req || req.revokedAt !== undefined) {
+      throw raksaError("NOT_FOUND", "Tautan persetujuan tidak valid atau sudah dicabut.");
+    }
+    if (req.role !== "BUYER") {
+      throw raksaError("FORBIDDEN", "Tautan ini bukan untuk persetujuan pembeli.");
+    }
+    if (req.requestVersion !== args.requestVersion) {
+      throw raksaError("STALE_PLAN", "Versi permintaan persetujuan sudah berubah.");
+    }
+
+    const outcome: "APPROVED" | "REJECTED" = args.accepted ? "APPROVED" : "REJECTED";
+    const payload = JSON.stringify({
+      requestVersion: args.requestVersion,
+      accepted: args.accepted,
+      note: args.note ?? null,
+    });
+    const payloadDigest = await sha256Hex(payload);
+
+    if (req.status === "RESPONDED" || req.consumedAt !== undefined) {
+      const existingResp = await ctx.db
+        .query("responses")
+        .withIndex("by_store_request", (q) =>
+          q.eq("storeId", req.storeId).eq("requestId", req._id),
+        )
+        .first();
+      const existingDec = (
+        await ctx.db
+          .query("decisions")
+          .withIndex("by_store_case", (q) =>
+            q.eq("storeId", req.storeId).eq("caseId", req.caseId),
+          )
+          .collect()
+      ).find((d) => d.requestId === req._id && d.actor === "BUYER");
+
+      if (existingResp && existingDec && existingResp.payloadDigest === payloadDigest) {
+        return {
+          decisionId: existingDec._id,
+          responseId: existingResp._id,
+          outcome: existingDec.outcome,
+          duplicate: true,
+        };
+      }
+      throw raksaError(
+        "IDEMPOTENCY_CONFLICT",
+        "Persetujuan untuk tautan ini sudah tercatat dengan pilihan berbeda.",
+      );
+    }
+
+    if (!(now < req.expiresAt)) {
+      throw raksaError("EXPIRED", "Batas waktu konfirmasi persetujuan sudah berakhir.");
+    }
+
+    // Bind buyer consent strictly to server diffSnapshot; ignore any instructions in optional note.
+    const diffDigest = await sha256Hex(req.diffSnapshot ?? "[]");
+    const decisionId = await ctx.db.insert("decisions", {
+      storeId: req.storeId,
+      caseId: req.caseId,
+      orderId: req.orderId,
+      requestId: req._id,
+      actor: "BUYER",
+      action: "BUYER_CONSENT",
+      targetVersion: req.requestVersion,
+      payloadDigest: diffDigest,
+      outcome,
+      note: args.note,
+      expiresAt: now + 24 * 3_600_000,
+      createdAt: now,
+    });
+
+    const responseId = await ctx.db.insert("responses", {
+      storeId: req.storeId,
+      requestId: req._id,
+      caseId: req.caseId,
+      orderId: req.orderId,
+      role: "BUYER",
+      requestVersion: req.requestVersion,
+      payload,
+      payloadDigest,
+      createdAt: now,
+    });
+
+    await ctx.db.patch(req._id, {
+      status: "RESPONDED",
+      consumedAt: now,
+    });
+
+    // Buyer approval NEVER moves case directly to READY; owner still authorizes PO separately (E08).
+    await ctx.db.patch(req.caseId, {
+      state: "INVESTIGATING",
+      nextActor: "REZA",
+      updatedAt: now,
+    });
+
+    await appendAuditEvent(ctx, {
+      storeId: req.storeId,
+      caseId: req.caseId,
+      orderId: req.orderId,
+      type: "BUYER_CONSENT_RECORDED",
+      actor: "BUYER",
+      outcome,
+      payloadDigest: diffDigest,
+      resultId: decisionId,
+    });
+
+    return { decisionId, responseId, outcome, duplicate: false };
+  },
+});
+
+export const respondBuyer = action({
+  args: {
+    token: v.string(),
+    requestVersion: v.number(),
+    accepted: v.boolean(),
+    note: v.optional(v.string()),
+  },
+  handler: async (
+    ctx,
+    args,
+  ): Promise<{
+    decisionId: Id<"decisions">;
+    responseId: Id<"responses">;
+    outcome: "APPROVED" | "REJECTED";
+    duplicate: boolean;
+  }> => {
+    const tokenDigest = await hashToken(args.token);
+    return ctx.runMutation(internal.requests.recordBuyerResponse, {
+      tokenDigest,
+      requestVersion: args.requestVersion,
+      accepted: args.accepted,
+      note: args.note,
+    });
+  },
+});
