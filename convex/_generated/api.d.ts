@@ -9,14 +9,21 @@
  */
 
 import type * as agent_ariloClient from "../agent/ariloClient.js";
+import type * as agent_claimNormalizer from "../agent/claimNormalizer.js";
+import type * as agent_contextBuilder from "../agent/contextBuilder.js";
 import type * as agent_day1Spike from "../agent/day1Spike.js";
 import type * as agent_day1SpikeSetup from "../agent/day1SpikeSetup.js";
 import type * as agent_dispatcher from "../agent/dispatcher.js";
 import type * as agent_instructions from "../agent/instructions.js";
+import type * as agent_orchestratorStep from "../agent/orchestratorStep.js";
 import type * as agent_parseDecision from "../agent/parseDecision.js";
 import type * as agent_pricing from "../agent/pricing.js";
 import type * as agent_runs from "../agent/runs.js";
 import type * as agent_toolDeclarations from "../agent/toolDeclarations.js";
+import type * as agent_tools_evaluationTools from "../agent/tools/evaluationTools.js";
+import type * as agent_tools_proposalTools from "../agent/tools/proposalTools.js";
+import type * as agent_tools_searchTools from "../agent/tools/searchTools.js";
+import type * as approvals from "../approvals.js";
 import type * as budget from "../budget.js";
 import type * as claims from "../claims.js";
 import type * as devSeed from "../devSeed.js";
@@ -45,14 +52,21 @@ import type {
 
 declare const fullApi: ApiFromModules<{
   "agent/ariloClient": typeof agent_ariloClient;
+  "agent/claimNormalizer": typeof agent_claimNormalizer;
+  "agent/contextBuilder": typeof agent_contextBuilder;
   "agent/day1Spike": typeof agent_day1Spike;
   "agent/day1SpikeSetup": typeof agent_day1SpikeSetup;
   "agent/dispatcher": typeof agent_dispatcher;
   "agent/instructions": typeof agent_instructions;
+  "agent/orchestratorStep": typeof agent_orchestratorStep;
   "agent/parseDecision": typeof agent_parseDecision;
   "agent/pricing": typeof agent_pricing;
   "agent/runs": typeof agent_runs;
   "agent/toolDeclarations": typeof agent_toolDeclarations;
+  "agent/tools/evaluationTools": typeof agent_tools_evaluationTools;
+  "agent/tools/proposalTools": typeof agent_tools_proposalTools;
+  "agent/tools/searchTools": typeof agent_tools_searchTools;
+  approvals: typeof approvals;
   budget: typeof budget;
   claims: typeof claims;
   devSeed: typeof devSeed;
