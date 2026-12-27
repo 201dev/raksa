@@ -1,7 +1,6 @@
 import type { Id } from "../../_generated/dataModel";
 import type { MutationCtx } from "../../_generated/server";
-import { evaluateCandidate } from "../../../shared/domain/evaluator";
-import type { OfferCandidate, OrderRequirements } from "../../../shared/schemas/domain";
+import { evaluateCurrent } from "../../lib/candidates";
 import type { ToolResultEnvelope } from "../../../shared/schemas/agentTools";
 
 export async function runCompareEvidence(
@@ -11,7 +10,12 @@ export async function runCompareEvidence(
   input: { claimIds: string[]; field: string; skuScope: string },
 ): Promise<ToolResultEnvelope> {
   const loaded = (
-    await Promise.all(input.claimIds.map((id) => ctx.db.get(id as Id<"claims">)))
+    await Promise.all(
+      input.claimIds.map((id) => {
+        const ref = ctx.db.normalizeId("claims", id);
+        return ref && ctx.db.get(ref);
+      }),
+    )
   ).filter((c): c is NonNullable<typeof c> => Boolean(c && c.storeId === storeId));
 
   if (loaded.length === 0) {
@@ -21,17 +25,16 @@ export async function runCompareEvidence(
   const targetScope = input.skuScope.trim().toLowerCase();
   const inScope = loaded.filter(
     (c) =>
+      c.field === input.field &&
       c.status !== "SUPERSEDED" &&
-      (c.skuScope.trim().toLowerCase() === targetScope ||
-        c.skuScope.trim().toLowerCase() === "general"),
+      c.status !== "NEEDS_REVIEW" &&
+      (c.skuScope.trim().toLowerCase() === targetScope || c.skuScope.trim().toLowerCase() === "general"),
   );
   const outOfScope = loaded.filter((c) => !inScope.includes(c));
   const expired = inScope.filter((c) => c.validUntil !== undefined && readAt >= c.validUntil);
   const validClaims = inScope.filter((c) => c.validUntil === undefined || readAt < c.validUntil);
 
-  const distinctValues = Array.from(
-    new Set(validClaims.map((c) => c.value.trim().toLowerCase())),
-  );
+  const distinctValues = Array.from(new Set(validClaims.map((c) => c.value.trim().toLowerCase())));
   const hasConflict = distinctValues.length > 1 || validClaims.some((c) => c.status === "CONFLICT");
 
   return {
@@ -66,7 +69,8 @@ export async function runEvaluateOffer(
   readAt: number,
   input: { offerId: string; offerVersion: number; baseRevision: number },
 ): Promise<ToolResultEnvelope> {
-  const offer = await ctx.db.get(input.offerId as Id<"offers">);
+  const id = ctx.db.normalizeId("offers", input.offerId);
+  const offer = id && (await ctx.db.get(id));
   if (!offer || offer.storeId !== storeId) {
     return {
       status: "ERROR",
@@ -124,75 +128,7 @@ export async function runEvaluateOffer(
     };
   }
 
-  const claims = (
-    await Promise.all(offer.claimIds.map((id) => ctx.db.get(id)))
-  ).filter((c): c is NonNullable<typeof c> => Boolean(c && c.storeId === storeId));
-  const hasConflict = claims.some((c) => c.status === "CONFLICT");
-
-  const payments = await ctx.db
-    .query("payments")
-    .withIndex("by_store_order", (q) => q.eq("storeId", storeId).eq("orderId", order._id))
-    .collect();
-  const totalDeposit = payments.reduce((sum, p) => sum + p.amount, 0);
-
-  const holds = await ctx.db
-    .query("holds")
-    .withIndex("by_store_order", (q) => q.eq("storeId", storeId).eq("orderId", order._id))
-    .collect();
-  const matchingHold =
-    holds.find((h) => h.offerId === offer._id || (h.dealerId === offer.dealerId && h.sku === offer.sku)) ??
-    null;
-
-  const req: OrderRequirements = {
-    orderId: order._id,
-    terms: {
-      price: revision.price,
-      deposit: totalDeposit,
-      minimumBps: revision.minimumBps,
-    },
-    deadlineExclusive: revision.deadlineExclusive,
-    minRamGb: revision.requirements.minRamGb,
-    officeLicense: revision.requirements.officeLicense,
-    warrantyType: revision.requirements.warrantyType,
-    color: revision.requirements.color,
-    negotiableWithConsent: revision.negotiableWithConsent,
-  };
-
-  const candidate: OfferCandidate = {
-    id: offer._id,
-    dealerId: offer.dealerId,
-    sku: offer.sku,
-    availabilityStatus: offer.availabilityStatus,
-    quantity: offer.quantity,
-    cost: {
-      unit: offer.costUnit,
-      shipping: offer.costShipping,
-      license: offer.costLicense,
-      other: offer.costOther,
-    },
-    ramGb: offer.ramGb ?? null,
-    officeLicense: offer.officeLicense ?? null,
-    warrantyType: offer.warrantyType ?? null,
-    color: offer.color ?? null,
-    readyAt: offer.readyAt,
-    priceExpiresAt: offer.priceExpiresAt,
-    hasConflict,
-    hasAmbiguousSku: false,
-    hold: matchingHold
-      ? {
-          holdId: matchingHold._id,
-          dealerId: matchingHold.dealerId,
-          orderId: matchingHold.orderId,
-          sku: matchingHold.sku,
-          ref: matchingHold.ref,
-          quantity: matchingHold.quantity,
-          expiresAt: matchingHold.expiresAt,
-          status: matchingHold.status,
-        }
-      : null,
-  };
-
-  const evaluation = evaluateCandidate(req, candidate, readAt);
+  const { evaluation, matchingHold } = await evaluateCurrent(ctx, revision, offer, readAt);
   const evaluationRef = `eval:${offer._id}:v${offer.version}:r${revision.version}:${evaluation.decision}`;
 
   return {
@@ -203,6 +139,7 @@ export async function runEvaluateOffer(
     evidenceRefs: [offer._id, ...offer.claimIds],
     data: {
       ...evaluation,
+      holdId: matchingHold?._id,
       evaluationRef,
     },
   };

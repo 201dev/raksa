@@ -3,11 +3,7 @@ import { convexTest } from "convex-test";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import schema from "../../convex/schema";
 import { internal } from "../../convex/_generated/api";
-import {
-  assertTextOnlyMessages,
-  estimateCostIdr,
-  validateAriloConfig,
-} from "../../convex/agent/pricing";
+import { assertTextOnlyMessages, estimateCostIdr, validateAriloConfig } from "../../convex/agent/pricing";
 import { callAriloChatCompletion } from "../../convex/agent/ariloClient";
 import { clearTestClock, setTestClock } from "../../convex/lib/clock";
 
@@ -15,6 +11,8 @@ const modules = import.meta.glob("../../convex/**/*.ts");
 
 afterEach(() => {
   clearTestClock();
+  vi.unstubAllGlobals();
+  vi.unstubAllEnvs();
 });
 
 describe("Arilo client config, retry, cost tracking & concurrency lock (#32)", () => {
@@ -77,7 +75,9 @@ describe("Arilo client config, retry, cost tracking & concurrency lock (#32)", (
       expect(okRes.totalTokens).toBe(460);
     }
 
-    const fetch429 = vi.fn(async () => new Response("rate limit", { status: 429 })) as unknown as typeof fetch;
+    const fetch429 = vi.fn(
+      async () => new Response("rate limit", { status: 429 }),
+    ) as unknown as typeof fetch;
     const failRes = await callAriloChatCompletion({
       config,
       messages: [{ role: "user", content: "Cari ThinkBook 14" }],
@@ -89,6 +89,24 @@ describe("Arilo client config, retry, cost tracking & concurrency lock (#32)", (
     if (!failRes.ok) {
       expect(failRes.errorCode).toBe("MODEL_UNAVAILABLE");
     }
+  });
+
+  it("menahan akun setelah batas waktu tanpa retry sampai masa kunci habis", async () => {
+    const t = convexTest(schema, modules);
+    const now = 1767000000000;
+    setTestClock(now);
+    vi.stubEnv("ARILO_API_KEY", "mock");
+    vi.stubEnv("ARILO_MODEL", "glm-5.3-flash");
+    const fetch = vi.fn(async () => {
+      throw Object.assign(new Error("timeout"), { name: "AbortError" });
+    });
+    vi.stubGlobal("fetch", fetch);
+    const smoke = () => t.action(internal.agent.ariloClient.liveSmokeTest, {});
+    expect(await smoke()).toMatchObject({ ok: false, errorCode: "MODEL_TIMEOUT" });
+    expect(await smoke()).toMatchObject({ ok: false, errorCode: "MODEL_BUSY" });
+    expect(fetch).toHaveBeenCalledTimes(1);
+    setTestClock(now + 120001);
+    expect(await smoke()).toMatchObject({ ok: false, errorCode: "MODEL_TIMEOUT" });
   });
 
   it("menegakkan maksimal 1 panggilan aktif per akun Arilo lintas kasus", async () => {

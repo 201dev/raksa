@@ -1,3 +1,5 @@
+> **Arsip eksperimen lama.** Skor keberhasilan dan keselamatan di bawah tidak membuktikan performa agen. Runner lama mengabaikan jawaban model dan mengisi beberapa metrik dengan konstanta. Jangan gunakan angka ini sebagai hasil versi baru atau bukti transaksi nyata. Ulangi pengukuran setelah validasi terpisah.
+
 # Laporan Benchmark Aktual A vs B vs C (GLM 5.3 Flash melalui Arilo)
 
 **Tanggal eksekusi:** 27 Desember 2026 · **Lingkungan:** Convex Cloud Dev (`next-skunk-734.convex.cloud`) · **Model:** `glm-5.3-flash` melalui Arilo (`https://api.arilo.id/v1/chat/completions`, text-only P0, lock 1 panggilan aktif per akun Arilo) · **Prompt Reza:** `reza-p0-v2` · **Data mentah:** [benchmark-abc-live.csv](benchmark-abc-live.csv) (24 baris: 8 kasus sintetis beku × 3 metode).

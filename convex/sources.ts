@@ -104,9 +104,20 @@ export const submit = mutation({
       throw raksaError("VALIDATION_ERROR", "Sertakan file unggahan atau isi teks sumber.");
     }
 
-    const contentDigest =
-      args.digest?.trim() ||
-      (await sha256Hex(`${args.kind}:${args.storageId ?? ""}:${args.rawText ?? ""}`));
+    const metadata = args.storageId ? await ctx.db.system.get("_storage", args.storageId) : null;
+    if (args.kind === "XLSX" && (!metadata || metadata.size > MAX_UPLOAD_BYTES))
+      throw raksaError("VALIDATION_ERROR", "Unggah berkas XLSX yang valid.");
+    if (args.storageId) {
+      if (args.kind !== "XLSX" || args.rawText !== undefined)
+        throw raksaError("VALIDATION_ERROR", "Unggahan hanya untuk berkas XLSX.");
+      validateSourceUpload({ kind: args.kind, mimeType: metadata?.contentType, sizeBytes: metadata?.size });
+      const linked = await ctx.db
+        .query("sources")
+        .withIndex("by_storage", (q) => q.eq("storageId", args.storageId))
+        .first();
+      if (linked) assertStoreScope(linked, session.storeId);
+    }
+    const contentDigest = metadata?.sha256 ?? (await sha256Hex(JSON.stringify([args.kind, args.rawText])));
 
     const reqDigest = await sha256Hex(
       JSON.stringify({
@@ -131,10 +142,7 @@ export const submit = mutation({
         const existing = await ctx.db
           .query("sources")
           .withIndex("by_store_dealer_digest", (q) =>
-            q
-              .eq("storeId", session.storeId)
-              .eq("dealerId", args.dealerId)
-              .eq("digest", contentDigest),
+            q.eq("storeId", session.storeId).eq("dealerId", args.dealerId).eq("digest", contentDigest),
           )
           .first();
 
@@ -150,6 +158,16 @@ export const submit = mutation({
         }
 
         const now = getServerNowMs();
+        if (args.kind === "XLSX") {
+          const pending = await ctx.db
+            .query("sources")
+            .withIndex("by_store_dealer_time", (q) =>
+              q.eq("storeId", session.storeId).eq("dealerId", args.dealerId),
+            )
+            .filter((q) => q.eq(q.field("status"), "PENDING"))
+            .first();
+          if (pending) throw raksaError("VALIDATION_ERROR", "Tunggu impor dealer sebelumnya selesai.");
+        }
         const initialStatus: "PENDING" | "PARSED" | "NEEDS_REVIEW" =
           args.kind === "XLSX" ? "PENDING" : "PARSED";
 
@@ -252,6 +270,7 @@ export const submitChat = mutation({
     skuScope: v.string(),
     title: v.string(),
     rawChat: v.string(),
+    confirmedCancellationPoId: v.optional(v.id("purchaseOrders")),
     sourceTime: v.optional(v.number()),
     synthetic: v.optional(v.boolean()),
   },
@@ -268,7 +287,15 @@ export const submitChat = mutation({
       throw raksaError("VALIDATION_ERROR", "Tempel isi percakapan dealer terlebih dahulu.");
     }
 
-    const digest = await sha256Hex(`CHAT:${args.dealerId}:${args.rawChat}`);
+    const po =
+      args.confirmedCancellationPoId &&
+      assertStoreScope(await ctx.db.get(args.confirmedCancellationPoId), session.storeId);
+    if (
+      po &&
+      ((await ctx.db.get(po.offerId))?.dealerId !== args.dealerId || !args.rawChat.includes(po.number))
+    )
+      throw raksaError("VALIDATION_ERROR", "Dealer atau referensi PO tidak sesuai.");
+    const digest = await sha256Hex(JSON.stringify([args.dealerId, args.rawChat, args.skuScope, po?._id]));
     return withIdempotency(
       ctx,
       {
@@ -294,6 +321,21 @@ export const submitChat = mutation({
         });
 
         const claimIds = [];
+        if (po)
+          claimIds.push(
+            await ctx.db.insert("claims", {
+              storeId: session.storeId,
+              dealerId: args.dealerId,
+              sourceId,
+              locator: "Konfirmasi pembatalan oleh pemilik",
+              skuScope: args.skuScope,
+              field: "po_cancellation",
+              value: po.number,
+              status: "ACTIVE",
+              searchText: po.number,
+              createdAt: now,
+            }),
+          );
         for (const msg of messages) {
           const claimId = await ctx.db.insert("claims", {
             storeId: session.storeId,

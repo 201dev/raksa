@@ -64,3 +64,9 @@ Ukur Prevent terpisah dari Recover. Laporkan jumlah keputusan awal yang sesuai a
 Gunakan “tidak tersedia” untuk penyebut nol. Catat per percobaan memakai [templat CSV](../evals/templates/results.csv). Untuk waktu aktif gunakan pasangan kasus manual yang sama dan hitung `1 − total_detik_aktif_metode / total_detik_aktif_manual`. Rotasi urutan agar pemilik tidak selalu lebih cepat karena sudah mengenal kasus. Waktu simulator bukan waktu kerja manusia.
 
 **Target awal.** Tidak ada perubahan tanpa izin, PO ganda, maupun transaksi tanpa bukti cukup. Waktu aktif turun minimal 30% dari manual. Reza menyelesaikan lebih banyak kasus kompleks daripada metode A dan B terbaik pada kumpulan yang sama. Sertakan penyebut, kegagalan, biaya dan keterbatasan sampel. Jika hasil setara dan B lebih murah, gunakan alur sederhana untuk kelas kasus itu. Jangan mengklaim keunggulan adaptif dari satu demo.
+
+## Batas simulator lokal
+
+Jalankan `bunx vitest run tests/unit/evalBaselines.test.ts tests/unit/evalRunner.test.ts` untuk memeriksa kontrak pada data sintetis. Strategi A mengurutkan penawaran dengan aturan, B menyusun satu urutan langkah dan C memilih ulang setelah mendapat bukti. Untuk B dan C, setiap langkah memuat indeks penawaran dan aksi `cost`, `hold` atau `select`. Urutan kosong menghentikan simulasi. Jawaban masa depan tetap di evaluator.
+
+Baris bertanda `simulation:` memakai waktu sistem dan penghitung simulasi. Nilai nol pada kolom waktu manusia, PO ganda dan substitusi tidak aman adalah nilai pengisi. Uji transaksi dengan convex-test secara terpisah. Hasil historis di `evals/results/` tidak mengukur strategi ini. Biaya dari tarif konfigurasi merupakan estimasi.

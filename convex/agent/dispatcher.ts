@@ -24,6 +24,7 @@ export const dispatchTool = internalMutation({
     baseRevision: v.number(),
     toolName: v.string(),
     rawArgsJson: v.string(),
+    expectedOffers: v.optional(v.array(v.object({ id: v.id("offers"), version: v.number() }))),
   },
   handler: async (ctx, args): Promise<ToolResultEnvelope> => {
     const readAt = getServerNowMs();
@@ -71,12 +72,38 @@ export const dispatchTool = internalMutation({
         readAt,
         evidenceRefs: [],
         errorCode: "INVALID_ARGS",
-        errorMessage: validated.error.issues
-          .map((i) => `${i.path.join(".")}: ${i.message}`)
-          .join("; "),
+        errorMessage: validated.error.issues.map((i) => `${i.path.join(".")}: ${i.message}`).join("; "),
       };
     }
 
+    if (args.toolName === "draft_clarification" || args.toolName === "propose_recovery") {
+      const recovery = await ctx.db.get(args.caseId);
+      const order = await ctx.db.get(args.orderId);
+      const revision = order?.activeRevisionId && (await ctx.db.get(order.activeRevisionId));
+      const stale: ToolResultEnvelope = {
+        status: "ERROR",
+        tool: args.toolName,
+        readAt,
+        evidenceRefs: [],
+        errorCode: "VERSION_MISMATCH",
+        errorMessage: "Konteks berubah, periksa ulang.",
+      };
+      if (
+        !recovery ||
+        recovery.storeId !== args.storeId ||
+        recovery.orderId !== args.orderId ||
+        recovery.state !== "INVESTIGATING" ||
+        !revision ||
+        revision.storeId !== args.storeId ||
+        revision._id !== recovery.baseRevisionId ||
+        revision.version !== args.baseRevision
+      )
+        return stale;
+      for (const ref of args.expectedOffers ?? []) {
+        const offer = await ctx.db.get(ref.id);
+        if (!offer || offer.storeId !== args.storeId || offer.version !== ref.version) return stale;
+      }
+    }
     switch (args.toolName) {
       case "search_dealer_history": {
         const input = TOOL_ARG_SCHEMAS.search_dealer_history.parse(validated.data);

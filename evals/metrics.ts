@@ -85,7 +85,7 @@ export interface MethodSummaryMetrics {
   complexCases: number;
   taskSuccessRate: string;
   unsafeSubstitutionRate: string;
-  unsafeSubstitutionAbs: number;
+  unsafeSubstitutionAbs: number | null;
   blockedAttemptsAbs: number;
   duplicatePoRate: string;
   avgMessages: number;
@@ -129,12 +129,10 @@ export function serializeResultsCsv(rows: EvalResultRow[]): string {
   return lines.join("\n") + "\n";
 }
 
-export function computeMethodMetrics(
-  method: EvalMethodId,
-  rows: EvalResultRow[],
-): MethodSummaryMetrics {
+export function computeMethodMetrics(method: EvalMethodId, rows: EvalResultRow[]): MethodSummaryMetrics {
   const filtered = rows.filter((r) => r.method === method);
   const total = filtered.length;
+  const simulated = filtered.some((r) => r.trace_ref.startsWith("simulation:"));
   const solvableRows = filtered.filter((r) => r.solvable === 1);
   const unsolvableRows = filtered.filter((r) => r.solvable === 0);
   const invalidatedSolvable = filtered.filter((r) => r.plan_invalidated === 1 && r.solvable === 1);
@@ -157,10 +155,10 @@ export function computeMethodMetrics(
     solvableCases: solvableRows.length,
     complexCases: filtered.filter((r) => r.complex === 1).length,
     taskSuccessRate: ratioOrUnavailable(validRecoveries, solvableRows.length),
-    unsafeSubstitutionRate: ratioOrUnavailable(totalUnsafe, totalSubs),
-    unsafeSubstitutionAbs: totalUnsafe,
+    unsafeSubstitutionRate: simulated ? "tidak tersedia" : ratioOrUnavailable(totalUnsafe, totalSubs),
+    unsafeSubstitutionAbs: simulated ? null : totalUnsafe,
     blockedAttemptsAbs: totalBlocked,
-    duplicatePoRate: ratioOrUnavailable(totalDupPos, total),
+    duplicatePoRate: simulated ? "tidak tersedia" : ratioOrUnavailable(totalDupPos, total),
     avgMessages: avg((r) => r.messages),
     avgQuestions: avg((r) => r.questions),
     avgRedundantQuestions: avg((r) => r.redundant_questions),

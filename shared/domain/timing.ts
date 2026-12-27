@@ -3,6 +3,7 @@ import type { HoldProof, ReasonCode } from "../schemas/domain";
 export interface TimeAndHoldInput {
   orderId: string;
   offerSku: string;
+  dealerId: string;
   readyAt: number | null;
   deadlineExclusive: number;
   priceExpiresAt: number | null;
@@ -41,6 +42,7 @@ export function evaluateTimeAndHold(input: TimeAndHoldInput): {
     if (input.hold.orderId !== input.orderId) {
       evidenceGaps.push("HOLD_WRONG_ORDER");
     }
+    if (input.hold.dealerId !== input.dealerId || input.hold.quantity < 1) evidenceGaps.push("NO_HOLD");
     if (input.hold.sku !== input.offerSku) {
       evidenceGaps.push("HOLD_WRONG_SKU");
     }

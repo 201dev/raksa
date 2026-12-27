@@ -1,6 +1,7 @@
 "use node";
 
-import { internalAction } from "../_generated/server";
+import type { Id } from "../_generated/dataModel";
+import { internalAction, type ActionCtx } from "../_generated/server";
 import { internal } from "../_generated/api";
 
 declare const process: { env: Record<string, string | undefined> };
@@ -17,11 +18,7 @@ import { REZA_TOOL_DECLARATIONS, type AriloToolDeclaration } from "./toolDeclara
 import type { AriloFunctionCall } from "./parseDecision";
 
 export type AriloErrorCode =
-  | "MODEL_CONFIG_ERROR"
-  | "NON_TEXT_INPUT"
-  | "MODEL_BUSY"
-  | "MODEL_TIMEOUT"
-  | "MODEL_UNAVAILABLE";
+  "MODEL_CONFIG_ERROR" | "NON_TEXT_INPUT" | "MODEL_BUSY" | "MODEL_TIMEOUT" | "MODEL_UNAVAILABLE";
 
 export interface AriloAttemptMetrics {
   attempt: number;
@@ -115,9 +112,7 @@ export async function callAriloChatCompletion(params: {
   const body = JSON.stringify({
     model: params.config.model,
     messages: textMessages,
-    ...(params.tools && params.tools.length > 0
-      ? { tools: params.tools, tool_choice: "auto" }
-      : {}),
+    ...(params.tools && params.tools.length > 0 ? { tools: params.tools, tool_choice: "auto" } : {}),
     temperature: 0.1,
   });
 
@@ -168,17 +163,17 @@ export async function callAriloChatCompletion(params: {
       }
 
       const data = (await response.json()) as OpenAIChatResponse;
-      const actualModel = data.model?.trim() || params.config.model;
+      const actualModel = data.model?.trim();
+      if (actualModel !== params.config.model) throw new Error("Model Arilo tidak sesuai konfigurasi.");
       const inputTokens = data.usage?.prompt_tokens;
       const outputTokens = data.usage?.completion_tokens;
       const totalTokens =
         data.usage?.total_tokens ??
-        (inputTokens !== undefined && outputTokens !== undefined
-          ? inputTokens + outputTokens
-          : undefined);
+        (inputTokens !== undefined && outputTokens !== undefined ? inputTokens + outputTokens : undefined);
       const estimatedCostIdr = estimateCostIdr(inputTokens, outputTokens);
 
       const message = data.choices?.[0]?.message;
+      if ((message?.tool_calls?.length ?? 0) > 1) throw new Error("Satu alat per langkah.");
       const firstToolCall = message?.tool_calls?.[0];
       let functionCall: AriloFunctionCall | undefined;
 
@@ -235,10 +230,7 @@ export async function callAriloChatCompletion(params: {
         actualModel: params.config.model,
       });
 
-      if (attempt <= maxRetries) {
-        await sleepFn(attempt * 500);
-        continue;
-      }
+      // A dropped connection does not prove that the upstream request stopped.
 
       return {
         ok: false,
@@ -263,6 +255,34 @@ export async function callAriloChatCompletion(params: {
     latencyMs: Date.now() - overallStart,
     attempts,
   };
+}
+
+export async function callWithAriloLock(
+  ctx: ActionCtx,
+  params: Parameters<typeof callAriloChatCompletion>[0],
+  caseId?: Id<"recoveryCases">,
+): Promise<AriloCallResult> {
+  const holderId = crypto.randomUUID();
+  const lock = await ctx.runMutation(internal.agent.runs.acquireAriloLock, {
+    holderId,
+    caseId,
+    ttlMs: 120_000,
+  });
+  if (!lock.acquired)
+    return {
+      ok: false,
+      errorCode: "MODEL_BUSY",
+      message: "Akun Arilo sedang sibuk.",
+      actualModel: params.config.model,
+      latencyMs: 0,
+      attempts: [],
+    };
+  const result = await callAriloChatCompletion(params);
+  // Keep the lease until expiry when no HTTP response confirmed completion.
+  if (result.ok || !result.attempts.length || result.attempts.at(-1)?.httpStatus !== undefined) {
+    await ctx.runMutation(internal.agent.runs.releaseAriloLock, { holderId });
+  }
+  return result;
 }
 
 export const invokeRezaModel = internalAction({
@@ -299,76 +319,66 @@ export const invokeRezaModel = internalAction({
       return { ok: false as const, errorCode: validated.errorCode, message: validated.message };
     }
 
-    const holderId = `${args.caseId}:${args.correlationId}`;
-    const lock = await ctx.runMutation(internal.agent.runs.acquireAriloLock, {
-      holderId,
-      caseId: args.caseId,
-      ttlMs: 60_000,
-    });
-
-    if (!lock.acquired) {
-      const busyMessage = "Panggilan model lain masih berjalan pada akun Arilo yang sama.";
-      await ctx.runMutation(internal.agent.runs.recordAgentRun, {
-        storeId: args.storeId,
-        caseId: args.caseId,
-        correlationId: args.correlationId,
-        modelId: validated.config.model,
-        promptVersion: PROMPT_VERSION,
-        decisionType: "ERROR",
-        summary: busyMessage,
-        evidenceIds: args.evidenceIds,
-        estimatedCostIdr: null,
-        latencyMs: 0,
-        status: "ERROR",
-        errorCode: "MODEL_BUSY",
-      });
-      return { ok: false as const, errorCode: "MODEL_BUSY" as const, message: busyMessage };
-    }
-
-    try {
-      const result = await callAriloChatCompletion({
+    const result = await callWithAriloLock(
+      ctx,
+      {
         config: validated.config,
         messages: [
           { role: "system", content: REZA_SYSTEM_INSTRUCTIONS },
           { role: "user", content: args.userPrompt },
         ],
         tools: args.includeTools === false ? undefined : REZA_TOOL_DECLARATIONS,
+      },
+      args.caseId,
+    );
+
+    if (!result.ok && !result.attempts.length) {
+      await ctx.runMutation(internal.agent.runs.recordAgentRun, {
+        storeId: args.storeId,
+        caseId: args.caseId,
+        correlationId: args.correlationId,
+        modelId: result.actualModel,
+        promptVersion: PROMPT_VERSION,
+        decisionType: "ERROR",
+        summary: result.message,
+        evidenceIds: args.evidenceIds,
+        estimatedCostIdr: null,
+        latencyMs: result.latencyMs,
+        status: "ERROR",
+        errorCode: result.errorCode,
       });
-
-      for (const att of result.attempts) {
-        await ctx.runMutation(internal.agent.runs.recordAgentRun, {
-          storeId: args.storeId,
-          caseId: args.caseId,
-          correlationId: `${args.correlationId}#${att.attempt}`,
-          modelId: att.actualModel,
-          promptVersion: PROMPT_VERSION,
-          decisionType:
-            att.status === "OK" && result.ok
-              ? result.functionCall
-                ? `CALL_TOOL:${result.functionCall.name}`
-                : "TEXT_RESPONSE"
-              : "ERROR",
-          summary:
-            att.status === "OK" && result.ok
-              ? result.functionCall
-                ? `Memilih alat ${result.functionCall.name}`
-                : (result.text ?? "Respons teks diterima").slice(0, 240)
-              : `Percobaan #${att.attempt} gagal (${att.errorCode ?? "ERROR"})`,
-          evidenceIds: args.evidenceIds,
-          inputTokens: att.inputTokens,
-          outputTokens: att.outputTokens,
-          totalTokens: att.totalTokens,
-          estimatedCostIdr: att.estimatedCostIdr,
-          latencyMs: att.latencyMs,
-          status: att.status,
-          errorCode: att.errorCode,
-        });
-      }
-
-      return result;
-    } finally {
-      await ctx.runMutation(internal.agent.runs.releaseAriloLock, { holderId });
     }
+    for (const att of result.attempts) {
+      await ctx.runMutation(internal.agent.runs.recordAgentRun, {
+        storeId: args.storeId,
+        caseId: args.caseId,
+        correlationId: `${args.correlationId}#${att.attempt}`,
+        modelId: att.actualModel,
+        promptVersion: PROMPT_VERSION,
+        decisionType:
+          att.status === "OK" && result.ok
+            ? result.functionCall
+              ? `CALL_TOOL:${result.functionCall.name}`
+              : "TEXT_RESPONSE"
+            : "ERROR",
+        summary:
+          att.status === "OK" && result.ok
+            ? result.functionCall
+              ? `Memilih alat ${result.functionCall.name}`
+              : (result.text ?? "Respons teks diterima").slice(0, 240)
+            : `Percobaan #${att.attempt} gagal (${att.errorCode ?? "ERROR"})`,
+        evidenceIds: args.evidenceIds,
+        inputTokens: att.inputTokens,
+        outputTokens: att.outputTokens,
+        totalTokens: att.totalTokens,
+        estimatedCostIdr: att.estimatedCostIdr,
+        latencyMs: att.latencyMs,
+        status: att.status,
+        errorCode: att.errorCode,
+      });
+    }
+
+    return result;
   },
 });
 
@@ -382,30 +392,17 @@ export const liveSmokeTest = internalAction({
     });
     if (!validated.ok) return validated;
 
-    const holderId = `smoke:${Date.now()}`;
-    const lock = await ctx.runMutation(internal.agent.runs.acquireAriloLock, {
-      holderId,
-      ttlMs: 45_000,
+    return callWithAriloLock(ctx, {
+      config: validated.config,
+      messages: [
+        { role: "system", content: REZA_SYSTEM_INSTRUCTIONS },
+        {
+          role: "user",
+          content:
+            "Dealer A kehabisan stok ThinkBook 14. Saya ingin mencari penawaran pricelist untuk ThinkBook 14 di toko ini. Pilih satu alat yang paling tepat.",
+        },
+      ],
+      tools: REZA_TOOL_DECLARATIONS,
     });
-    if (!lock.acquired) {
-      return { ok: false as const, errorCode: "MODEL_BUSY" as const, message: "Akun Arilo sedang sibuk." };
-    }
-
-    try {
-      return await callAriloChatCompletion({
-        config: validated.config,
-        messages: [
-          { role: "system", content: REZA_SYSTEM_INSTRUCTIONS },
-          {
-            role: "user",
-            content:
-              "Dealer A kehabisan stok ThinkBook 14. Saya ingin mencari penawaran pricelist untuk ThinkBook 14 di toko ini. Pilih satu alat yang paling tepat.",
-          },
-        ],
-        tools: REZA_TOOL_DECLARATIONS,
-      });
-    } finally {
-      await ctx.runMutation(internal.agent.runs.releaseAriloLock, { holderId });
-    }
   },
 });

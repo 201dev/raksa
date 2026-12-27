@@ -52,7 +52,9 @@ describe("domain biaya & margin (docs/DOMAIN.md E01)", () => {
   it("memverifikasi seluruh baris tabel keputusan biaya", () => {
     const terms = baseRequirements.terms;
     expect(evaluateCost(terms, { unit: 9_400_000, shipping: 0, license: 0, other: 0 }).reasons).toEqual([]);
-    expect(evaluateCost(terms, { unit: 9_400_001, shipping: 0, license: 0, other: 0 }).reasons).toEqual(["MARGIN_LOW"]);
+    expect(evaluateCost(terms, { unit: 9_400_001, shipping: 0, license: 0, other: 0 }).reasons).toEqual([
+      "MARGIN_LOW",
+    ]);
     const trialPlusLicense = evaluateCost(terms, {
       unit: 9_200_000,
       shipping: 0,
@@ -88,11 +90,7 @@ describe("domain biaya & margin (docs/DOMAIN.md E01)", () => {
 
 describe("waktu, hold, persetujuan warna & ranking (E04, E07)", () => {
   it("menolak readyAt tepat di deadline (exclusive) dan kedaluwarsa tepat di expiresAt", () => {
-    const atDeadline = evaluateCandidate(
-      baseRequirements,
-      makeCandidate({ readyAt: DEADLINE }),
-      NOW,
-    );
+    const atDeadline = evaluateCandidate(baseRequirements, makeCandidate({ readyAt: DEADLINE }), NOW);
     expect(atDeadline.decision).toBe("REJECTED");
     expect(atDeadline.reasons).toContain("LATE");
 
@@ -140,11 +138,7 @@ describe("waktu, hold, persetujuan warna & ranking (E04, E07)", () => {
   });
 
   it("mengembalikan NEEDS_CONSENT hanya untuk perubahan warna bila diizinkan, dan REJECTED untuk syarat keras", () => {
-    const colorDiff = evaluateCandidate(
-      baseRequirements,
-      makeCandidate({ color: "biru" }),
-      NOW,
-    );
+    const colorDiff = evaluateCandidate(baseRequirements, makeCandidate({ color: "biru" }), NOW);
     expect(colorDiff.decision).toBe("NEEDS_CONSENT");
     expect(colorDiff.reasons).toEqual(["COLOR_CHANGE_CONSENT"]);
     expect(colorDiff.diffs).toHaveLength(1);
@@ -190,4 +184,17 @@ describe("keamanan penggantian PO lama (E10)", () => {
       expect(canReplaceOldPo(allowed)).toBe(true);
     }
   });
+});
+
+it("memeriksa dealer, SSD, kondisi dan keluarga produk", () => {
+  const req = { ...baseRequirements, minSsdGb: 512, productName: "Laptop 14", condition: "NEW" };
+  const candidate = makeCandidate({ productName: "Laptop 14 16GB", condition: "NEW", ssdGb: 512 });
+  expect(evaluateCandidate(req, candidate, NOW).decision).toBe("ELIGIBLE");
+  expect(evaluateCandidate(req, { ...candidate, ssdGb: 511 }, NOW).decision).toBe("REJECTED");
+  expect(evaluateCandidate(req, { ...candidate, ssdGb: null }, NOW).decision).toBe("NEEDS_EVIDENCE");
+  expect(evaluateCandidate(req, { ...candidate, condition: "USED" }, NOW).decision).toBe("REJECTED");
+  expect(evaluateCandidate(req, { ...candidate, productName: "Laptop 140" }, NOW).decision).toBe(
+    "NEEDS_EVIDENCE",
+  );
+  expect(evaluateCandidate(req, { ...candidate, dealerId: "other" }, NOW).decision).toBe("NEEDS_EVIDENCE");
 });

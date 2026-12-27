@@ -1,8 +1,10 @@
+import { candidateFor, requirements } from "./lib/candidates";
+import { computePlanDigest, computeRequestDigest, planReady } from "./lib/decisions";
 import { internalMutation, internalQuery, mutation, query } from "./_generated/server";
 import type { Id } from "./_generated/dataModel";
 import { components, internal } from "./_generated/api";
 import { v } from "convex/values";
-import { createEvent, sendEvent, start, type EventId, type WorkflowId } from "@convex-dev/workflow";
+import { createEvent, start, type WorkflowId } from "@convex-dev/workflow";
 import { canReplaceOldPo } from "../shared/domain/poSafety";
 import { assertStoreScope, requireOwnerSession, sha256Hex } from "./lib/auth";
 import { getServerNowMs } from "./lib/clock";
@@ -34,9 +36,7 @@ export const startRecovery = mutation({
       throw raksaError("VALIDATION_ERROR", "Tuliskan tujuan pemulihan pesanan terlebih dahulu.");
     }
 
-    const digest = await sha256Hex(
-      JSON.stringify({ orderId: args.orderId, goal: args.goal.trim() }),
-    );
+    const digest = await sha256Hex(JSON.stringify({ orderId: args.orderId, goal: args.goal.trim() }));
 
     return withIdempotency(
       ctx,
@@ -124,21 +124,15 @@ export const get = query({
     const [runs, requests, plans, timeline] = await Promise.all([
       ctx.db
         .query("agentRuns")
-        .withIndex("by_store_case", (q) =>
-          q.eq("storeId", session.storeId).eq("caseId", recovery._id),
-        )
+        .withIndex("by_store_case", (q) => q.eq("storeId", session.storeId).eq("caseId", recovery._id))
         .collect(),
       ctx.db
         .query("requests")
-        .withIndex("by_store_case", (q) =>
-          q.eq("storeId", session.storeId).eq("caseId", recovery._id),
-        )
+        .withIndex("by_store_case", (q) => q.eq("storeId", session.storeId).eq("caseId", recovery._id))
         .collect(),
       ctx.db
         .query("plans")
-        .withIndex("by_store_case", (q) =>
-          q.eq("storeId", session.storeId).eq("caseId", recovery._id),
-        )
+        .withIndex("by_store_case", (q) => q.eq("storeId", session.storeId).eq("caseId", recovery._id))
         .collect(),
       ctx.db
         .query("auditEvents")
@@ -149,16 +143,25 @@ export const get = query({
     ]);
 
     const poReplacementAllowed = canReplaceOldPo(activePo?.status);
-    const hasDraftRequest = requests.some((r) => r.status === "DRAFT");
-    const hasLinkReadyRequest = requests.some((r) => r.status === "LINK_READY");
-    const latestProposedPlan = plans.find((p) => p.status === "PROPOSED") ?? null;
-    const latestOffer = latestProposedPlan ? await ctx.db.get(latestProposedPlan.offerId) : null;
-    const offerReadyForPo = Boolean(
-      latestProposedPlan &&
-        latestOffer &&
-        !latestOffer.pendingIngestion &&
-        latestOffer.version === latestProposedPlan.offerVersion,
+    const hasDraftRequest = requests.some(
+      (r) =>
+        r.status === "DRAFT" &&
+        (!recovery.workflowId || recovery.pendingRequestId === r._id) &&
+        r.expiresAt > getServerNowMs(),
     );
+    const hasLinkReadyRequest = requests.some(
+      (r) =>
+        r.status === "LINK_READY" && recovery.pendingRequestId === r._id && r.expiresAt > getServerNowMs(),
+    );
+    const latestProposedPlan =
+      plans
+        .slice()
+        .reverse()
+        .find((p) => p.status === "PROPOSED") ?? null;
+    const offerReadyForPo =
+      latestProposedPlan &&
+      (!recovery.workflowId || recovery.pendingPlanId === latestProposedPlan._id) &&
+      (await planReady(ctx, latestProposedPlan, order, getServerNowMs()));
 
     const allowedActions = {
       canApproveDraft: hasDraftRequest,
@@ -171,14 +174,16 @@ export const get = query({
       totalRuns: runs.length,
       totalTokens: runs.reduce((s, r) => s + (r.totalTokens ?? 0), 0),
       totalEstimatedCostIdr: runs.reduce((s, r) => s + (r.estimatedCostIdr ?? 0), 0),
-      avgLatencyMs:
-        runs.length > 0
-          ? Math.round(runs.reduce((s, r) => s + r.latencyMs, 0) / runs.length)
-          : 0,
+      avgLatencyMs: runs.length > 0 ? Math.round(runs.reduce((s, r) => s + r.latencyMs, 0) / runs.length) : 0,
     };
 
     // Strip tokenDigest from owner projection DTO.
-    const safeRequests = requests.map(({ tokenDigest: _ignored, ...rest }) => rest);
+    const safeRequests = await Promise.all(
+      requests.map(async ({ tokenDigest: _ignored, ...rest }) => ({
+        ...rest,
+        payloadDigest: await computeRequestDigest(rest),
+      })),
+    );
 
     return {
       recovery,
@@ -188,7 +193,9 @@ export const get = query({
       metrics,
       runs,
       requests: safeRequests,
-      plans,
+      plans: await Promise.all(
+        plans.map(async (plan) => ({ ...plan, payloadDigest: await computePlanDigest(plan) })),
+      ),
       timeline,
     };
   },
@@ -203,7 +210,13 @@ export const loadCaseContext = internalQuery({
   handler: async (ctx, args) => {
     const recovery = await ctx.db.get(args.caseId);
     const order = await ctx.db.get(args.orderId);
-    if (!recovery || !order || recovery.storeId !== args.storeId || order.storeId !== args.storeId) {
+    if (
+      !recovery ||
+      !order ||
+      recovery.orderId !== order._id ||
+      recovery.storeId !== args.storeId ||
+      order.storeId !== args.storeId
+    ) {
       return null;
     }
 
@@ -212,57 +225,86 @@ export const loadCaseContext = internalQuery({
       .query("dealers")
       .withIndex("by_store", (q) => q.eq("storeId", args.storeId))
       .collect();
+    // shortcut: 30 penawaran terbaru per dealer, gunakan pencarian terindeks untuk katalog lebih besar.
     const offers = (
       await Promise.all(
         dealers.map((d) =>
           ctx.db
             .query("offers")
-            .withIndex("by_store_dealer_time", (q) =>
-              q.eq("storeId", args.storeId).eq("dealerId", d._id),
-            )
-            .collect(),
+            .withIndex("by_store_dealer_time", (q) => q.eq("storeId", args.storeId).eq("dealerId", d._id))
+            .order("desc")
+            .take(30),
         ),
       )
     ).flat();
     const holds = await ctx.db
       .query("holds")
-      .withIndex("by_store_order", (q) =>
-        q.eq("storeId", args.storeId).eq("orderId", order._id),
-      )
+      .withIndex("by_store_order", (q) => q.eq("storeId", args.storeId).eq("orderId", order._id))
       .collect();
     const requests = await ctx.db
       .query("requests")
-      .withIndex("by_store_case", (q) =>
-        q.eq("storeId", args.storeId).eq("caseId", recovery._id),
-      )
+      .withIndex("by_store_case", (q) => q.eq("storeId", args.storeId).eq("caseId", recovery._id))
       .collect();
 
+    const nowMs = getServerNowMs();
+    const payments = await ctx.db
+      .query("payments")
+      .withIndex("by_store_order", (q) => q.eq("storeId", args.storeId).eq("orderId", order._id))
+      .collect();
+    const decisions = await ctx.db
+      .query("decisions")
+      .withIndex("by_store_case", (q) => q.eq("storeId", args.storeId).eq("caseId", args.caseId))
+      .collect();
+    const rejectedColorValues: string[] = [];
+    for (const d of decisions) {
+      if (d.actor === "BUYER" && d.outcome === "REJECTED" && d.requestId) {
+        const req = await ctx.db.get(d.requestId);
+        if (req?.diffSnapshot) rejectedColorValues.push(JSON.parse(req.diffSnapshot)[0].after);
+      }
+    }
+    const decision = decisions
+      .reverse()
+      .find(
+        (d) =>
+          d.planId === recovery.pendingPlanId &&
+          d.action === "APPROVE_PO" &&
+          d.outcome === "APPROVED" &&
+          !d.consumedAt,
+      );
+    const replies = await ctx.db
+      .query("responses")
+      .withIndex("by_store_case", (q) => q.eq("storeId", args.storeId).eq("caseId", args.caseId))
+      .order("desc")
+      .take(4);
+    const candidates = await Promise.all(
+      offers.map(async (o) => (await candidateFor(ctx, o, holds, nowMs)).candidate),
+    );
     return {
+      replies: replies
+        .filter((r) => r.role === "DEALER")
+        .map((r) => ({
+          sourceId: r.evidenceId ?? r._id,
+          locator: r.requestId,
+          text: r.payload.slice(0, 1000),
+        })),
       recovery,
       order,
       revision,
+      decisionId: decision?._id,
+      rejectedColorValues,
+      candidates,
+      requirements: revision
+        ? requirements(
+            revision,
+            payments.reduce((s, p) => s + p.amount, 0),
+          )
+        : null,
       dealers: dealers.map((d) => ({ _id: d._id, code: d.code, name: d.name })),
-      offers: offers.map((o) => ({
+      offers: offers.map((o, i) => ({
+        ...candidates[i],
         _id: o._id,
-        dealerId: o.dealerId,
-        sku: o.sku,
-        productName: o.productName,
-        availabilityStatus: o.availabilityStatus,
         version: o.version,
-        costUnit: o.costUnit,
-        costShipping: o.costShipping,
-        costLicense: o.costLicense,
-        costOther: o.costOther,
-        color: o.color ?? null,
-        officeLicense: o.officeLicense ?? null,
-      })),
-      holds: holds.map((h) => ({
-        _id: h._id,
-        dealerId: h.dealerId,
-        sku: h.sku,
-        ref: h.ref,
-        status: h.status,
-        expiresAt: h.expiresAt,
+        claimIds: o.claimIds,
       })),
       requests: requests.map((r) => ({
         _id: r._id,
@@ -270,7 +312,7 @@ export const loadCaseContext = internalQuery({
         status: r.status,
         subject: r.subject,
       })),
-      nowMs: getServerNowMs(),
+      nowMs,
     };
   },
 });
@@ -281,6 +323,8 @@ export const openWaitGate = internalMutation({
     caseId: v.id("recoveryCases"),
     orderId: v.id("orders"),
     workflowId: v.string(),
+    requestId: v.optional(v.id("requests")),
+    planId: v.optional(v.id("plans")),
     gateName: v.string(),
     state: v.union(v.literal("WAIT_OWNER"), v.literal("LINK_READY"), v.literal("WAIT_REPLY")),
     nextActor: v.union(v.literal("OWNER"), v.literal("DEALER"), v.literal("BUYER")),
@@ -299,6 +343,8 @@ export const openWaitGate = internalMutation({
       nextActor: args.nextActor,
       reason: args.reason,
       checkpoint: args.checkpoint,
+      pendingRequestId: args.requestId,
+      pendingPlanId: args.requestId ? undefined : args.planId,
       waitEventId: eventId,
       updatedAt: getServerNowMs(),
     });
@@ -314,47 +360,6 @@ export const openWaitGate = internalMutation({
     });
 
     return eventId;
-  },
-});
-
-export const signalWaitGate = internalMutation({
-  args: {
-    storeId: v.id("stores"),
-    caseId: v.id("recoveryCases"),
-    orderId: v.id("orders"),
-    actor: v.string(),
-    payloadJson: v.string(),
-  },
-  returns: v.boolean(),
-  handler: async (ctx, args) => {
-    const recovery = await ctx.db.get(args.caseId);
-    if (!recovery || recovery.storeId !== args.storeId || !recovery.waitEventId) {
-      return false;
-    }
-
-    const eventId = recovery.waitEventId as EventId;
-    await ctx.db.patch(args.caseId, {
-      waitEventId: undefined,
-      state: "INVESTIGATING",
-      nextActor: "REZA",
-      updatedAt: getServerNowMs(),
-    });
-
-    await sendEvent(ctx, components.workflow, {
-      id: eventId,
-      value: args.payloadJson,
-    });
-
-    await appendAuditEvent(ctx, {
-      storeId: args.storeId,
-      caseId: args.caseId,
-      orderId: args.orderId,
-      type: "GATE_SIGNALED",
-      actor: args.actor,
-      outcome: "RESUMED",
-    });
-
-    return true;
   },
 });
 

@@ -2,10 +2,11 @@ import { internalMutation, internalQuery, mutation, query } from "./_generated/s
 import { internal } from "./_generated/api";
 import type { Id } from "./_generated/dataModel";
 import { v } from "convex/values";
-import { evaluateCandidate } from "../shared/domain/evaluator";
+import { evaluateCurrent } from "./lib/candidates";
+import { computePlanDigest, consentValid, sameDiff } from "./lib/decisions";
 import { budget } from "../shared/domain/margin";
 import { canReplaceOldPo } from "../shared/domain/poSafety";
-import type { OfferCandidate, OrderRequirements } from "../shared/schemas/domain";
+
 import { assertStoreScope, requireOwnerSession, sha256Hex } from "./lib/auth";
 import { getServerNowMs } from "./lib/clock";
 import { raksaError } from "./lib/errors";
@@ -32,11 +33,20 @@ export const verifyCancellation = mutation({
     const po = assertStoreScope(await ctx.db.get(args.poId), session.storeId);
     const evidence = assertStoreScope(await ctx.db.get(args.evidenceId), session.storeId);
 
+    const linkedOffer = assertStoreScope(await ctx.db.get(po.offerId), session.storeId);
+    const src = assertStoreScope(await ctx.db.get(evidence.sourceId), session.storeId);
+    if (
+      src.dealerId !== linkedOffer.dealerId ||
+      evidence.dealerId !== linkedOffer.dealerId ||
+      evidence.field !== "po_cancellation" ||
+      evidence.status !== "ACTIVE" ||
+      src.status !== "PARSED" ||
+      (evidence.validUntil !== undefined && evidence.validUntil <= getServerNowMs()) ||
+      evidence.value.trim() !== po.number
+    )
+      throw raksaError("VALIDATION_ERROR", "Bukti pembatalan dealer tidak cocok dengan PO.");
     if (po.number.trim() !== args.expectedPoNumber.trim()) {
-      throw raksaError(
-        "VALIDATION_ERROR",
-        `Bukti pembatalan tidak cocok dengan nomor PO (${po.number}).`,
-      );
+      throw raksaError("VALIDATION_ERROR", `Bukti pembatalan tidak cocok dengan nomor PO (${po.number}).`);
     }
 
     const digest = await sha256Hex(
@@ -273,9 +283,7 @@ export const issue = internalMutation({
     }
 
     const order = await ctx.db.get(recovery.orderId);
-    const activeRevision = order?.activeRevisionId
-      ? await ctx.db.get(order.activeRevisionId)
-      : null;
+    const activeRevision = order?.activeRevisionId ? await ctx.db.get(order.activeRevisionId) : null;
     const offer = await ctx.db.get(plan.offerId);
     const dealer = offer ? await ctx.db.get(offer.dealerId) : null;
 
@@ -292,27 +300,57 @@ export const issue = internalMutation({
       return rejectWithAudit("ACTIVE_PO", ["PLAN_ALREADY_ISSUED"], order._id, order.rowVersion);
     }
 
+    if (
+      order.activeCaseId !== recovery._id ||
+      recovery.state !== "READY" ||
+      recovery.baseRevisionId !== activeRevision._id ||
+      activeRevision.orderId !== order._id ||
+      activeRevision.storeId !== args.storeId ||
+      plan.baseRevisionId !== activeRevision._id ||
+      plan.orderId !== order._id ||
+      plan.caseId !== recovery._id ||
+      plan.status !== "APPROVED" ||
+      offer.storeId !== args.storeId ||
+      dealer.storeId !== args.storeId ||
+      decision.caseId !== recovery._id ||
+      decision.orderId !== order._id ||
+      decision.targetVersion !== plan.version ||
+      decision.payloadDigest !== (await computePlanDigest(plan))
+    ) {
+      return rejectWithAudit("STALE_PLAN", ["AUTHORIZATION_CHANGED"], order._id);
+    }
+
     // 4. Version, ingestion, and old PO safety checks
     if (offer.pendingIngestion) {
       return rejectWithAudit("INGESTING_PENDING", ["OFFER_INGESTING"], order._id, order.rowVersion);
     }
     if (order.rowVersion !== args.expectedVersion || offer.version !== plan.offerVersion) {
-      return rejectWithAudit(
-        "STALE_PLAN",
-        ["VERSION_CHANGED"],
-        order._id,
-        order.rowVersion,
-      );
+      return rejectWithAudit("STALE_PLAN", ["VERSION_CHANGED"], order._id, order.rowVersion);
     }
 
     const activePo = order.activePoId ? await ctx.db.get(order.activePoId) : null;
+    if (
+      order.activePoId &&
+      (!activePo || activePo.orderId !== order._id || activePo.storeId !== order.storeId)
+    )
+      return rejectWithAudit("ACTIVE_PO", ["PO_NOT_FOUND"], order._id);
+    if (activePo?.status === "CANCELLED") {
+      const proof = activePo.cancellationEvidenceId && (await ctx.db.get(activePo.cancellationEvidenceId));
+      const oldOffer = await ctx.db.get(activePo.offerId);
+      if (
+        !proof ||
+        !oldOffer ||
+        proof.storeId !== args.storeId ||
+        proof.dealerId !== oldOffer.dealerId ||
+        proof.status !== "ACTIVE" ||
+        proof.field !== "po_cancellation" ||
+        proof.value !== activePo.number ||
+        (proof.validUntil !== undefined && proof.validUntil <= now)
+      )
+        return rejectWithAudit("ACTIVE_PO", ["CANCELLATION_NOT_VERIFIED"], order._id);
+    }
     if (activePo && !canReplaceOldPo(activePo.status)) {
-      return rejectWithAudit(
-        "ACTIVE_PO",
-        [`OLD_PO_${activePo.status}`],
-        order._id,
-        order.rowVersion,
-      );
+      return rejectWithAudit("ACTIVE_PO", [`OLD_PO_${activePo.status}`], order._id, order.rowVersion);
     }
 
     // 5. Validate owner PO authorization decision (one-time & unexpired)
@@ -327,103 +365,16 @@ export const issue = internalMutation({
       return rejectWithAudit("EXPIRED", ["OWNER_DECISION_INVALID"], order._id, order.rowVersion);
     }
 
-    // 6. Validate buyer consent if plan changes promise (e.g. color)
-    const needsBuyerConsent = plan.diff.some((d) => d.requiresBuyerConsent);
-    if (needsBuyerConsent) {
-      const caseDecisions = await ctx.db
-        .query("decisions")
-        .withIndex("by_store_case", (q) =>
-          q.eq("storeId", args.storeId).eq("caseId", recovery._id),
-        )
-        .collect();
-      const buyerConsent = caseDecisions.find(
-        (d) =>
-          d.actor === "BUYER" &&
-          d.action === "BUYER_CONSENT" &&
-          d.outcome === "APPROVED" &&
-          now < d.expiresAt,
-      );
-      if (!buyerConsent) {
-        return rejectWithAudit("FORBIDDEN", ["BUYER_CONSENT_MISSING"], order._id, order.rowVersion);
-      }
+    const { evaluation, matchingHold, totalDeposit } = await evaluateCurrent(ctx, activeRevision, offer, now);
+    if (plan.holdId !== matchingHold?._id || !sameDiff(plan.diff, evaluation.diffs)) {
+      return rejectWithAudit("STALE_PLAN", ["EVIDENCE_CHANGED"], order._id);
     }
-
-    // 7. Re-evaluate deterministically using active revision's minimumBps (NOT store default — R07/E15)
-    const payments = await ctx.db
-      .query("payments")
-      .withIndex("by_store_order", (q) =>
-        q.eq("storeId", args.storeId).eq("orderId", order._id),
-      )
-      .collect();
-    const totalDeposit = payments.reduce((sum, p) => sum + p.amount, 0);
-
-    const holds = await ctx.db
-      .query("holds")
-      .withIndex("by_store_order", (q) =>
-        q.eq("storeId", args.storeId).eq("orderId", order._id),
-      )
-      .collect();
-    const matchingHold =
-      holds.find(
-        (h) =>
-          (h.offerId === offer._id || (h.dealerId === offer.dealerId && h.sku === offer.sku)) &&
-          h.status === "ACTIVE",
-      ) ?? null;
-
-    const req: OrderRequirements = {
-      orderId: order._id,
-      terms: {
-        price: activeRevision.price,
-        deposit: totalDeposit,
-        minimumBps: activeRevision.minimumBps,
-      },
-      deadlineExclusive: activeRevision.deadlineExclusive,
-      minRamGb: activeRevision.requirements.minRamGb,
-      officeLicense: activeRevision.requirements.officeLicense,
-      warrantyType: activeRevision.requirements.warrantyType,
-      color: activeRevision.requirements.color,
-      negotiableWithConsent: activeRevision.negotiableWithConsent,
-    };
-
-    const candidate: OfferCandidate = {
-      id: offer._id,
-      dealerId: offer.dealerId,
-      sku: offer.sku,
-      availabilityStatus: offer.availabilityStatus,
-      quantity: offer.quantity,
-      cost: {
-        unit: offer.costUnit,
-        shipping: offer.costShipping,
-        license: offer.costLicense,
-        other: offer.costOther,
-      },
-      ramGb: offer.ramGb ?? null,
-      officeLicense: offer.officeLicense ?? null,
-      warrantyType: offer.warrantyType ?? null,
-      color: offer.color ?? null,
-      readyAt: offer.readyAt,
-      priceExpiresAt: offer.priceExpiresAt,
-      hasConflict: false,
-      hasAmbiguousSku: false,
-      hold: matchingHold
-        ? {
-            holdId: matchingHold._id,
-            dealerId: matchingHold.dealerId,
-            orderId: matchingHold.orderId,
-            sku: matchingHold.sku,
-            ref: matchingHold.ref,
-            quantity: matchingHold.quantity,
-            expiresAt: matchingHold.expiresAt,
-            status: matchingHold.status,
-          }
-        : null,
-    };
-
-    const evaluation = evaluateCandidate(req, candidate, now);
+    if (!(await consentValid(ctx, plan, now))) {
+      return rejectWithAudit("FORBIDDEN", ["BUYER_CONSENT_MISSING"], order._id);
+    }
     if (evaluation.decision !== "ELIGIBLE" && evaluation.decision !== "NEEDS_CONSENT") {
       const isExpiry =
-        evaluation.reasons.includes("HOLD_EXPIRED") ||
-        evaluation.reasons.includes("STALE_PRICE");
+        evaluation.reasons.includes("HOLD_EXPIRED") || evaluation.reasons.includes("STALE_PRICE");
       return rejectWithAudit(
         isExpiry ? "EXPIRED" : "STALE_PLAN",
         evaluation.reasons,
@@ -434,8 +385,16 @@ export const issue = internalMutation({
 
     // 8. Atomic commit: create v2 revision, unique PO number, consume hold & decision, preserve v1 & DP!
     const nextRevisionVersion = activeRevision.version + 1;
-    const newColor =
-      plan.diff.find((d) => d.field === "color")?.after ?? activeRevision.requirements.color;
+    const poNumber = `PO-${order.displayNumber}-V${nextRevisionVersion}`;
+    const dupPoNumber = await ctx.db
+      .query("purchaseOrders")
+      .withIndex("by_store_po_number", (q) => q.eq("storeId", args.storeId).eq("number", poNumber))
+      .first();
+    if (dupPoNumber) {
+      return rejectWithAudit("ACTIVE_PO", ["PO_NUMBER_EXISTS"], order._id, order.rowVersion);
+    }
+
+    const newColor = offer.color ?? activeRevision.requirements.color;
 
     const newRevisionId = await ctx.db.insert("orderRevisions", {
       storeId: args.storeId,
@@ -458,17 +417,6 @@ export const issue = internalMutation({
       createdAt: now,
     });
 
-    const poNumber = `PO-${order.displayNumber}-V${nextRevisionVersion}`;
-    const dupPoNumber = await ctx.db
-      .query("purchaseOrders")
-      .withIndex("by_store_po_number", (q) =>
-        q.eq("storeId", args.storeId).eq("number", poNumber),
-      )
-      .first();
-    if (dupPoNumber) {
-      return rejectWithAudit("ACTIVE_PO", ["PO_NUMBER_EXISTS"], order._id, order.rowVersion);
-    }
-
     const { balance } = budget({
       price: activeRevision.price,
       deposit: totalDeposit,
@@ -487,6 +435,8 @@ export const issue = internalMutation({
       sku: offer.sku,
       productName: offer.productName,
       color: newColor,
+      condition: offer.condition,
+      ssdGb: offer.ssdGb,
       ramGb: offer.ramGb ?? activeRevision.requirements.minRamGb,
       officeLicense: offer.officeLicense ?? activeRevision.requirements.officeLicense,
       warrantyType: offer.warrantyType ?? activeRevision.requirements.warrantyType,
@@ -625,9 +575,7 @@ export const getExport = query({
   handler: async (ctx, args) => {
     const session = await requireOwnerSession(ctx, args.sessionToken);
     const po = assertStoreScope(await ctx.db.get(args.poId), session.storeId);
-    const downloadUrl = po.artifactStorageId
-      ? await ctx.storage.getUrl(po.artifactStorageId)
-      : null;
+    const downloadUrl = po.artifactStorageId ? await ctx.storage.getUrl(po.artifactStorageId) : null;
 
     return {
       poId: po._id,

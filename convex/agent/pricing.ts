@@ -16,7 +16,7 @@ export const ARILO_GLM53_FLASH_TARIFF_IDR_PER_1M = {
   output: 6_000,
 } as const;
 
-const GLM_53_FLASH_PATTERN = /^glm[-_.\s]?5\.?3[-_.\s]?flash/i;
+const GLM_53_FLASH_PATTERN = /^glm-5\.3-flash$/;
 
 export function validateAriloConfig(env: {
   ARILO_API_KEY?: string;
@@ -41,7 +41,7 @@ export function validateAriloConfig(env: {
       message: "Konfigurasi ARILO_MODEL belum diisi di environment backend Convex.",
     };
   }
-  if (!GLM_53_FLASH_PATTERN.test(model)) {
+  if (baseUrl !== "https://api.arilo.id/v1" || !GLM_53_FLASH_PATTERN.test(model)) {
     return {
       ok: false,
       errorCode: "MODEL_CONFIG_ERROR",

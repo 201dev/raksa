@@ -39,9 +39,10 @@ export const get = query({
         importedAt: source.importedAt,
         status: source.status,
       },
-      dealer: dealer && dealer.storeId === session.storeId
-        ? { _id: dealer._id, code: dealer.code, name: dealer.name }
-        : null,
+      dealer:
+        dealer && dealer.storeId === session.storeId
+          ? { _id: dealer._id, code: dealer.code, name: dealer.name }
+          : null,
       history,
     };
   },
@@ -94,6 +95,8 @@ export const correct = mutation({
       async () => {
         const now = getServerNowMs();
 
+        if (oldClaim.status === "SUPERSEDED" || oldClaim.field === "po_cancellation")
+          throw raksaError("VALIDATION_ERROR", "Bukti sudah diganti atau membutuhkan konfirmasi baru.");
         // Keep original claim intact in history; mark as SUPERSEDED and link supersedesId.
         await ctx.db.patch(oldClaim._id, { status: "SUPERSEDED" });
 
@@ -112,6 +115,14 @@ export const correct = mutation({
           createdAt: now,
         });
 
+        const affected = await ctx.db
+          .query("offers")
+          .withIndex("by_store_sku", (q) => q.eq("storeId", session.storeId).eq("sku", oldClaim.skuScope))
+          .collect();
+        for (const o of affected) {
+          if (o.claimIds.includes(oldClaim._id))
+            await ctx.db.patch(o._id, { version: o.version + 1, priceExpiresAt: null, updatedAt: now });
+        }
         if (args.orderId) {
           const order = await ctx.db.get(args.orderId);
           if (order && order.storeId === session.storeId) {

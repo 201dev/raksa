@@ -1,8 +1,8 @@
 // @vitest-environment edge-runtime
 import { convexTest } from "convex-test";
-import { afterEach, describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import schema from "../../convex/schema";
-import { api } from "../../convex/_generated/api";
+import { api, internal } from "../../convex/_generated/api";
 import { sha256Hex } from "../../convex/lib/auth";
 import { clearTestClock, setTestClock } from "../../convex/lib/clock";
 import { MAX_UPLOAD_BYTES } from "../../convex/sources";
@@ -11,6 +11,7 @@ const modules = import.meta.glob("../../convex/**/*.ts");
 
 afterEach(() => {
   clearTestClock();
+  vi.useRealTimers();
 });
 
 async function setupStore(t: ReturnType<typeof convexTest>, slug: string, token: string, now: number) {
@@ -48,6 +49,47 @@ async function setupStore(t: ReturnType<typeof convexTest>, slug: string, token:
 }
 
 describe("sources.submit, deduplikasi, validasi PDF/ukuran & isolasi toko (#38)", () => {
+  it("mempertahankan kedua bukti SKU ganda, melewatkan harga ambigu dan menolak hasil parser lama", async () => {
+    const t = convexTest(schema, modules);
+    const now = 1767000000000;
+    const { storeId, dealerId } = await setupStore(t, "a", "owner-test-12345678", now);
+    const sourceId = await t.run((ctx) =>
+      ctx.db.insert("sources", {
+        storeId,
+        dealerId,
+        kind: "XLSX",
+        title: "Harga",
+        digest: "sample",
+        sourceTime: now,
+        importedAt: now,
+        status: "PENDING",
+      }),
+    );
+    const rows = ["A", "A", "B"].map((sku, i) => ({
+      sku,
+      locator: String(i),
+      productName: "Model",
+      condition: "NEW",
+      costUnit: 9000000 + i,
+      costShipping: 0,
+      costLicense: null,
+      costOther: null,
+      claims: [{ locator: String(i), field: "cost_unit", value: String(9000000 + i) }],
+    }));
+    const save = () =>
+      t.mutation(internal.ingestion.storeClaims.persistParsedXlsx, { storeId, dealerId, sourceId, rows });
+    expect(await save()).toEqual({ claimsCreated: 3, offersUpserted: 1 });
+    expect(await save()).toEqual({ claimsCreated: 0, offersUpserted: 0 });
+    await t.run(async (ctx) => {
+      expect((await ctx.db.get(sourceId))?.status).toBe("NEEDS_REVIEW");
+      expect(await ctx.db.query("offers").collect()).toMatchObject([
+        { sku: "B", availabilityStatus: "LISTED", priceExpiresAt: null },
+      ]);
+      expect(
+        (await ctx.db.query("claims").collect()).filter((c) => c.status === "NEEDS_REVIEW"),
+      ).toHaveLength(2);
+    });
+  });
   it("mengizinkan impor sumber sebelum ada order (R12/E16), mendeteksi duplikat digest (E03), menolak PDF & ukuran > 5MB, serta isolasi toko", async () => {
     const t = convexTest(schema, modules);
     const NOW = 1_767_000_000_000;
@@ -86,6 +128,8 @@ describe("sources.submit, deduplikasi, validasi PDF/ukuran & isolasi toko (#38)"
       }),
     ).rejects.toThrow("VALIDATION_ERROR");
 
+    vi.useFakeTimers();
+    const storageId = await t.run((ctx) => ctx.storage.store(new Blob(["synthetic"])));
     // Submit valid source without orderId (pre-deposit R12)
     const first = await t.mutation(api.sources.submit, {
       sessionToken: tokenA,
@@ -96,7 +140,7 @@ describe("sources.submit, deduplikasi, validasi PDF/ukuran & isolasi toko (#38)"
       fileName: "A.xlsx",
       sizeBytes: 2048,
       digest: "sha256-same-file",
-      rawText: "placeholder",
+      storageId,
     });
     expect(first.deduplicated).toBe(false);
     expect(first.status).toBe("PENDING");
@@ -111,11 +155,21 @@ describe("sources.submit, deduplikasi, validasi PDF/ukuran & isolasi toko (#38)"
       fileName: "A.xlsx",
       sizeBytes: 2048,
       digest: "sha256-same-file",
-      rawText: "placeholder",
+      storageId,
     });
     expect(dup.deduplicated).toBe(true);
     expect(dup.sourceId).toBe(first.sourceId);
 
+    await expect(
+      t.mutation(api.sources.submit, {
+        sessionToken: tokenB,
+        idempotencyKey: "reused",
+        dealerId: b.dealerId,
+        kind: "XLSX",
+        title: "Terikat ke toko lain",
+        storageId,
+      }),
+    ).rejects.toThrow("NOT_FOUND");
     // Same digest in different store B is allowed (store-scoped deduplication)
     const storeBRes = await t.mutation(api.sources.submit, {
       sessionToken: tokenB,
@@ -126,8 +180,10 @@ describe("sources.submit, deduplikasi, validasi PDF/ukuran & isolasi toko (#38)"
       fileName: "B.xlsx",
       sizeBytes: 2048,
       digest: "sha256-same-file",
-      rawText: "placeholder",
+      storageId: await t.run((ctx) => ctx.storage.store(new Blob(["synthetic"]))),
     });
+    await t.finishAllScheduledFunctions(vi.runAllTimers);
+    expect((await t.run((ctx) => ctx.db.get(first.sourceId)))?.status).toBe("NEEDS_REVIEW");
     expect(storeBRes.deduplicated).toBe(false);
 
     // Cross-store dealer access rejected

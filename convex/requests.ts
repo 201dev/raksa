@@ -1,3 +1,8 @@
+import { computeRequestDigest, buyerDigest } from "./lib/decisions";
+import { signalGate } from "./lib/gates";
+import { z } from "zod";
+import type { Doc } from "./_generated/dataModel";
+import type { QueryCtx } from "./_generated/server";
 import { action, internalMutation, internalQuery } from "./_generated/server";
 import { internal } from "./_generated/api";
 import type { Id } from "./_generated/dataModel";
@@ -16,6 +21,27 @@ import {
 
 declare const process: { env: Record<string, string | undefined> };
 
+const buyerDiff = z
+  .array(z.object({ field: z.literal("color"), before: z.string().min(1), after: z.string().min(1) }))
+  .length(1);
+function readDiff(req: Doc<"requests">) {
+  return buyerDiff.parse(JSON.parse(req.diffSnapshot ?? "[]"));
+}
+async function currentRequest(ctx: QueryCtx, req: Doc<"requests">) {
+  const recovery = assertStoreScope(await ctx.db.get(req.caseId), req.storeId);
+  const order = assertStoreScope(await ctx.db.get(req.orderId), req.storeId);
+  if (
+    recovery.orderId !== order._id ||
+    recovery.baseRevisionId !== order.activeRevisionId ||
+    (order.activeCaseId && order.activeCaseId !== recovery._id) ||
+    recovery.pendingRequestId !== req._id ||
+    recovery.state !== req.status ||
+    recovery.waitEventId !== req.waitEventId
+  )
+    throw raksaError("STALE_PLAN", "Permintaan tidak lagi aktif.");
+  return recovery;
+}
+
 export const activateInternal = internalMutation({
   args: {
     sessionToken: v.string(),
@@ -33,23 +59,24 @@ export const activateInternal = internalMutation({
     const req = assertStoreScope(await ctx.db.get(args.requestId), session.storeId);
     const now = getServerNowMs();
 
-    if (req.status !== "LINK_READY") {
-      throw raksaError(
-        "FORBIDDEN",
-        "Permintaan belum disetujui pemilik atau sudah pernah diaktifkan.",
-      );
+    if (req.status !== "LINK_READY" || req.expiresAt <= now || req.revokedAt !== undefined) {
+      throw raksaError("FORBIDDEN", "Permintaan belum disetujui pemilik atau sudah pernah diaktifkan.");
     }
 
+    await currentRequest(ctx, req);
+    const digest = await computeRequestDigest(req);
     const decisions = await ctx.db
       .query("decisions")
-      .withIndex("by_store_case", (q) =>
-        q.eq("storeId", session.storeId).eq("caseId", req.caseId),
-      )
+      .withIndex("by_store_case", (q) => q.eq("storeId", session.storeId).eq("caseId", req.caseId))
       .collect();
 
     const validApproval = decisions.find(
       (d) =>
         d.requestId === req._id &&
+        d.orderId === req.orderId &&
+        d.payloadDigest === digest &&
+        d.recipient === req.recipient &&
+        ["APPROVE_MESSAGE", "APPROVE_HOLD_REQUEST", "APPROVE_CANCELLATION_REQUEST"].includes(d.action) &&
         d.actor === "OWNER" &&
         d.outcome === "APPROVED" &&
         d.targetVersion === req.requestVersion &&
@@ -58,18 +85,13 @@ export const activateInternal = internalMutation({
     );
 
     if (!validApproval) {
-      throw raksaError(
-        "FORBIDDEN",
-        "Izin pemilik untuk versi draf ini belum ada atau sudah kedaluwarsa.",
-      );
+      throw raksaError("FORBIDDEN", "Izin pemilik untuk versi draf ini belum ada atau sudah kedaluwarsa.");
     }
 
     // Revoke any previously active link for the same case so only 1 active request exists in P0.
     const siblingReqs = await ctx.db
       .query("requests")
-      .withIndex("by_store_case", (q) =>
-        q.eq("storeId", session.storeId).eq("caseId", req.caseId),
-      )
+      .withIndex("by_store_case", (q) => q.eq("storeId", session.storeId).eq("caseId", req.caseId))
       .collect();
     for (const s of siblingReqs) {
       if (s._id !== req._id && s.status === "WAIT_REPLY") {
@@ -161,7 +183,7 @@ export const previewByDigest = internalQuery({
     if (args.expectedRole && req.role !== args.expectedRole) {
       throw raksaError("FORBIDDEN", "Tautan ini tidak berlaku untuk peran tersebut.");
     }
-    if (!(now < req.expiresAt) && req.status !== "RESPONDED") {
+    if (!(now < req.expiresAt)) {
       throw raksaError("EXPIRED", "Tautan ini sudah melewati batas waktu berlaku.");
     }
 
@@ -171,13 +193,16 @@ export const previewByDigest = internalQuery({
       throw raksaError("NOT_FOUND", "Data pesanan terkait tidak ditemukan.");
     }
 
+    if (req.status !== "WAIT_REPLY") throw raksaError("FORBIDDEN", "Tautan tidak aktif.");
+    await currentRequest(ctx, req);
     if (req.role === "DEALER") {
+      const offer = req.offerId ? assertStoreScope(await ctx.db.get(req.offerId), req.storeId) : null;
       return buildDealerPreviewDto({
         requestVersion: req.requestVersion,
         subject: req.subject,
         body: req.body,
         productName: revision.requirements.productName,
-        skuHint: revision.requirements.skuHint,
+        skuHint: offer?.sku ?? revision.requirements.skuHint,
         expiresAt: req.expiresAt,
         status: req.status,
       });
@@ -185,21 +210,11 @@ export const previewByDigest = internalQuery({
 
     const payments = await ctx.db
       .query("payments")
-      .withIndex("by_store_order", (q) =>
-        q.eq("storeId", req.storeId).eq("orderId", order._id),
-      )
+      .withIndex("by_store_order", (q) => q.eq("storeId", req.storeId).eq("orderId", order._id))
       .collect();
     const confirmedDeposit = payments.reduce((sum, p) => sum + p.amount, 0);
 
-    let diffs: Array<{ field: string; before: string; after: string }> = [];
-    if (req.diffSnapshot) {
-      try {
-        diffs = JSON.parse(req.diffSnapshot) as Array<{ field: string; before: string; after: string }>;
-      } catch {
-        diffs = [];
-      }
-    }
-
+    const diffs = readDiff(req);
     return buildBuyerPreviewDto({
       requestVersion: req.requestVersion,
       orderDisplayNumber: order.displayNumber,
@@ -239,6 +254,8 @@ export const recordDealerResponse = internalMutation({
     costShipping: v.optional(v.union(v.number(), v.null())),
     costLicense: v.optional(v.union(v.number(), v.null())),
     readyAt: v.optional(v.union(v.number(), v.null())),
+    priceExpiresAt: v.optional(v.number()),
+    holdOrderNumber: v.optional(v.string()),
     holdRef: v.optional(v.string()),
     holdUntil: v.optional(v.number()),
     note: v.optional(v.string()),
@@ -270,10 +287,12 @@ export const recordDealerResponse = internalMutation({
       availability: args.availability,
       sku: args.sku ?? null,
       quantity: args.quantity ?? null,
-      costUnit: args.costUnit ?? null,
-      costShipping: args.costShipping ?? null,
-      costLicense: args.costLicense ?? null,
-      readyAt: args.readyAt ?? null,
+      costUnit: args.costUnit,
+      costShipping: args.costShipping,
+      costLicense: args.costLicense,
+      readyAt: args.readyAt,
+      priceExpiresAt: args.priceExpiresAt ?? null,
+      holdOrderNumber: args.holdOrderNumber ?? null,
       holdRef: args.holdRef ?? null,
       holdUntil: args.holdUntil ?? null,
       note: args.note ?? null,
@@ -285,9 +304,7 @@ export const recordDealerResponse = internalMutation({
     if (req.status === "RESPONDED" || req.consumedAt !== undefined) {
       const existingResp = await ctx.db
         .query("responses")
-        .withIndex("by_store_request", (q) =>
-          q.eq("storeId", req.storeId).eq("requestId", req._id),
-        )
+        .withIndex("by_store_request", (q) => q.eq("storeId", req.storeId).eq("requestId", req._id))
         .first();
       if (existingResp && existingResp.payloadDigest === payloadDigest && existingResp.evidenceId) {
         return {
@@ -296,19 +313,32 @@ export const recordDealerResponse = internalMutation({
           duplicate: true,
         };
       }
-      throw raksaError(
-        "IDEMPOTENCY_CONFLICT",
-        "Permintaan ini sudah dijawab sebelumnya dengan isi berbeda.",
-      );
+      throw raksaError("IDEMPOTENCY_CONFLICT", "Permintaan ini sudah dijawab sebelumnya dengan isi berbeda.");
     }
 
     if (!(now < req.expiresAt)) {
       throw raksaError("EXPIRED", "Batas waktu pengisian tautan sudah berakhir.");
     }
 
-    // Dealer replies ONLY write sources/claims/responses — NEVER write owner or buyer Decisions!
+    if (req.status !== "WAIT_REPLY") throw raksaError("FORBIDDEN", "Tautan tidak aktif.");
+    const recovery = await currentRequest(ctx, req);
+    const dealerId = ctx.db.normalizeId("dealers", req.recipient);
+    if (!dealerId || (await ctx.db.get(dealerId))?.storeId !== req.storeId)
+      throw raksaError("FORBIDDEN", "Dealer tidak cocok.");
+    if (
+      !["HELD", "READY", "CONFIRMED", "LISTED", "UNAVAILABLE", "UNKNOWN"].includes(args.availability) ||
+      ![args.costUnit, args.costShipping, args.costLicense, args.quantity].every(
+        (x) => x == null || (Number.isSafeInteger(x) && x >= 0),
+      ) ||
+      ![args.readyAt, args.holdUntil, args.priceExpiresAt].every(
+        (x) => x == null || (Number.isSafeInteger(x) && x > 0),
+      )
+    )
+      throw raksaError("VALIDATION_ERROR", "Nilai balasan tidak valid.");
+    // Dealer replies cannot authorize a message, promise change or PO.
     const sourceId = await ctx.db.insert("sources", {
       storeId: req.storeId,
+      dealerId,
       kind: "CHAT",
       title: `Balasan Dealer (${req.subject})`,
       rawText: payload,
@@ -321,6 +351,7 @@ export const recordDealerResponse = internalMutation({
     const claimId = await ctx.db.insert("claims", {
       storeId: req.storeId,
       sourceId,
+      dealerId,
       locator: `respons permintaan v${req.requestVersion}`,
       skuScope: args.sku?.trim() || "GENERAL",
       field: "dealer_reply",
@@ -331,6 +362,72 @@ export const recordDealerResponse = internalMutation({
       createdAt: now,
     });
 
+    const order = assertStoreScope(await ctx.db.get(req.orderId), req.storeId);
+    const sku = args.sku?.trim();
+    const offer = req.offerId ? assertStoreScope(await ctx.db.get(req.offerId), req.storeId) : null;
+    if (
+      offer &&
+      (offer.dealerId !== dealerId ||
+        offer.sku !== sku ||
+        offer.version !== req.offerVersion ||
+        offer.pendingIngestion)
+    ) {
+      throw raksaError("STALE_PLAN", "SKU atau versi penawaran tidak sesuai permintaan.");
+    }
+    if (offer) {
+      const ref = args.holdRef?.trim();
+      const held =
+        ref &&
+        args.holdOrderNumber?.trim() === order.displayNumber &&
+        args.quantity === 1 &&
+        args.holdUntil !== undefined &&
+        args.holdUntil > now &&
+        ["HELD", "READY", "CONFIRMED"].includes(args.availability);
+      if (held) {
+        const dup = await ctx.db
+          .query("holds")
+          .withIndex("by_store_dealer_hold_ref", (q) =>
+            q.eq("storeId", req.storeId).eq("dealerId", dealerId).eq("ref", ref),
+          )
+          .first();
+        if (dup) throw raksaError("VALIDATION_ERROR", "Referensi reservasi sudah digunakan.");
+        await ctx.db.insert("holds", {
+          storeId: req.storeId,
+          dealerId,
+          offerId: offer._id,
+          orderId: req.orderId,
+          sku: offer.sku,
+          ref,
+          quantity: 1,
+          expiresAt: args.holdUntil!,
+          sourceClaimId: claimId,
+          status: "ACTIVE",
+          createdAt: now,
+        });
+      }
+      await ctx.db.patch(offer._id, {
+        availabilityStatus: held
+          ? "HELD"
+          : args.availability === "UNAVAILABLE"
+            ? "UNAVAILABLE"
+            : ["READY", "CONFIRMED"].includes(args.availability)
+              ? "CONFIRMED"
+              : "LISTED",
+        quantity: args.quantity ?? offer.quantity,
+        costUnit: args.costUnit === undefined ? offer.costUnit : args.costUnit,
+        costShipping: args.costShipping === undefined ? offer.costShipping : args.costShipping,
+        costLicense: args.costLicense === undefined ? offer.costLicense : args.costLicense,
+        readyAt: args.readyAt === undefined ? offer.readyAt : args.readyAt,
+        priceExpiresAt:
+          args.priceExpiresAt ??
+          ([args.costUnit, args.costShipping, args.costLicense].some((x) => x !== undefined)
+            ? null
+            : offer.priceExpiresAt),
+        version: offer.version + 1,
+        claimIds: [...offer.claimIds, claimId],
+        updatedAt: now,
+      });
+    }
     const responseId = await ctx.db.insert("responses", {
       storeId: req.storeId,
       requestId: req._id,
@@ -349,7 +446,10 @@ export const recordDealerResponse = internalMutation({
       consumedAt: now,
     });
 
+    await signalGate(ctx, recovery, req.role);
     await ctx.db.patch(req.caseId, {
+      pendingRequestId: undefined,
+      pendingPlanId: undefined,
       state: "INVESTIGATING",
       nextActor: "REZA",
       updatedAt: now,
@@ -382,6 +482,8 @@ export const respondDealer = action({
     costShipping: v.optional(v.union(v.number(), v.null())),
     costLicense: v.optional(v.union(v.number(), v.null())),
     readyAt: v.optional(v.union(v.number(), v.null())),
+    priceExpiresAt: v.optional(v.number()),
+    holdOrderNumber: v.optional(v.string()),
     holdRef: v.optional(v.string()),
     holdUntil: v.optional(v.number()),
     note: v.optional(v.string()),
@@ -440,16 +542,12 @@ export const recordBuyerResponse = internalMutation({
     if (req.status === "RESPONDED" || req.consumedAt !== undefined) {
       const existingResp = await ctx.db
         .query("responses")
-        .withIndex("by_store_request", (q) =>
-          q.eq("storeId", req.storeId).eq("requestId", req._id),
-        )
+        .withIndex("by_store_request", (q) => q.eq("storeId", req.storeId).eq("requestId", req._id))
         .first();
       const existingDec = (
         await ctx.db
           .query("decisions")
-          .withIndex("by_store_case", (q) =>
-            q.eq("storeId", req.storeId).eq("caseId", req.caseId),
-          )
+          .withIndex("by_store_case", (q) => q.eq("storeId", req.storeId).eq("caseId", req.caseId))
           .collect()
       ).find((d) => d.requestId === req._id && d.actor === "BUYER");
 
@@ -472,7 +570,9 @@ export const recordBuyerResponse = internalMutation({
     }
 
     // Bind buyer consent strictly to server diffSnapshot; ignore any instructions in optional note.
-    const diffDigest = await sha256Hex(req.diffSnapshot ?? "[]");
+    if (req.status !== "WAIT_REPLY") throw raksaError("FORBIDDEN", "Tautan tidak aktif.");
+    const recovery = await currentRequest(ctx, req);
+    const diffDigest = await buyerDigest(recovery.baseRevisionId, readDiff(req));
     const decisionId = await ctx.db.insert("decisions", {
       storeId: req.storeId,
       caseId: req.caseId,
@@ -506,7 +606,10 @@ export const recordBuyerResponse = internalMutation({
     });
 
     // Buyer approval NEVER moves case directly to READY; owner still authorizes PO separately (E08).
+    await signalGate(ctx, recovery, req.role);
     await ctx.db.patch(req.caseId, {
+      pendingRequestId: undefined,
+      pendingPlanId: args.accepted ? req.planId : undefined,
       state: "INVESTIGATING",
       nextActor: "REZA",
       updatedAt: now,

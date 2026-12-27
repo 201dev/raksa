@@ -4,7 +4,7 @@ Raksa dirancang sebagai **Vertical SaaS untuk pengadaan toko komputer independen
 
 **Investigate → Prevent → Recover** adalah pembeda yang diuji di MVP. Reza menelusuri bukti dealer, menandai risiko biaya dan stok sebelum DP, lalu mencari pengganti yang menjaga kesepakatan jika pasokan berubah setelah DP.
 
-**Status prototipe lokal** — ruang pesanan lokal dengan simulasi HPP, DP dan margin. Backend Convex memiliki query internal untuk anggaran dan komponen Workflow terdaftar. Penyimpanan pesanan, autentikasi, integrasi Reza dengan Arilo, impor, ekspor, dan deployment publik masih dalam rencana.
+**Status prototipe lokal** — UI contoh memakai data sintetis di memori. Backend Convex menyediakan sesi demo, pesanan, pencatatan DP, impor XLSX, investigasi Reza, persetujuan, penerbitan PO internal dan ekspor PDF. Tes integrasi menjalankan Convex Workflow lokal dengan respons Arilo tiruan. Integrasi layar, verifikasi pada deployment dev dan uji model nyata tetap perlu diperiksa sebelum rilis.
 
 ## Mulai cepat
 
@@ -19,7 +19,7 @@ Buka alamat Vite di terminal. Halaman contoh bekerja tanpa akun dan tanpa API ke
 
 ## Backend lokal
 
-Pada clone baru tanpa konfigurasi Convex, jalankan perintah berikut di terminal terpisah. CLI mengunduh backend lokal, menulis `.env.local`, menerapkan skema kosong dan memasang Workflow. Mulai ulang Vite setelah variabel lingkungan berubah.
+Pada clone baru tanpa konfigurasi Convex, jalankan perintah berikut di terminal terpisah. CLI mengunduh backend lokal, menulis `.env.local`, menerapkan skema Raksa dan memasang Workflow. Mulai ulang Vite setelah variabel lingkungan berubah.
 
 ```sh
 CONVEX_AGENT_MODE=anonymous bun run backend
@@ -35,7 +35,9 @@ Untuk sesi berikutnya gunakan `bun run backend`. Periksa target deployment sebel
 
 ### Konfigurasi Reza saat integrasi
 
-Pratinjau lokal dan tes otomatis standar tidak memerlukan kunci model. Integrasi Arilo belum diterapkan.
+Pratinjau lokal dan tes otomatis standar tidak memerlukan kunci model. Untuk mengulang alur sintetis tanpa jaringan, jalankan `bunx vitest run tests/integration/demoSession.test.ts`. Tes mencakup dua toko, aktivasi tautan, reservasi dealer, persetujuan atau penolakan pembeli, perubahan harga dan penerbitan satu PO.
+
+Untuk login demo, atur `RAKSA_DEMO_ALPHA_KEY` dan `RAKSA_DEMO_BETA_KEY` secara terpisah di environment backend Convex. Gunakan nilai acak yang berbeda dengan panjang minimal 32 karakter. Atur `APP_ORIGIN` sesuai alamat aplikasi sebelum membuat tautan. Lihat [kontrak integrasi](docs/ARCHITECTURE.md#kontrak-integrasi-demo).
 
 Atur `ARILO_API_KEY` dan `ARILO_MODEL` hanya di environment backend Convex. Verifikasi ID aktual GLM 5.3 Flash di Arilo sebelum mengisi `ARILO_MODEL`. Jangan gunakan awalan `VITE_` atau mencetak kunci ke log.
 
@@ -78,8 +80,8 @@ Playwright memulai Vite sendiri di port 4173. Jika memakai Chromium lokal, isi `
 
 > Dealer A kehabisan stok. Pertahankan harga Rp10 juta, RAM minimal 16 GB, Office permanen, garansi resmi dan margin minimal 6%. Unit harus bisa diambil sebelum Jumat. DP sudah masuk.
 
-Reza menemukan dua catatan berbeda tentang Office. Pemilik menyetujui permintaan klarifikasi. Dealer menyatakan lisensi hanya trial. Reza menghitung ulang lewat alat, mengusulkan alternatif, dan menampilkan bukti untuk setiap perubahan. Pembeli memutuskan perubahan warna. Pemilik melihat biaya terakhir dan mengizinkan PO. Jika biaya berubah sebelum eksekusi, Raksa menahan PO dan membuka kembali investigasi.
+Reza menemukan dua catatan berbeda tentang Office. Pemilik menyetujui permintaan klarifikasi. Dealer menyatakan lisensi hanya trial. Reza menghitung ulang lewat alat, mengusulkan alternatif, dan menampilkan bukti untuk setiap perubahan. Pembeli memutuskan perubahan warna. Pemilik melihat biaya terakhir dan mengizinkan PO. Jika biaya berubah sebelum eksekusi, Raksa menahan PO. Pemilik perlu meninjau ulang penawaran.
 
 ## Rilis dan pengakuan
 
-Konfigurasi Vercel memuat fallback SPA. Deployment, kredensial demo dan uji pengguna belum tersedia. Tim belum memilih lisensi distribusi. Codex membantu menyusun dokumentasi, ilustrasi dan kode awal. Catat kontribusi tim dan lisensi dependensi sebelum publikasi.
+Konfigurasi Vercel memuat fallback SPA. Periksa kesiapan deployment, konfigurasi demo dan hasil uji pengguna sebelum publikasi. Tim belum memilih lisensi distribusi. Codex membantu menyusun dokumentasi, ilustrasi dan kode awal. Catat kontribusi tim dan lisensi dependensi sebelum publikasi.

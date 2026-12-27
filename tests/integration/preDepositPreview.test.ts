@@ -136,6 +136,28 @@ describe("R12 pemeriksaan sebelum DP & kebijakan margin toko", () => {
         name: "Dealer C",
         createdAt: NOW,
       });
+      const proofSource = await ctx.db.insert("sources", {
+        storeId,
+        dealerId: dealerId,
+        kind: "CHAT",
+        title: "Simulasi",
+        digest: "test-hold",
+        sourceTime: NOW,
+        importedAt: NOW,
+        status: "PARSED",
+      });
+      const proofId = await ctx.db.insert("claims", {
+        storeId,
+        sourceId: proofSource,
+        dealerId: dealerId,
+        locator: "1",
+        skuScope: "SLIM3-16-OHS",
+        field: "dealer_reply",
+        value: "Penawaran sintetis",
+        status: "ACTIVE",
+        searchText: "simulasi",
+        createdAt: NOW,
+      });
       const id = await ctx.db.insert("offers", {
         storeId,
         dealerId,
@@ -154,7 +176,7 @@ describe("R12 pemeriksaan sebelum DP & kebijakan margin toko", () => {
         color: "abu-abu",
         readyAt: DEADLINE - 3_600_000,
         priceExpiresAt: NOW + 12 * 3_600_000,
-        claimIds: [],
+        claimIds: [proofId],
         version: 1,
         updatedAt: NOW,
       });

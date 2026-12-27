@@ -87,6 +87,8 @@ export const seedRQ0281 = mutation({
           requirements: {
             productName: "Laptop 14 inci 16GB OHS",
             minRamGb: 16,
+            minSsdGb: 512,
+            condition: "NEW",
             officeLicense: "OHS permanen",
             warrantyType: "resmi",
             color: "abu-abu",
@@ -122,6 +124,7 @@ export const seedRQ0281 = mutation({
           costLicense: 600_000,
           costOther: 0,
           ramGb: 16,
+          ssdGb: 512,
           officeLicense: "trial",
           warrantyType: "resmi",
           color: "abu-abu",
@@ -133,6 +136,32 @@ export const seedRQ0281 = mutation({
           synthetic: true,
         });
 
+        const rawText =
+          "Penawaran simulasi TB14-G7-16-OHS-BLU Rp9.250.000, kirim Rp50.000, OHS permanen termasuk, tanpa biaya lain.";
+        const sourceId = await ctx.db.insert("sources", {
+          storeId: session.storeId,
+          dealerId: dealerC,
+          kind: "CHAT",
+          title: "Konfirmasi simulasi",
+          rawText,
+          digest: await sha256Hex(rawText),
+          sourceTime: now,
+          importedAt: now,
+          status: "PARSED",
+          synthetic: true,
+        });
+        const claimId = await ctx.db.insert("claims", {
+          storeId: session.storeId,
+          sourceId,
+          dealerId: dealerC,
+          locator: "1",
+          skuScope: "TB14-G7-16-OHS-BLU",
+          field: "chat_message",
+          value: rawText,
+          status: "ACTIVE",
+          searchText: rawText,
+          createdAt: now,
+        });
         await ctx.db.insert("offers", {
           storeId: session.storeId,
           dealerId: dealerC,
@@ -146,12 +175,13 @@ export const seedRQ0281 = mutation({
           costLicense: 0,
           costOther: 0,
           ramGb: 16,
+          ssdGb: 512,
           officeLicense: "OHS permanen",
           warrantyType: "resmi",
           color: "biru",
           readyAt: deadlineExclusive - 12 * 3_600_000,
           priceExpiresAt: now + 24 * 3_600_000,
-          claimIds: [],
+          claimIds: [claimId],
           version: 1,
           updatedAt: now,
           synthetic: true,

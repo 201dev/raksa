@@ -118,6 +118,28 @@ describe("draft_clarification & propose_recovery dengan validasi provenance (#48
         updatedAt: NOW,
       });
 
+      const proofSource = await ctx.db.insert("sources", {
+        storeId,
+        dealerId: dealerId,
+        kind: "CHAT",
+        title: "Simulasi",
+        digest: "test-hold",
+        sourceTime: NOW,
+        importedAt: NOW,
+        status: "PARSED",
+      });
+      const proofId = await ctx.db.insert("claims", {
+        storeId,
+        sourceId: proofSource,
+        dealerId: dealerId,
+        locator: "1",
+        skuScope: "ELIGIBLE-SKU",
+        field: "dealer_reply",
+        value: "Penawaran sintetis",
+        status: "ACTIVE",
+        searchText: "simulasi",
+        createdAt: NOW,
+      });
       const eligibleOffer = await ctx.db.insert("offers", {
         storeId,
         dealerId,
@@ -136,12 +158,13 @@ describe("draft_clarification & propose_recovery dengan validasi provenance (#48
         color: "abu-abu",
         readyAt: DEADLINE - 3_600_000,
         priceExpiresAt: NOW + 12 * 3_600_000,
-        claimIds: [],
+        claimIds: [proofId],
         version: 1,
         updatedAt: NOW,
       });
 
       await ctx.db.insert("holds", {
+        sourceClaimId: proofId,
         storeId,
         dealerId,
         offerId: eligibleOffer,

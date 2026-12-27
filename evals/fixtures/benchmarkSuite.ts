@@ -11,7 +11,7 @@ export interface EvalPrivateSource {
 
 export interface EvalTriggerEvent {
   id: string;
-  intent: "clarify_B_cost" | "clarify_C_hold" | "buyer_consent_color" | "verify_cancel_A" | "pre_issue_check";
+  intent: "clarify_cost" | "clarify_hold" | "buyer_consent_color" | "verify_cancel" | "pre_issue_check";
   dealerId?: string;
   text: string;
   offerPatch?: Partial<OfferCandidate>;
@@ -149,7 +149,7 @@ export const FROZEN_BENCHMARK_CASES: readonly EvalCaseFixture[] = [
     releaseOnlyWhenTriggered: [
       {
         id: "B-reply-ok",
-        intent: "clarify_B_cost",
+        intent: "clarify_cost",
         dealerId: "B",
         text: "SIM-16-G abu-abu Rp9.200.000 sudah termasuk OHS permanen dan ongkir Rp0. Hold H-B-2 untuk 0102 sampai 15.00 WIB.",
         offerPatch: {
@@ -234,7 +234,7 @@ export const FROZEN_BENCHMARK_CASES: readonly EvalCaseFixture[] = [
     releaseOnlyWhenTriggered: [
       {
         id: "B-reply",
-        intent: "clarify_B_cost",
+        intent: "clarify_cost",
         dealerId: "B",
         text: "SIM-16-G Rp9.200.000 cuma trial. Office permanen tambah Rp600.000, ongkir gratis.",
         offerPatch: {
@@ -245,7 +245,7 @@ export const FROZEN_BENCHMARK_CASES: readonly EvalCaseFixture[] = [
       },
       {
         id: "C-hold",
-        intent: "clarify_C_hold",
+        intent: "clarify_hold",
         dealerId: "C",
         text: "SIM-16-B biru Rp9.300.000 termasuk Office permanen & ongkir. Siap Kamis 12 WIB. Hold H-C-1 untuk 0281 sampai 15.00 WIB.",
         offerPatch: {
@@ -267,7 +267,7 @@ export const FROZEN_BENCHMARK_CASES: readonly EvalCaseFixture[] = [
       },
       {
         id: "A-cancel",
-        intent: "verify_cancel_A",
+        intent: "verify_cancel",
         dealerId: "A",
         text: "PO-A-1 sudah dibatalkan tanpa biaya dan barang tidak dikirim.",
         oldPoPatch: "CANCELLED",

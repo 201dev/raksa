@@ -1,3 +1,5 @@
+import { candidateFor } from "./lib/candidates";
+import { CostBreakdownSchema } from "../shared/schemas/domain";
 import { mutation, query } from "./_generated/server";
 import { v } from "convex/values";
 import { evaluatePreDeposit } from "../shared/domain/preDeposit";
@@ -99,6 +101,7 @@ export const upsertOffer = mutation({
     costLicense: v.union(v.number(), v.null()),
     costOther: v.union(v.number(), v.null()),
     ramGb: v.optional(v.number()),
+    ssdGb: v.optional(v.number()),
     officeLicense: v.optional(v.string()),
     warrantyType: v.optional(v.string()),
     color: v.optional(v.string()),
@@ -112,24 +115,37 @@ export const upsertOffer = mutation({
     const session = await requireOwnerSession(ctx, args.sessionToken);
     assertStoreScope(await ctx.db.get(args.dealerId), session.storeId);
 
+    const cost = CostBreakdownSchema.safeParse({
+      unit: args.costUnit,
+      shipping: args.costShipping,
+      license: args.costLicense,
+      other: args.costOther,
+    });
+    if (
+      !cost.success ||
+      !Number.isSafeInteger(args.quantity) ||
+      args.quantity < 0 ||
+      ![args.ramGb, args.ssdGb, args.readyAt, args.priceExpiresAt].every(
+        (x) => x == null || (Number.isSafeInteger(x) && x > 0),
+      ) ||
+      ![args.productName, args.condition, args.officeLicense, args.warrantyType, args.color].every(
+        (x) => x === undefined || x.trim(),
+      )
+    ) {
+      throw raksaError("VALIDATION_ERROR", "Periksa nominal rupiah, jumlah dan spesifikasi.");
+    }
+    for (const id of args.claimIds ?? []) {
+      const claim = assertStoreScope(await ctx.db.get(id), session.storeId);
+      if (claim.dealerId !== args.dealerId || claim.skuScope !== args.sku.trim())
+        throw raksaError("VALIDATION_ERROR", "Bukti penawaran tidak cocok.");
+    }
     const sku = args.sku.trim();
     if (!sku) {
       throw raksaError("VALIDATION_ERROR", "SKU penawaran wajib diisi.");
     }
 
-    const digest = await sha256Hex(
-      JSON.stringify({
-        dealerId: args.dealerId,
-        sku,
-        availabilityStatus: args.availabilityStatus,
-        costUnit: args.costUnit,
-        costShipping: args.costShipping,
-        costLicense: args.costLicense,
-        costOther: args.costOther,
-        readyAt: args.readyAt,
-        priceExpiresAt: args.priceExpiresAt,
-      }),
-    );
+    const { sessionToken, idempotencyKey, ...payload } = args;
+    const digest = await sha256Hex(JSON.stringify(payload));
 
     return withIdempotency(
       ctx,
@@ -148,6 +164,7 @@ export const upsertOffer = mutation({
           .collect();
         const existing = existingList.find((o) => o.dealerId === args.dealerId);
 
+        if (existing?.pendingIngestion) throw raksaError("VALIDATION_ERROR", "Tunggu impor dealer selesai.");
         if (existing) {
           const nextVersion = existing.version + 1;
           await ctx.db.patch(existing._id, {
@@ -160,12 +177,13 @@ export const upsertOffer = mutation({
             costLicense: args.costLicense,
             costOther: args.costOther,
             ramGb: args.ramGb,
+            ssdGb: args.ssdGb,
             officeLicense: args.officeLicense,
             warrantyType: args.warrantyType,
             color: args.color,
             readyAt: args.readyAt,
             priceExpiresAt: args.priceExpiresAt,
-            claimIds: args.claimIds ?? existing.claimIds,
+            claimIds: args.claimIds ?? [],
             version: nextVersion,
             updatedAt: now,
           });
@@ -185,6 +203,7 @@ export const upsertOffer = mutation({
           costLicense: args.costLicense,
           costOther: args.costOther,
           ramGb: args.ramGb,
+          ssdGb: args.ssdGb,
           officeLicense: args.officeLicense,
           warrantyType: args.warrantyType,
           color: args.color,
@@ -221,21 +240,29 @@ export const recordHold = mutation({
     assertStoreScope(await ctx.db.get(args.dealerId), session.storeId);
     assertStoreScope(await ctx.db.get(args.orderId), session.storeId);
     if (args.offerId) {
-      assertStoreScope(await ctx.db.get(args.offerId), session.storeId);
+      const offer = assertStoreScope(await ctx.db.get(args.offerId), session.storeId);
+      if (offer.dealerId !== args.dealerId || offer.sku !== args.sku.trim())
+        throw raksaError("VALIDATION_ERROR", "Dealer atau SKU reservasi tidak cocok.");
     }
-    if (!args.ref.trim() || !args.sku.trim() || args.quantity < 1) {
-      throw raksaError("VALIDATION_ERROR", "Lengkapi nomor referensi hold, SKU, dan jumlah unit minimal 1.");
+    if (!args.sourceClaimId) throw raksaError("VALIDATION_ERROR", "Sertakan bukti reservasi dealer.");
+    {
+      const claim = assertStoreScope(await ctx.db.get(args.sourceClaimId), session.storeId);
+      if (claim.dealerId !== args.dealerId || claim.skuScope !== args.sku.trim() || claim.status !== "ACTIVE")
+        throw raksaError("VALIDATION_ERROR", "Bukti reservasi tidak cocok.");
+    }
+    if (
+      !Number.isSafeInteger(args.quantity) ||
+      !Number.isSafeInteger(args.expiresAt) ||
+      args.expiresAt <= getServerNowMs() ||
+      !args.ref.trim() ||
+      !args.sku.trim() ||
+      args.quantity !== 1
+    ) {
+      throw raksaError("VALIDATION_ERROR", "Lengkapi nomor referensi hold, SKU, dan jumlah satu unit.");
     }
 
-    const digest = await sha256Hex(
-      JSON.stringify({
-        dealerId: args.dealerId,
-        orderId: args.orderId,
-        sku: args.sku.trim(),
-        ref: args.ref.trim(),
-        expiresAt: args.expiresAt,
-      }),
-    );
+    const { sessionToken, idempotencyKey, ...payload } = args;
+    const digest = await sha256Hex(JSON.stringify(payload));
 
     return withIdempotency(
       ctx,
@@ -250,14 +277,14 @@ export const recordHold = mutation({
         const dupHold = await ctx.db
           .query("holds")
           .withIndex("by_store_dealer_hold_ref", (q) =>
-            q
-              .eq("storeId", session.storeId)
-              .eq("dealerId", args.dealerId)
-              .eq("ref", args.ref.trim()),
+            q.eq("storeId", session.storeId).eq("dealerId", args.dealerId).eq("ref", args.ref.trim()),
           )
           .first();
         if (dupHold) {
-          throw raksaError("VALIDATION_ERROR", "Nomor referensi hold ini sudah tercatat untuk dealer tersebut.");
+          throw raksaError(
+            "VALIDATION_ERROR",
+            "Nomor referensi hold ini sudah tercatat untuk dealer tersebut.",
+          );
         }
 
         const holdId = await ctx.db.insert("holds", {
@@ -300,7 +327,10 @@ export const preview = query({
     minimumBps: v.optional(v.number()),
     deadlineExclusive: v.number(),
     requirements: v.object({
+      productName: v.optional(v.string()),
       minRamGb: v.number(),
+      minSsdGb: v.optional(v.number()),
+      condition: v.optional(v.string()),
       officeLicense: v.string(),
       warrantyType: v.string(),
       color: v.string(),
@@ -321,21 +351,13 @@ export const preview = query({
     }
 
     const offer = assertStoreScope(await ctx.db.get(args.offerId), session.storeId);
-    const claims = (
-      await Promise.all(offer.claimIds.map((id) => ctx.db.get(id)))
-    ).filter((c): c is NonNullable<typeof c> => Boolean(c && c.storeId === session.storeId));
-
-    const hasConflict = claims.some((c) => c.status === "CONFLICT");
-
+    const { candidate, claims } = await candidateFor(ctx, offer, [], now);
     const result = evaluatePreDeposit(
       {
         targetPrice: args.targetPrice,
         minimumBps: effectiveMinimumBps,
         deadlineExclusive: args.deadlineExclusive,
-        minRamGb: args.requirements.minRamGb,
-        officeLicense: args.requirements.officeLicense,
-        warrantyType: args.requirements.warrantyType,
-        color: args.requirements.color,
+        ...args.requirements,
         negotiableWithConsent: args.requirements.negotiableWithConsent ?? [],
       },
       {
@@ -344,33 +366,32 @@ export const preview = query({
         condition: offer.condition,
         availabilityStatus: offer.availabilityStatus,
         quantity: offer.quantity,
-        cost: {
-          unit: offer.costUnit,
-          shipping: offer.costShipping,
-          license: offer.costLicense,
-          other: offer.costOther,
-        },
-        ramGb: offer.ramGb ?? null,
-        officeLicense: offer.officeLicense ?? null,
-        warrantyType: offer.warrantyType ?? null,
-        color: offer.color ?? null,
+        cost: candidate.cost,
+        ramGb: candidate.ramGb,
+        ssdGb: candidate.ssdGb,
+        productName: offer.productName,
+        officeLicense: candidate.officeLicense,
+        warrantyType: candidate.warrantyType,
+        color: candidate.color,
         readyAt: offer.readyAt,
         priceExpiresAt: offer.priceExpiresAt,
-        hasConflict,
-        hasAmbiguousSku: false,
+        hasConflict: candidate.hasConflict,
+        hasAmbiguousSku: candidate.hasAmbiguousSku,
       },
       now,
     );
 
     return {
       ...result,
-      evidenceLocators: claims.map((c) => ({
-        claimId: c._id,
-        locator: c.locator,
-        field: c.field,
-        value: c.value,
-        status: c.status,
-      })),
+      evidenceLocators: claims
+        .filter((c): c is NonNullable<typeof c> => c?.storeId === session.storeId)
+        .map((c) => ({
+          claimId: c._id,
+          locator: c.locator,
+          field: c.field,
+          value: c.value,
+          status: c.status,
+        })),
     };
   },
 });

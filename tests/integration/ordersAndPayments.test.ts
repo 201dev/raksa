@@ -12,12 +12,7 @@ afterEach(() => {
   clearTestClock();
 });
 
-async function setupOwner(
-  t: ReturnType<typeof convexTest>,
-  slug: string,
-  token: string,
-  now: number,
-) {
+async function setupOwner(t: ReturnType<typeof convexTest>, slug: string, token: string, now: number) {
   const tokenDigest = await sha256Hex(token);
   return t.run(async (ctx) => {
     const storeId = await ctx.db.insert("stores", {
@@ -93,10 +88,20 @@ describe("orders, payments, offers & devSeed (#30)", () => {
     });
     expect(created.version).toBe(1);
 
+    await expect(
+      t.mutation(api.orders.confirmPayment, {
+        sessionToken: tokenA,
+        idempotencyKey: "missing",
+        orderId: created.orderId,
+        reference: "TRF-001",
+        amount: 2000000,
+      }),
+    ).rejects.toThrow("VALIDATION_ERROR");
     const dp = await t.mutation(api.orders.confirmPayment, {
       sessionToken: tokenA,
       idempotencyKey: "dp-1",
       orderId: created.orderId,
+      evidenceNote: "Pemeriksaan sintetis",
       reference: "TRF-001",
       amount: 2_000_000,
     });
@@ -108,6 +113,7 @@ describe("orders, payments, offers & devSeed (#30)", () => {
         sessionToken: tokenA,
         idempotencyKey: "dp-dup-ref",
         orderId: created.orderId,
+        evidenceNote: "Pemeriksaan sintetis",
         reference: "TRF-001",
         amount: 1_000_000,
       }),
@@ -118,6 +124,7 @@ describe("orders, payments, offers & devSeed (#30)", () => {
         sessionToken: tokenA,
         idempotencyKey: "dp-over",
         orderId: created.orderId,
+        evidenceNote: "Pemeriksaan sintetis",
         reference: "TRF-002",
         amount: 8_000_001,
       }),
@@ -129,7 +136,16 @@ describe("orders, payments, offers & devSeed (#30)", () => {
       code: "DLR-C",
       name: "Dealer C",
     });
+    const evidence = await t.mutation(api.sources.submitChat, {
+      sessionToken: tokenA,
+      idempotencyKey: "chat",
+      dealerId,
+      skuScope: "TB14-OHS",
+      title: "Bukti sintetis",
+      rawChat: "TB14-OHS Rp9.200.000 + ongkir Rp100.000, lisensi termasuk, HLD-001 satu unit.",
+    });
     const offer = await t.mutation(api.offers.upsertOffer, {
+      claimIds: evidence.claimIds,
       sessionToken: tokenA,
       idempotencyKey: "off-1",
       dealerId,
@@ -153,6 +169,7 @@ describe("orders, payments, offers & devSeed (#30)", () => {
 
     await t.mutation(api.offers.recordHold, {
       sessionToken: tokenA,
+      sourceClaimId: evidence.claimIds[0]!,
       idempotencyKey: "hold-1",
       dealerId,
       offerId: offer.offerId,
@@ -166,6 +183,7 @@ describe("orders, payments, offers & devSeed (#30)", () => {
     await expect(
       t.mutation(api.offers.recordHold, {
         sessionToken: tokenA,
+        sourceClaimId: evidence.claimIds[0]!,
         idempotencyKey: "hold-dup",
         dealerId,
         orderId: created.orderId,
@@ -205,8 +223,8 @@ describe("orders, payments, offers & devSeed (#30)", () => {
     expect(listA[0]?.synthetic).toBe(true);
     expect(listB).toHaveLength(0);
 
-    await expect(
-      t.query(api.orders.get, { sessionToken: tokenB, orderId: seeded.orderId }),
-    ).rejects.toThrow("NOT_FOUND");
+    await expect(t.query(api.orders.get, { sessionToken: tokenB, orderId: seeded.orderId })).rejects.toThrow(
+      "NOT_FOUND",
+    );
   });
 });
