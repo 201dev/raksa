@@ -41,6 +41,7 @@ import type * as lib_projections from "../lib/projections.js";
 import type * as lib_tokens from "../lib/tokens.js";
 import type * as offers from "../offers.js";
 import type * as orders from "../orders.js";
+import type * as purchaseOrders from "../purchaseOrders.js";
 import type * as recoveries from "../recoveries.js";
 import type * as requests from "../requests.js";
 import type * as sources from "../sources.js";
@@ -87,6 +88,7 @@ declare const fullApi: ApiFromModules<{
   "lib/tokens": typeof lib_tokens;
   offers: typeof offers;
   orders: typeof orders;
+  purchaseOrders: typeof purchaseOrders;
   recoveries: typeof recoveries;
   requests: typeof requests;
   sources: typeof sources;
