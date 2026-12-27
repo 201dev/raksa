@@ -1,6 +1,7 @@
 import { mutation, query } from "./_generated/server";
 import { internal } from "./_generated/api";
 import { v } from "convex/values";
+import { splitChatMessages } from "./ingestion/chatParser";
 import { assertStoreScope, requireOwnerSession, sha256Hex } from "./lib/auth";
 import { getServerNowMs } from "./lib/clock";
 import { raksaError } from "./lib/errors";
@@ -240,5 +241,189 @@ export const listByDealer = query({
       )
       .order("desc")
       .collect();
+  },
+});
+
+export const submitChat = mutation({
+  args: {
+    sessionToken: v.string(),
+    idempotencyKey: v.string(),
+    dealerId: v.id("dealers"),
+    skuScope: v.string(),
+    title: v.string(),
+    rawChat: v.string(),
+    sourceTime: v.optional(v.number()),
+    synthetic: v.optional(v.boolean()),
+  },
+  returns: v.object({
+    sourceId: v.id("sources"),
+    claimIds: v.array(v.id("claims")),
+  }),
+  handler: async (ctx, args) => {
+    const session = await requireOwnerSession(ctx, args.sessionToken);
+    assertStoreScope(await ctx.db.get(args.dealerId), session.storeId);
+
+    const messages = splitChatMessages(args.rawChat);
+    if (messages.length === 0) {
+      throw raksaError("VALIDATION_ERROR", "Tempel isi percakapan dealer terlebih dahulu.");
+    }
+
+    const digest = await sha256Hex(`CHAT:${args.dealerId}:${args.rawChat}`);
+    return withIdempotency(
+      ctx,
+      {
+        storeId: session.storeId,
+        actor: `OWNER:${session.userId}`,
+        operation: "sources.submitChat",
+        key: args.idempotencyKey,
+        payloadDigest: digest,
+      },
+      async () => {
+        const now = getServerNowMs();
+        const sourceId = await ctx.db.insert("sources", {
+          storeId: session.storeId,
+          dealerId: args.dealerId,
+          kind: "CHAT",
+          title: args.title.trim() || "Tempel Chat Dealer",
+          rawText: args.rawChat,
+          digest,
+          sourceTime: args.sourceTime ?? now,
+          importedAt: now,
+          status: "PARSED",
+          synthetic: args.synthetic,
+        });
+
+        const claimIds = [];
+        for (const msg of messages) {
+          const claimId = await ctx.db.insert("claims", {
+            storeId: session.storeId,
+            sourceId,
+            dealerId: args.dealerId,
+            locator: msg.locator,
+            skuScope: args.skuScope.trim() || "GENERAL",
+            field: "chat_message",
+            value: msg.text,
+            status: "ACTIVE",
+            searchText: `${args.skuScope} ${msg.text}`,
+            createdAt: now,
+          });
+          claimIds.push(claimId);
+        }
+
+        await appendAuditEvent(ctx, {
+          storeId: session.storeId,
+          type: "CHAT_SUBMITTED",
+          actor: "OWNER",
+          actorId: session.userId,
+          evidenceIds: [sourceId, ...claimIds],
+          outcome: "PARSED",
+          resultId: sourceId,
+        });
+
+        return { resultId: sourceId, result: { sourceId, claimIds } };
+      },
+    );
+  },
+});
+
+// Historical invoice records never imply current stock availability (R02).
+export const submitInvoice = mutation({
+  args: {
+    sessionToken: v.string(),
+    idempotencyKey: v.string(),
+    dealerId: v.id("dealers"),
+    invoiceNumber: v.string(),
+    invoiceTime: v.number(),
+    items: v.array(
+      v.object({
+        skuScope: v.string(),
+        productName: v.string(),
+        officeLicense: v.optional(v.string()),
+        warrantyType: v.optional(v.string()),
+        ramGb: v.optional(v.number()),
+        unitPrice: v.optional(v.number()),
+      }),
+    ),
+    synthetic: v.optional(v.boolean()),
+  },
+  returns: v.object({
+    sourceId: v.id("sources"),
+    claimIds: v.array(v.id("claims")),
+    historicalOnly: v.literal(true),
+  }),
+  handler: async (ctx, args) => {
+    const session = await requireOwnerSession(ctx, args.sessionToken);
+    assertStoreScope(await ctx.db.get(args.dealerId), session.storeId);
+    if (!args.invoiceNumber.trim() || args.items.length === 0) {
+      throw raksaError("VALIDATION_ERROR", "Nomor invoice dan minimal satu baris barang wajib diisi.");
+    }
+
+    const rawText = args.items
+      .map(
+        (item, idx) =>
+          `invoice ${args.invoiceNumber.trim()} baris ${idx + 1}: ${item.skuScope} ${item.productName} ${item.officeLicense ?? ""} ${item.warrantyType ?? ""}`,
+      )
+      .join("\n");
+    const digest = await sha256Hex(`INVOICE:${args.dealerId}:${args.invoiceNumber}:${rawText}`);
+
+    return withIdempotency(
+      ctx,
+      {
+        storeId: session.storeId,
+        actor: `OWNER:${session.userId}`,
+        operation: "sources.submitInvoice",
+        key: args.idempotencyKey,
+        payloadDigest: digest,
+      },
+      async () => {
+        const now = getServerNowMs();
+        const sourceId = await ctx.db.insert("sources", {
+          storeId: session.storeId,
+          dealerId: args.dealerId,
+          kind: "INVOICE",
+          title: `Invoice ${args.invoiceNumber.trim()}`,
+          rawText,
+          digest,
+          sourceTime: args.invoiceTime,
+          importedAt: now,
+          status: "PARSED",
+          synthetic: args.synthetic,
+        });
+
+        const claimIds = [];
+        for (let i = 0; i < args.items.length; i += 1) {
+          const item = args.items[i]!;
+          const locator = `invoice ${args.invoiceNumber.trim()} baris ${i + 1}`;
+          const claimId = await ctx.db.insert("claims", {
+            storeId: session.storeId,
+            sourceId,
+            dealerId: args.dealerId,
+            locator,
+            skuScope: item.skuScope.trim(),
+            field: "historical_invoice_item",
+            value: JSON.stringify({ ...item, historicalOnly: true }),
+            status: "ACTIVE",
+            searchText: `${item.skuScope} ${item.productName} ${item.officeLicense ?? ""} ${item.warrantyType ?? ""}`,
+            createdAt: now,
+          });
+          claimIds.push(claimId);
+        }
+
+        await appendAuditEvent(ctx, {
+          storeId: session.storeId,
+          type: "INVOICE_SUBMITTED",
+          actor: "OWNER",
+          actorId: session.userId,
+          evidenceIds: [sourceId, ...claimIds],
+          outcome: "PARSED",
+          resultId: sourceId,
+        });
+
+        return {
+          resultId: sourceId,
+          result: { sourceId, claimIds, historicalOnly: true as const },
+        };
+      },
+    );
   },
 });
