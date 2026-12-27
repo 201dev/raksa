@@ -1,8 +1,6 @@
 import { internalMutation } from "../_generated/server";
 import type { Id } from "../_generated/dataModel";
 import { v } from "convex/values";
-import { evaluateCandidate } from "../../shared/domain/evaluator";
-import type { OfferCandidate, OrderRequirements } from "../../shared/schemas/domain";
 import {
   isAllowedRezaTool,
   TOOL_ARG_SCHEMAS,
@@ -16,6 +14,7 @@ import {
   runSearchDealerHistory,
   runSearchPricelist,
 } from "./tools/searchTools";
+import { runCompareEvidence, runEvaluateOffer } from "./tools/evaluationTools";
 
 export const dispatchTool = internalMutation({
   args: {
@@ -101,148 +100,12 @@ export const dispatchTool = internalMutation({
 
       case "compare_evidence": {
         const input = TOOL_ARG_SCHEMAS.compare_evidence.parse(validated.data);
-        const loaded = (
-          await Promise.all(input.claimIds.map((id) => ctx.db.get(id as Id<"claims">)))
-        ).filter((c): c is NonNullable<typeof c> => Boolean(c && c.storeId === args.storeId));
-
-        if (loaded.length === 0) {
-          return { status: "EMPTY", tool: args.toolName, readAt, evidenceRefs: [], data: [] };
-        }
-        const distinctValues = Array.from(new Set(loaded.map((c) => c.value.trim().toLowerCase())));
-        return {
-          status: "OK",
-          tool: args.toolName,
-          readAt,
-          evidenceRefs: loaded.map((c) => c._id),
-          data: {
-            field: input.field,
-            skuScope: input.skuScope,
-            hasConflict: distinctValues.length > 1,
-            claims: loaded.map((c) => ({
-              claimId: c._id,
-              value: c.value,
-              locator: c.locator,
-              validUntil: c.validUntil ?? null,
-              status: c.status,
-            })),
-          },
-        };
+        return runCompareEvidence(ctx, args.storeId, readAt, input);
       }
 
       case "evaluate_offer": {
         const input = TOOL_ARG_SCHEMAS.evaluate_offer.parse(validated.data);
-        const offer = await ctx.db.get(input.offerId as Id<"offers">);
-        if (!offer || offer.storeId !== args.storeId) {
-          return {
-            status: "ERROR",
-            tool: args.toolName,
-            readAt,
-            evidenceRefs: [],
-            errorCode: "NOT_FOUND",
-            errorMessage: "Penawaran tidak ditemukan di toko ini.",
-          };
-        }
-        if (offer.version !== input.offerVersion) {
-          return {
-            status: "ERROR",
-            tool: args.toolName,
-            readAt,
-            version: offer.version,
-            evidenceRefs: [offer._id],
-            errorCode: "VERSION_MISMATCH",
-            errorMessage: "Versi penawaran sudah berubah di server.",
-          };
-        }
-
-        const order = await ctx.db.get(args.orderId);
-        const revision = order?.activeRevisionId ? await ctx.db.get(order.activeRevisionId) : null;
-        if (!order || order.storeId !== args.storeId || !revision) {
-          return {
-            status: "ERROR",
-            tool: args.toolName,
-            readAt,
-            evidenceRefs: [],
-            errorCode: "NOT_FOUND",
-            errorMessage: "Order atau revisi aktif tidak ditemukan.",
-          };
-        }
-
-        const payments = await ctx.db
-          .query("payments")
-          .withIndex("by_store_order", (q) =>
-            q.eq("storeId", args.storeId).eq("orderId", order._id),
-          )
-          .collect();
-        const totalDeposit = payments.reduce((sum, p) => sum + p.amount, 0);
-
-        const holds = await ctx.db
-          .query("holds")
-          .withIndex("by_store_order", (q) =>
-            q.eq("storeId", args.storeId).eq("orderId", order._id),
-          )
-          .collect();
-        const matchingHold =
-          holds.find((h) => h.offerId === offer._id || (h.dealerId === offer.dealerId && h.sku === offer.sku)) ??
-          null;
-
-        const req: OrderRequirements = {
-          orderId: order._id,
-          terms: {
-            price: revision.price,
-            deposit: totalDeposit,
-            minimumBps: revision.minimumBps,
-          },
-          deadlineExclusive: revision.deadlineExclusive,
-          minRamGb: revision.requirements.minRamGb,
-          officeLicense: revision.requirements.officeLicense,
-          warrantyType: revision.requirements.warrantyType,
-          color: revision.requirements.color,
-          negotiableWithConsent: revision.negotiableWithConsent,
-        };
-
-        const candidate: OfferCandidate = {
-          id: offer._id,
-          dealerId: offer.dealerId,
-          sku: offer.sku,
-          availabilityStatus: offer.availabilityStatus,
-          quantity: offer.quantity,
-          cost: {
-            unit: offer.costUnit,
-            shipping: offer.costShipping,
-            license: offer.costLicense,
-            other: offer.costOther,
-          },
-          ramGb: offer.ramGb ?? null,
-          officeLicense: offer.officeLicense ?? null,
-          warrantyType: offer.warrantyType ?? null,
-          color: offer.color ?? null,
-          readyAt: offer.readyAt,
-          priceExpiresAt: offer.priceExpiresAt,
-          hasConflict: false,
-          hasAmbiguousSku: false,
-          hold: matchingHold
-            ? {
-                holdId: matchingHold._id,
-                dealerId: matchingHold.dealerId,
-                orderId: matchingHold.orderId,
-                sku: matchingHold.sku,
-                ref: matchingHold.ref,
-                quantity: matchingHold.quantity,
-                expiresAt: matchingHold.expiresAt,
-                status: matchingHold.status,
-              }
-            : null,
-        };
-
-        const evaluation = evaluateCandidate(req, candidate, readAt);
-        return {
-          status: "OK",
-          tool: args.toolName,
-          readAt,
-          version: offer.version,
-          evidenceRefs: [offer._id, ...offer.claimIds],
-          data: evaluation,
-        };
+        return runEvaluateOffer(ctx, args.storeId, args.orderId, readAt, input);
       }
 
       case "draft_clarification": {
