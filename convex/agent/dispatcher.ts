@@ -15,6 +15,7 @@ import {
   runSearchPricelist,
 } from "./tools/searchTools";
 import { runCompareEvidence, runEvaluateOffer } from "./tools/evaluationTools";
+import { runDraftClarification, runProposeRecovery } from "./tools/proposalTools";
 
 export const dispatchTool = internalMutation({
   args: {
@@ -110,105 +111,28 @@ export const dispatchTool = internalMutation({
 
       case "draft_clarification": {
         const input = TOOL_ARG_SCHEMAS.draft_clarification.parse(validated.data);
-        const existingReqs = await ctx.db
-          .query("requests")
-          .withIndex("by_store_case", (q) =>
-            q.eq("storeId", args.storeId).eq("caseId", args.caseId),
-          )
-          .collect();
-        const nextVersion = existingReqs.length + 1;
-
-        const requestId = await ctx.db.insert("requests", {
-          storeId: args.storeId,
-          caseId: args.caseId,
-          orderId: args.orderId,
-          role: "DEALER",
-          subject: `Klarifikasi: ${input.missingFields.join(", ")}`,
-          recipient: input.recipientId,
-          requestVersion: nextVersion,
-          body: input.text,
-          status: "DRAFT",
-          expiresAt: readAt + 24 * 3_600_000,
-          createdAt: readAt,
-        });
-
-        await appendAuditEvent(ctx, {
-          storeId: args.storeId,
-          caseId: args.caseId,
-          orderId: args.orderId,
-          type: "CLARIFICATION_DRAFTED",
-          actor: "REZA",
-          evidenceIds: input.evidenceIds,
-          outcome: "DRAFT",
-          resultId: requestId,
-        });
-
-        return {
-          status: "OK",
-          tool: args.toolName,
+        return runDraftClarification(
+          ctx,
+          args.storeId,
+          args.caseId,
+          args.orderId,
+          args.baseRevision,
           readAt,
-          version: nextVersion,
-          evidenceRefs: input.evidenceIds,
-          data: { requestId, status: "DRAFT", requestVersion: nextVersion },
-        };
+          input,
+        );
       }
 
       case "propose_recovery": {
         const input = TOOL_ARG_SCHEMAS.propose_recovery.parse(validated.data);
-        const offer = await ctx.db.get(input.candidateId as Id<"offers">);
-        if (!offer || offer.storeId !== args.storeId) {
-          return {
-            status: "ERROR",
-            tool: args.toolName,
-            readAt,
-            evidenceRefs: [],
-            errorCode: "NOT_FOUND",
-            errorMessage: "Kandidat penawaran tidak ditemukan di toko ini.",
-          };
-        }
-        const order = await ctx.db.get(args.orderId);
-        if (!order || order.storeId !== args.storeId || !order.activeRevisionId) {
-          return {
-            status: "ERROR",
-            tool: args.toolName,
-            readAt,
-            evidenceRefs: [],
-            errorCode: "NOT_FOUND",
-            errorMessage: "Order tidak ditemukan di toko ini.",
-          };
-        }
-
-        const existingPlans = await ctx.db
-          .query("plans")
-          .withIndex("by_store_case", (q) =>
-            q.eq("storeId", args.storeId).eq("caseId", args.caseId),
-          )
-          .collect();
-        const nextVersion = existingPlans.length + 1;
-
-        const planId = await ctx.db.insert("plans", {
-          storeId: args.storeId,
-          caseId: args.caseId,
-          orderId: args.orderId,
-          baseRevisionId: order.activeRevisionId,
-          version: nextVersion,
-          offerId: offer._id,
-          offerVersion: offer.version,
-          diff: input.diff,
-          claimIds: offer.claimIds,
-          snapshot: JSON.stringify({ offerId: offer._id, offerVersion: offer.version, diff: input.diff }),
-          status: "PROPOSED",
-          createdAt: readAt,
-        });
-
-        return {
-          status: "OK",
-          tool: args.toolName,
+        return runProposeRecovery(
+          ctx,
+          args.storeId,
+          args.caseId,
+          args.orderId,
+          args.baseRevision,
           readAt,
-          version: nextVersion,
-          evidenceRefs: input.evidenceIds,
-          data: { planId, version: nextVersion, status: "PROPOSED" },
-        };
+          input,
+        );
       }
     }
   },
