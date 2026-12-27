@@ -16,6 +16,23 @@ function normalize(value: string): string {
   return value.trim().toLowerCase();
 }
 
+export function checkProduct(
+  req: Pick<OrderRequirements, "minSsdGb" | "productName" | "condition">,
+  offer: Pick<OfferCandidate, "ssdGb" | "productName" | "condition">,
+): "SPEC_MISMATCH" | "CONFLICT" | null {
+  if (req.condition && normalize(offer.condition ?? "") === "unknown") return "CONFLICT";
+  if (req.condition && offer.condition && normalize(req.condition) !== normalize(offer.condition))
+    return "SPEC_MISMATCH";
+  if (req.minSsdGb && offer.ssdGb != null && offer.ssdGb < req.minSsdGb) return "SPEC_MISMATCH";
+  if ((req.condition && !offer.condition) || (req.minSsdGb && offer.ssdGb == null)) return "CONFLICT";
+  if (
+    req.productName &&
+    !(normalize(offer.productName ?? "") + " ").startsWith(normalize(req.productName) + " ")
+  )
+    return "CONFLICT";
+  return null;
+}
+
 export function evaluateCandidate(
   rawRequirements: OrderRequirements,
   rawCandidate: OfferCandidate,
@@ -46,6 +63,7 @@ export function evaluateCandidate(
   const timeEval = evaluateTimeAndHold({
     orderId: req.orderId,
     offerSku: candidate.sku,
+    dealerId: candidate.dealerId,
     readyAt: candidate.readyAt,
     deadlineExclusive: req.deadlineExclusive,
     priceExpiresAt: candidate.priceExpiresAt,
@@ -54,6 +72,11 @@ export function evaluateCandidate(
   });
   hardRejects.push(...timeEval.hardRejects);
   evidenceGaps.push(...timeEval.evidenceGaps);
+
+  const mismatch = checkProduct(req, candidate);
+  if (mismatch === "SPEC_MISMATCH") hardRejects.push(mismatch);
+  if (mismatch === "CONFLICT") evidenceGaps.push(mismatch);
+  if (serverNowMs >= req.deadlineExclusive) hardRejects.push("LATE");
 
   // Hard specs: RAM, Office license, warranty cannot be negotiated in P0.
   if (candidate.ramGb !== null && candidate.ramGb < req.minRamGb) {
@@ -65,10 +88,7 @@ export function evaluateCandidate(
   ) {
     hardRejects.push("SPEC_MISMATCH");
   }
-  if (
-    candidate.warrantyType !== null &&
-    normalize(candidate.warrantyType) !== normalize(req.warrantyType)
-  ) {
+  if (candidate.warrantyType !== null && normalize(candidate.warrantyType) !== normalize(req.warrantyType)) {
     hardRejects.push("SPEC_MISMATCH");
   }
 
@@ -148,8 +168,7 @@ export function rankCandidates(
     const dOrder = DECISION_ORDER[a.evaluation.decision] - DECISION_ORDER[b.evaluation.decision];
     if (dOrder !== 0) return dOrder;
 
-    const pOrder =
-      Number(a.evaluation.requiresPromiseChange) - Number(b.evaluation.requiresPromiseChange);
+    const pOrder = Number(a.evaluation.requiresPromiseChange) - Number(b.evaluation.requiresPromiseChange);
     if (pOrder !== 0) return pOrder;
 
     const etaA = a.candidate.readyAt ?? Number.MAX_SAFE_INTEGER;

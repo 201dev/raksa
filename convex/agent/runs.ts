@@ -25,7 +25,7 @@ export const acquireAriloLock = internalMutation({
       .withIndex("by_account_key", (q) => q.eq("accountKey", ARILO_PRIMARY_ACCOUNT))
       .first();
 
-    if (existing && now < existing.expiresAt && existing.holderId !== args.holderId) {
+    if (existing && now < existing.expiresAt) {
       return {
         acquired: false,
         activeHolderId: existing.holderId,

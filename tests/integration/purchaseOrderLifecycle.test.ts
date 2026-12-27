@@ -151,7 +151,7 @@ describe("purchaseOrders.verifyCancellation & purchaseOrders.recordStatus (#60)"
         locator: "pesan 1",
         skuScope: "SIM-16-G",
         field: "po_cancellation",
-        value: "PO-A-1 dibatalkan",
+        value: "PO-A-1",
         status: "ACTIVE",
         searchText: "PO-A-1 dibatalkan",
         createdAt: NOW,

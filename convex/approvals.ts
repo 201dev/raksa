@@ -8,41 +8,11 @@ import { raksaError } from "./lib/errors";
 import { withIdempotency } from "./lib/idempotency";
 import { appendAuditEvent } from "./lib/audit";
 
-export async function computeRequestDigest(req: {
-  role: string;
-  recipient: string;
-  subject: string;
-  body: string;
-  requestVersion: number;
-  diffSnapshot?: string;
-}): Promise<string> {
-  return sha256Hex(
-    JSON.stringify({
-      role: req.role,
-      recipient: req.recipient,
-      subject: req.subject,
-      body: req.body,
-      requestVersion: req.requestVersion,
-      diffSnapshot: req.diffSnapshot ?? null,
-    }),
-  );
-}
-
-export async function computePlanDigest(plan: {
-  offerId: string;
-  offerVersion: number;
-  version: number;
-  snapshot: string;
-}): Promise<string> {
-  return sha256Hex(
-    JSON.stringify({
-      offerId: plan.offerId,
-      offerVersion: plan.offerVersion,
-      version: plan.version,
-      snapshot: plan.snapshot,
-    }),
-  );
-}
+import { computeRequestDigest, computePlanDigest, consentValid, planReady } from "./lib/decisions";
+export { computeRequestDigest, computePlanDigest };
+import { createEvent, type WorkflowId } from "@convex-dev/workflow";
+import { components } from "./_generated/api";
+import { signalGate } from "./lib/gates";
 
 export const reviseDraft = mutation({
   args: {
@@ -80,6 +50,22 @@ export const reviseDraft = mutation({
       },
       async () => {
         const now = getServerNowMs();
+        if (
+          !["DRAFT", "LINK_READY"].includes(req.status) ||
+          req.expiresAt <= now ||
+          ((req.role === "BUYER" || req.offerId) && nextRecipient !== req.recipient)
+        )
+          throw raksaError("STALE_PLAN", "Permintaan sudah ditutup atau penerima terkait berubah.");
+        const recovery = assertStoreScope(await ctx.db.get(req.caseId), session.storeId);
+        if (recovery.workflowId && (recovery.pendingRequestId !== req._id || !recovery.waitEventId))
+          throw raksaError("STALE_PLAN", "Gerbang draf tidak aktif.");
+        if (req.role === "DEALER") {
+          const dealerId = ctx.db.normalizeId("dealers", nextRecipient);
+          if (!dealerId || (await ctx.db.get(dealerId))?.storeId !== session.storeId)
+            throw raksaError("VALIDATION_ERROR", "Penerima bukan dealer toko ini.");
+        }
+        if (req.status === "LINK_READY")
+          await ctx.db.patch(recovery._id, { state: "WAIT_OWNER", nextActor: "OWNER", updatedAt: now });
         const nextVersion = req.requestVersion + 1;
 
         await ctx.db.patch(req._id, {
@@ -88,14 +74,13 @@ export const reviseDraft = mutation({
           requestVersion: nextVersion,
           status: "DRAFT",
           tokenDigest: undefined,
+          waitEventId: undefined,
         });
 
         // Revoke any active approvals bound to previous draft versions (E05).
         const existingDecisions = await ctx.db
           .query("decisions")
-          .withIndex("by_store_case", (q) =>
-            q.eq("storeId", session.storeId).eq("caseId", req.caseId),
-          )
+          .withIndex("by_store_case", (q) => q.eq("storeId", session.storeId).eq("caseId", req.caseId))
           .collect();
         for (const dec of existingDecisions) {
           if (dec.requestId === req._id && dec.consumedAt === undefined) {
@@ -105,6 +90,8 @@ export const reviseDraft = mutation({
 
         const payloadDigest = await computeRequestDigest({
           role: req.role,
+          offerId: req.offerId,
+          offerVersion: req.offerVersion,
           recipient: nextRecipient,
           subject: req.subject,
           body: args.body.trim(),
@@ -185,16 +172,35 @@ export const decide = mutation({
       },
       async () => {
         const now = getServerNowMs();
+        if (
+          order.activeRevisionId !== recovery.baseRevisionId ||
+          (order.activeCaseId && order.activeCaseId !== recovery._id) ||
+          (recovery.workflowId &&
+            (recovery.state !== "WAIT_OWNER" ||
+              !recovery.waitEventId ||
+              recovery.pendingRequestId !== args.requestId ||
+              recovery.pendingPlanId !== args.planId))
+        )
+          throw raksaError("STALE_PLAN", "Gerbang keputusan sudah berubah.");
+        if (args.action === "REJECT" && args.outcome !== "REJECTED")
+          throw raksaError("VALIDATION_ERROR", "Keputusan tidak konsisten.");
         let recipient: string | undefined;
         let nextCaseState = recovery.state;
 
         if (args.action === "APPROVE_PO") {
-          if (!args.planId) {
+          if (!args.planId || args.requestId) {
             throw raksaError("VALIDATION_ERROR", "ID rencana pemulihan wajib disertakan untuk otorisasi PO.");
           }
           const plan = assertStoreScope(await ctx.db.get(args.planId), session.storeId);
           const currentDigest = await computePlanDigest(plan);
-          if (plan.version !== args.expectedVersion || currentDigest !== args.payloadDigest) {
+          if (
+            plan.status !== "PROPOSED" ||
+            plan.caseId !== recovery._id ||
+            plan.orderId !== order._id ||
+            plan.baseRevisionId !== order.activeRevisionId ||
+            plan.version !== args.expectedVersion ||
+            currentDigest !== args.payloadDigest
+          ) {
             throw raksaError(
               "STALE_PLAN",
               "Rencana atau harga penawaran sudah berubah. Tinjau ulang versi terbaru sebelum mengotorisasi PO.",
@@ -210,29 +216,10 @@ export const decide = mutation({
               );
             }
 
-            const needsBuyerConsent = plan.diff.some((d) => d.requiresBuyerConsent);
-            if (needsBuyerConsent) {
-              const caseDecisions = await ctx.db
-                .query("decisions")
-                .withIndex("by_store_case", (q) =>
-                  q.eq("storeId", session.storeId).eq("caseId", recovery._id),
-                )
-                .collect();
-              const validBuyerConsent = caseDecisions.find(
-                (d) =>
-                  d.actor === "BUYER" &&
-                  d.action === "BUYER_CONSENT" &&
-                  d.outcome === "APPROVED" &&
-                  now < d.expiresAt,
-              );
-              if (!validBuyerConsent) {
-                throw raksaError(
-                  "FORBIDDEN",
-                  "Persetujuan pembeli atas perubahan warna belum diterima.",
-                );
-              }
-            }
-
+            if (!(await consentValid(ctx, plan, now)))
+              throw raksaError("FORBIDDEN", "Persetujuan pembeli atas perubahan ini belum diterima.");
+            if (!(await planReady(ctx, plan, order, now)))
+              throw raksaError("STALE_PLAN", "Bukti, reservasi atau revisi berubah.");
             await ctx.db.patch(plan._id, { status: "APPROVED" });
             nextCaseState = "READY";
           } else {
@@ -240,12 +227,20 @@ export const decide = mutation({
             nextCaseState = "INVESTIGATING";
           }
         } else {
-          if (!args.requestId) {
+          if (!args.requestId || args.planId) {
             throw raksaError("VALIDATION_ERROR", "ID draf permintaan wajib disertakan.");
           }
           const req = assertStoreScope(await ctx.db.get(args.requestId), session.storeId);
           const currentDigest = await computeRequestDigest(req);
-          if (req.requestVersion !== args.expectedVersion || currentDigest !== args.payloadDigest) {
+          if (
+            req.caseId !== recovery._id ||
+            req.orderId !== order._id ||
+            req.status !== "DRAFT" ||
+            req.expiresAt <= now ||
+            (req.role === "BUYER" && args.action !== "APPROVE_MESSAGE") ||
+            req.requestVersion !== args.expectedVersion ||
+            currentDigest !== args.payloadDigest
+          ) {
             throw raksaError(
               "STALE_PLAN",
               "Isi atau versi draf sudah berubah. Muat ulang draf terbaru sebelum menyetujui.",
@@ -280,7 +275,20 @@ export const decide = mutation({
           createdAt: now,
         });
 
+        await signalGate(ctx, recovery, "OWNER");
+        let waitEventId;
+        if (nextCaseState === "LINK_READY" && recovery.workflowId && args.requestId) {
+          waitEventId = await createEvent(ctx, components.workflow, {
+            workflowId: recovery.workflowId as WorkflowId,
+            name: "request_reply",
+          });
+          await ctx.db.patch(args.requestId, { waitEventId });
+        }
         await ctx.db.patch(recovery._id, {
+          waitEventId,
+          pendingRequestId: nextCaseState === "LINK_READY" ? args.requestId : undefined,
+          pendingPlanId: nextCaseState === "READY" ? args.planId : undefined,
+          nextActor: nextCaseState === "LINK_READY" ? "OWNER" : "REZA",
           state: nextCaseState,
           updatedAt: now,
         });

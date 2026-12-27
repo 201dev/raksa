@@ -2,6 +2,7 @@
 import { convexTest } from "convex-test";
 import { afterEach, describe, expect, it } from "vitest";
 import schema from "../../convex/schema";
+import { buyerDigest, computePlanDigest } from "../../convex/lib/decisions";
 import { internal } from "../../convex/_generated/api";
 import { clearTestClock, setTestClock } from "../../convex/lib/clock";
 
@@ -91,6 +92,28 @@ async function setupIssueFixture(
       createdAt: now,
       updatedAt: now,
     });
+    const proofSource = await ctx.db.insert("sources", {
+      storeId,
+      dealerId: dealerC,
+      kind: "CHAT",
+      title: "Simulasi",
+      digest: "test-hold",
+      sourceTime: now,
+      importedAt: now,
+      status: "PARSED",
+    });
+    const proofId = await ctx.db.insert("claims", {
+      storeId,
+      sourceId: proofSource,
+      dealerId: dealerC,
+      locator: "1",
+      skuScope: "SIM-16-B",
+      field: "dealer_reply",
+      value: "Penawaran sintetis",
+      status: "ACTIVE",
+      searchText: "simulasi",
+      createdAt: now,
+    });
     const offerId = await ctx.db.insert("offers", {
       storeId,
       dealerId: dealerC,
@@ -109,11 +132,12 @@ async function setupIssueFixture(
       color: "biru",
       readyAt: deadline - 3_600_000,
       priceExpiresAt: now + 12 * 3_600_000,
-      claimIds: [],
+      claimIds: [proofId],
       version: opts.offerVersion ?? 1,
       updatedAt: now,
     });
-    await ctx.db.insert("holds", {
+    const holdId = await ctx.db.insert("holds", {
+      sourceClaimId: proofId,
       storeId,
       dealerId: dealerC,
       offerId,
@@ -132,9 +156,10 @@ async function setupIssueFixture(
       baseRevisionId: rev1,
       version: 1,
       offerId,
+      holdId,
       offerVersion: opts.planOfferVersion ?? 1,
       diff: [{ field: "color", before: "abu-abu", after: "biru", requiresBuyerConsent: true }],
-      claimIds: [],
+      claimIds: [proofId],
       snapshot: JSON.stringify({ offerId }),
       status: "APPROVED",
       createdAt: now,
@@ -155,6 +180,28 @@ async function setupIssueFixture(
         status: "CONSUMED",
         createdAt: now - 3_600_000,
       });
+      const sourceId = await ctx.db.insert("sources", {
+        storeId,
+        dealerId: dealerC,
+        kind: "CHAT",
+        title: "Batal",
+        digest: "test",
+        sourceTime: now,
+        importedAt: now,
+        status: "PARSED",
+      });
+      const cancellationEvidenceId = await ctx.db.insert("claims", {
+        storeId,
+        sourceId,
+        dealerId: dealerC,
+        locator: "1",
+        skuScope: "SIM-16-B",
+        field: "po_cancellation",
+        value: "PO-A-1",
+        status: "ACTIVE",
+        searchText: "PO-A-1",
+        createdAt: now,
+      });
       const oldPoId = await ctx.db.insert("purchaseOrders", {
         storeId,
         orderId,
@@ -163,6 +210,7 @@ async function setupIssueFixture(
         offerId,
         number: "PO-A-1",
         status: opts.oldPoStatus,
+        cancellationEvidenceId,
         snapshot: "{}",
         issuedAt: now - 3_600_000,
         updatedAt: now - 3_600_000,
@@ -172,6 +220,7 @@ async function setupIssueFixture(
       await ctx.db.patch(orderId, { activeRevisionId: rev1, activeCaseId: caseId });
     }
 
+    const plan = (await ctx.db.get(planId))!;
     await ctx.db.insert("decisions", {
       storeId,
       caseId,
@@ -179,7 +228,7 @@ async function setupIssueFixture(
       actor: "BUYER",
       action: "BUYER_CONSENT",
       targetVersion: 1,
-      payloadDigest: "buyer-consent-ok",
+      payloadDigest: await buyerDigest(rev1, plan.diff),
       outcome: "APPROVED",
       expiresAt: now + 12 * 3_600_000,
       createdAt: now,
@@ -194,7 +243,7 @@ async function setupIssueFixture(
       actorId: userId,
       action: "APPROVE_PO",
       targetVersion: 1,
-      payloadDigest: "owner-po-ok",
+      payloadDigest: await computePlanDigest(plan),
       outcome: "APPROVED",
       expiresAt: now + 3_600_000,
       createdAt: now,
@@ -205,6 +254,54 @@ async function setupIssueFixture(
 }
 
 describe("purchaseOrders.issue atomik (E09, E10, E11, E15) (#61)", () => {
+  it.each(["diff", "decision", "stale", "dealer", "buyer", "proof", "hold"] as const)(
+    "menolak perubahan %s tanpa menyentuh v1, DP, atau hold",
+    async (kind) => {
+      const t = convexTest(schema, modules);
+      const now = 1_767_000_000_000;
+      setTestClock(now);
+      const f = await setupIssueFixture(t, now);
+      await t.run(async (ctx) => {
+        if (kind === "proof")
+          await ctx.db.patch((await ctx.db.query("claims").first())!._id, { status: "SUPERSEDED" });
+        if (kind === "hold")
+          await ctx.db.patch((await ctx.db.query("holds").first())!._id, { sourceClaimId: undefined });
+        if (kind === "diff") await ctx.db.patch(f.planId, { diff: [] });
+        if (kind === "decision") await ctx.db.patch(f.decisionId, { targetVersion: 2 });
+        if (kind === "stale") await ctx.db.patch(f.planId, { status: "STALE" });
+        if (kind === "dealer") {
+          const dealerId = await ctx.db.insert("dealers", {
+            storeId: f.storeId,
+            code: "lain",
+            name: "Lain",
+            createdAt: now,
+          });
+          await ctx.db.patch((await ctx.db.query("holds").first())!._id, { dealerId });
+        }
+        if (kind === "buyer")
+          await ctx.db.patch(
+            (await ctx.db.query("decisions").collect()).find((d) => d.actor === "BUYER")!._id,
+            { payloadDigest: "izin lain" },
+          );
+      });
+      const res = await t.mutation(internal.purchaseOrders.issue, {
+        storeId: f.storeId,
+        caseId: f.caseId,
+        planId: f.planId,
+        decisionId: f.decisionId,
+        expectedVersion: 1,
+        idempotencyKey: kind,
+      });
+      expect(res.ok).toBe(false);
+      await t.run(async (ctx) => {
+        expect((await ctx.db.query("holds").first())?.status).toBe("ACTIVE");
+        expect(await ctx.db.query("orderRevisions").collect()).toHaveLength(1);
+        expect(await ctx.db.query("payments").collect()).toHaveLength(1);
+        expect(await ctx.db.query("purchaseOrders").collect()).toHaveLength(0);
+      });
+    },
+  );
+
   it("varian stable: menerbitkan tepat 1 PO, revisi v2, DP tetap 1 entri Rp2jt, retry identik aman, dan kunci kedua diblokir", async () => {
     const t = convexTest(schema, modules);
     const NOW = 1_767_000_000_000;
@@ -262,7 +359,11 @@ describe("purchaseOrders.issue atomik (E09, E10, E11, E15) (#61)", () => {
 
     // 1. C-reprice still below maxCost (9.35jt) but offerVersion bumped -> STALE_PLAN!
     const t1 = convexTest(schema, modules);
-    const f1 = await setupIssueFixture(t1, NOW, { offerUnit: 9_250_000, offerVersion: 2, planOfferVersion: 1 });
+    const f1 = await setupIssueFixture(t1, NOW, {
+      offerUnit: 9_250_000,
+      offerVersion: 2,
+      planOfferVersion: 1,
+    });
     const resReprice = await t1.mutation(internal.purchaseOrders.issue, {
       storeId: f1.storeId,
       caseId: f1.caseId,

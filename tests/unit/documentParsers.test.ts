@@ -13,7 +13,7 @@ describe("XLSX parser dengan lokasi sel & penolakan PDF P0 (#39)", () => {
     ws.addRow([
       "SIM-FORMULA",
       "Slim 3 Formula",
-      { formula: "HYPERLINK(\"http://evil.test\",\"9100000\")", result: 9_100_000 },
+      { formula: 'HYPERLINK("http://evil.test","9100000")', result: 9_100_000 },
       50_000,
       "16GB",
       "trial",
@@ -36,6 +36,20 @@ describe("XLSX parser dengan lokasi sel & penolakan PDF P0 (#39)", () => {
     expect(rows[2]?.costShipping).toBe(50_000);
   });
 
+  it("membedakan rupiah, kapasitas dan SKU kosong tanpa mengarang angka", async () => {
+    const wb = new ExcelJS.Workbook();
+    const sheet = wb.addWorksheet("Data");
+    sheet.addRows([
+      ["Produk", "Harga", "RAM", "SSD"],
+      ["A", "9,2 jt", "8/512", "512 GB"],
+      ["B", "Rp9.200.000,00", "16 GB"],
+      ["C", "-500"],
+      ["D", "12.34"],
+    ]);
+    const rows = await parseXlsxBuffer(await wb.xlsx.writeBuffer(), "contoh.xlsx");
+    expect(rows.map((r) => r.costUnit)).toEqual([9200000, 9200000, null, null]);
+    expect(rows[0]).toMatchObject({ ramGb: undefined, ssdGb: 512, sku: "" });
+  });
   it("menolak unggahan PDF di P0 sebelum membuat klaim", () => {
     expect(() =>
       validateSourceUpload({

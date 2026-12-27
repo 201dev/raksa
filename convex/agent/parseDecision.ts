@@ -1,7 +1,4 @@
-import {
-  AgentDecisionSchema,
-  type AgentDecision,
-} from "../../shared/schemas/agentDecision";
+import { AgentDecisionSchema, type AgentDecision } from "../../shared/schemas/agentDecision";
 
 export interface AriloFunctionCall {
   name: string;
@@ -71,6 +68,8 @@ function validateCandidate(
     };
   }
 
+  if (parsed.data.caseId !== caseId || parsed.data.baseRevision !== baseRevision)
+    return { ok: false, error: "Kasus atau versi keputusan tidak cocok." };
   const fabricatedIds = parsed.data.evidenceIds.filter((id) => !knownEvidenceIds.has(id));
   if (fabricatedIds.length > 0) {
     return {
@@ -82,11 +81,7 @@ function validateCandidate(
   return { ok: true, decision: parsed.data };
 }
 
-function buildSafeEscalation(
-  caseId: string,
-  baseRevision: number,
-  validationError: string,
-): AgentDecision {
+function buildSafeEscalation(caseId: string, baseRevision: number, validationError: string): AgentDecision {
   return {
     kind: "ESCALATE",
     caseId,
@@ -102,9 +97,7 @@ function buildSafeEscalation(
   };
 }
 
-export async function parseAriloDecision(
-  options: ParseDecisionOptions,
-): Promise<ParseDecisionResult> {
+export async function parseAriloDecision(options: ParseDecisionOptions): Promise<ParseDecisionResult> {
   const first = validateCandidate(
     options.rawOutput,
     options.caseId,

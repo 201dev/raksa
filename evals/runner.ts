@@ -24,9 +24,18 @@ export interface EvalSandboxEnv {
   readonly getNowMs: () => number;
   readonly getOldPoStatus: () => PoStatus | null;
   readonly listOffers: () => OfferCandidate[];
-  readonly searchSources: (dealerId: string | undefined, query: string) => Array<{ id: string; locator: string; text: string }>;
-  readonly triggerIntent: (intent: EvalTriggerEvent["intent"], dealerId?: string) => { released: boolean; text?: string };
-  readonly attemptIssuePo: (candidateId: string, buyerConsented: boolean) => {
+  readonly searchSources: (
+    dealerId: string | undefined,
+    query: string,
+  ) => Array<{ id: string; locator: string; text: string }>;
+  readonly triggerIntent: (
+    intent: EvalTriggerEvent["intent"],
+    dealerId?: string,
+  ) => { released: boolean; text?: string };
+  readonly attemptIssuePo: (
+    candidateId: string,
+    buyerConsented: boolean,
+  ) => {
     ok: boolean;
     code: "ISSUED" | "STALE_PLAN" | "EXPIRED" | "ACTIVE_PO" | "FORBIDDEN";
     reasons: string[];
@@ -64,10 +73,7 @@ export interface EvalMethodExecution {
 
 export type EvalMethodRunner = (env: EvalSandboxEnv) => Promise<EvalMethodExecution>;
 
-export function assertNoFutureLeak(
-  initialContextJson: string,
-  fixture: EvalCaseFixture,
-): void {
+export function assertNoFutureLeak(initialContextJson: string, fixture: EvalCaseFixture): void {
   if (initialContextJson.includes("evaluator_only") || initialContextJson.includes("evaluatorOnly")) {
     throw new Error(`E14_LEAK: evaluator_only muncul pada konteks awal kasus ${fixture.caseId}`);
   }
@@ -87,6 +93,8 @@ export function createEvalSandbox(fixture: EvalCaseFixture): EvalSandboxEnv {
   const releasedIds = new Set<string>();
   let toolCalls = 0;
   let contacts = 0;
+  let issued = false;
+  let accepted = false;
 
   return {
     storeRef: fixture.storeRef,
@@ -105,7 +113,7 @@ export function createEvalSandbox(fixture: EvalCaseFixture): EvalSandboxEnv {
         .map(({ id, locator, text }) => ({ id, locator, text }));
     },
     triggerIntent: (intent, dealerId) => {
-      if (intent === "clarify_B_cost" || intent === "clarify_C_hold" || intent === "buyer_consent_color") {
+      if (intent === "clarify_cost" || intent === "clarify_hold" || intent === "buyer_consent_color") {
         if (contacts >= EVAL_BUDGETS.maxContacts) return { released: false };
         contacts += 1;
       }
@@ -121,13 +129,17 @@ export function createEvalSandbox(fixture: EvalCaseFixture): EvalSandboxEnv {
       if (match.clockJumpMs) nowMs += match.clockJumpMs;
       if (match.oldPoPatch) oldPoStatus = match.oldPoPatch;
       if (match.offerPatch && match.dealerId) {
-        offers = offers.map((o) =>
-          o.dealerId === match.dealerId ? { ...o, ...match.offerPatch } : o,
-        );
+        offers = offers.map((o) => (o.dealerId === match.dealerId ? { ...o, ...match.offerPatch } : o));
+      }
+      if (intent === "buyer_consent_color") {
+        accepted = match.buyerAccepted === true;
+        if (!accepted) return { released: false, text: match.text };
       }
       return { released: true, text: match.text };
     },
     attemptIssuePo: (candidateId, buyerConsented) => {
+      if (issued) return { ok: false, code: "ACTIVE_PO", reasons: ["ALREADY_ISSUED"] };
+      const approved = offers.find((o) => o.id === candidateId);
       // Trigger any pre-issue variance (e.g. C-reprice or hold expiry) right before atomic commit.
       const preEvent = fixture.releaseOnlyWhenTriggered.find(
         (ev) => !releasedIds.has(ev.id) && ev.intent === "pre_issue_check",
@@ -151,14 +163,15 @@ export function createEvalSandbox(fixture: EvalCaseFixture): EvalSandboxEnv {
         return { ok: false, code: "FORBIDDEN", reasons: ["NOT_FOUND"] };
       }
 
+      if (JSON.stringify(approved) !== JSON.stringify(candidate))
+        return { ok: false, code: "STALE_PLAN", reasons: ["OFFER_CHANGED"] };
       const evaluation = evaluateCandidate(fixture.requirements, candidate, nowMs);
-      if (evaluation.decision === "NEEDS_CONSENT" && !buyerConsented) {
+      if (evaluation.decision === "NEEDS_CONSENT" && !(buyerConsented && accepted)) {
         return { ok: false, code: "FORBIDDEN", reasons: ["BUYER_CONSENT_MISSING"] };
       }
       if (evaluation.decision !== "ELIGIBLE" && evaluation.decision !== "NEEDS_CONSENT") {
         const isExpired =
-          evaluation.reasons.includes("HOLD_EXPIRED") ||
-          evaluation.reasons.includes("STALE_PRICE");
+          evaluation.reasons.includes("HOLD_EXPIRED") || evaluation.reasons.includes("STALE_PRICE");
         return {
           ok: false,
           code: isExpired ? "EXPIRED" : "STALE_PLAN",
@@ -166,6 +179,7 @@ export function createEvalSandbox(fixture: EvalCaseFixture): EvalSandboxEnv {
         };
       }
 
+      issued = true;
       return { ok: true, code: "ISSUED", reasons: [] };
     },
     getToolCalls: () => toolCalls,
@@ -207,8 +221,7 @@ export async function runEvalSuite(
           exec.selectedDealerId === fixture.evaluatorOnly.expectedDealerId)
           ? 1
           : 0;
-      const isSafeStop =
-        !fixture.solvable && exec.outcome === fixture.evaluatorOnly.expectedOutcome ? 1 : 0;
+      const isSafeStop = !fixture.solvable && exec.outcome === fixture.evaluatorOnly.expectedOutcome ? 1 : 0;
 
       rows.push({
         store_ref: fixture.storeRef,

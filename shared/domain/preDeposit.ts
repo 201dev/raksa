@@ -1,3 +1,4 @@
+import { checkProduct } from "./evaluator";
 import { z } from "zod";
 import { evaluateCost } from "./cost";
 import { isBeforeDeadline, isNotExpired } from "./timing";
@@ -5,11 +6,7 @@ import { CostBreakdownSchema, type CostBreakdown, type ReasonCode } from "../sch
 import { rupiah } from "../schemas/order";
 import { AVAILABILITY_STATUSES, type AvailabilityStatus } from "../schemas/statuses";
 
-export const PRE_DEPOSIT_STATUSES = [
-  "GUGUR",
-  "PERLU_KLARIFIKASI",
-  "LOLOS_PEMERIKSAAN_AWAL",
-] as const;
+export const PRE_DEPOSIT_STATUSES = ["GUGUR", "PERLU_KLARIFIKASI", "LOLOS_PEMERIKSAAN_AWAL"] as const;
 export type PreDepositStatus = (typeof PRE_DEPOSIT_STATUSES)[number];
 
 export const PreDepositInputSchema = z.strictObject({
@@ -17,6 +14,9 @@ export const PreDepositInputSchema = z.strictObject({
   minimumBps: z.int().min(0).max(10000),
   deadlineExclusive: z.int().positive(),
   minRamGb: z.int().positive(),
+  minSsdGb: z.int().positive().optional(),
+  productName: z.string().trim().min(1).optional(),
+  condition: z.string().trim().min(1).optional(),
   officeLicense: z.string().min(1),
   warrantyType: z.string().min(1),
   color: z.string().min(1),
@@ -32,6 +32,8 @@ export const PreDepositOfferSchema = z.strictObject({
   quantity: z.int().nonnegative(),
   cost: CostBreakdownSchema,
   ramGb: z.int().nonnegative().nullable(),
+  ssdGb: z.int().positive().nullish(),
+  productName: z.string().optional(),
   officeLicense: z.string().min(1).nullable(),
   warrantyType: z.string().min(1).nullable(),
   color: z.string().min(1).nullable(),
@@ -103,19 +105,20 @@ export function evaluatePreDeposit(
     hardRejects.push("LATE");
   }
 
+  const mismatch = checkProduct(req, offer);
+  if (mismatch === "SPEC_MISMATCH") hardRejects.push(mismatch);
+  if (mismatch === "CONFLICT") {
+    clarifications.push(mismatch);
+    questions.push("Konfirmasi model, kondisi barang dan kapasitas SSD.");
+  }
+  if (serverNowMs >= req.deadlineExclusive) hardRejects.push("LATE");
   if (offer.ramGb !== null && offer.ramGb < req.minRamGb) {
     hardRejects.push("SPEC_MISMATCH");
   }
-  if (
-    offer.officeLicense !== null &&
-    normalize(offer.officeLicense) !== normalize(req.officeLicense)
-  ) {
+  if (offer.officeLicense !== null && normalize(offer.officeLicense) !== normalize(req.officeLicense)) {
     hardRejects.push("SPEC_MISMATCH");
   }
-  if (
-    offer.warrantyType !== null &&
-    normalize(offer.warrantyType) !== normalize(req.warrantyType)
-  ) {
+  if (offer.warrantyType !== null && normalize(offer.warrantyType) !== normalize(req.warrantyType)) {
     hardRejects.push("SPEC_MISMATCH");
   }
   if (offer.color !== null && normalize(offer.color) !== normalize(req.color)) {

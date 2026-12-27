@@ -3,7 +3,13 @@ import type { MutationCtx } from "../../_generated/server";
 import type { PromiseDiffItem } from "../../../shared/schemas/domain";
 import type { ToolResultEnvelope } from "../../../shared/schemas/agentTools";
 import { appendAuditEvent } from "../../lib/audit";
-import { sha256Hex } from "../../lib/auth";
+import {
+  buyerDigest,
+  computePlanDigest,
+  computeRequestDigest,
+  consentValid,
+  diffFields,
+} from "../../lib/decisions";
 import { runEvaluateOffer } from "./evaluationTools";
 
 async function validateEvidenceOwnership(
@@ -12,13 +18,11 @@ async function validateEvidenceOwnership(
   evidenceIds: string[],
 ): Promise<boolean> {
   for (const id of evidenceIds) {
-    // Check across offers, claims, and sources (any valid evidence ID in this store)
-    const asOffer = await ctx.db.get(id as Id<"offers">).catch(() => null);
-    if (asOffer && "storeId" in asOffer && asOffer.storeId === storeId) continue;
-    const asClaim = await ctx.db.get(id as Id<"claims">).catch(() => null);
-    if (asClaim && "storeId" in asClaim && asClaim.storeId === storeId) continue;
-    const asSource = await ctx.db.get(id as Id<"sources">).catch(() => null);
-    if (asSource && "storeId" in asSource && asSource.storeId === storeId) continue;
+    const ref =
+      ctx.db.normalizeId("offers", id) ??
+      ctx.db.normalizeId("claims", id) ??
+      ctx.db.normalizeId("sources", id);
+    if (ref && (await ctx.db.get(ref))?.storeId === storeId) continue;
     return false;
   }
   return true;
@@ -38,41 +42,43 @@ export async function runDraftClarification(
     text: string;
   },
 ): Promise<ToolResultEnvelope> {
-  if (input.evidenceIds.length > 0) {
-    const validRefs = await validateEvidenceOwnership(ctx, storeId, input.evidenceIds);
-    if (!validRefs) {
-      return {
-        status: "ERROR",
-        tool: "draft_clarification",
-        readAt,
-        evidenceRefs: [],
-        errorCode: "INVALID_ARGS",
-        errorMessage: "Sebagian ID bukti tidak ditemukan pada ruang toko ini.",
-      };
+  const dealerId = ctx.db.normalizeId("dealers", input.recipientId);
+  if (!dealerId || (await ctx.db.get(dealerId))?.storeId !== storeId)
+    return {
+      status: "ERROR",
+      tool: "draft_clarification",
+      readAt,
+      evidenceRefs: [],
+      errorCode: "INVALID_ARGS",
+      errorMessage: "Dealer tidak dikenal.",
+    };
+  const invalid = (errorMessage: string): ToolResultEnvelope => ({
+    status: "ERROR",
+    tool: "draft_clarification",
+    readAt,
+    evidenceRefs: [],
+    errorCode: "INVALID_ARGS",
+    errorMessage,
+  });
+  if (!input.evidenceIds.length || !(await validateEvidenceOwnership(ctx, storeId, input.evidenceIds))) {
+    return invalid("Bukti klarifikasi tidak valid di toko ini.");
+  }
+  let target: { offerId?: Id<"offers">; offerVersion?: number } = {};
+  for (const id of new Set(input.evidenceIds)) {
+    const offerId = ctx.db.normalizeId("offers", id);
+    if (!offerId) continue;
+    const offer = await ctx.db.get(offerId);
+    if (target.offerId || !offer || offer.dealerId !== dealerId)
+      return invalid("Pilih satu penawaran milik dealer tujuan.");
+    const evalOut = await runEvaluateOffer(ctx, storeId, orderId, readAt, {
+      offerId,
+      offerVersion: offer.version,
+      baseRevision,
+    });
+    if (evalOut.status !== "OK" || (evalOut.data as { decision?: string })?.decision === "REJECTED") {
+      return invalid("Kandidat sudah gugur atau tidak dapat diperiksa.");
     }
-
-    // E04: Block wasted clarification questions for any offer already deterministically REJECTED.
-    for (const evId of input.evidenceIds) {
-      const offer = await ctx.db.get(evId as Id<"offers">).catch(() => null);
-      if (offer && "sku" in offer && offer.storeId === storeId) {
-        const evalOut = await runEvaluateOffer(ctx, storeId, orderId, readAt, {
-          offerId: offer._id,
-          offerVersion: offer.version,
-          baseRevision,
-        });
-        const decision = (evalOut.data as { decision?: string } | undefined)?.decision;
-        if (decision === "REJECTED") {
-          return {
-            status: "ERROR",
-            tool: "draft_clarification",
-            readAt,
-            evidenceRefs: [offer._id],
-            errorCode: "INVALID_ARGS",
-            errorMessage: "Kandidat penawaran sudah gugur secara deterministik; tidak perlu klarifikasi tambahan.",
-          };
-        }
-      }
-    }
+    target = { offerId, offerVersion: offer.version };
   }
 
   const existingReqs = await ctx.db
@@ -84,6 +90,8 @@ export async function runDraftClarification(
   const duplicate = existingReqs.find(
     (r) =>
       r.recipient === input.recipientId &&
+      r.offerId === target.offerId &&
+      r.offerVersion === target.offerVersion &&
       r.subject === subject &&
       r.body.trim() === input.text.trim() &&
       r.status !== "REVOKED" &&
@@ -101,9 +109,14 @@ export async function runDraftClarification(
   }
 
   const nextVersion = existingReqs.length + 1;
-  const payloadDigest = await sha256Hex(
-    JSON.stringify({ recipientId: input.recipientId, subject, text: input.text.trim(), version: nextVersion }),
-  );
+  const payloadDigest = await computeRequestDigest({
+    ...target,
+    role: "DEALER",
+    recipient: input.recipientId,
+    subject,
+    body: input.text.trim(),
+    requestVersion: nextVersion,
+  });
 
   // Internal draft only — NEVER generates or activates any external link token.
   const requestId = await ctx.db.insert("requests", {
@@ -111,6 +124,7 @@ export async function runDraftClarification(
     caseId,
     orderId,
     role: "DEALER",
+    ...target,
     subject,
     recipient: input.recipientId,
     requestVersion: nextVersion,
@@ -156,7 +170,12 @@ export async function runProposeRecovery(
   },
 ): Promise<ToolResultEnvelope> {
   const offer = await ctx.db.get(input.candidateId as Id<"offers">).catch(() => null);
-  if (!offer || !("sku" in offer) || offer.storeId !== storeId) {
+  if (
+    !offer ||
+    !ctx.db.normalizeId("offers", input.candidateId) ||
+    !("sku" in offer) ||
+    offer.storeId !== storeId
+  ) {
     return {
       status: "ERROR",
       tool: "propose_recovery",
@@ -168,7 +187,10 @@ export async function runProposeRecovery(
   }
 
   const validRefs = await validateEvidenceOwnership(ctx, storeId, input.evidenceIds);
-  if (!validRefs) {
+  if (
+    !validRefs ||
+    !input.evidenceIds.some((id) => id === offer._id || offer.claimIds.some((c) => c === id))
+  ) {
     return {
       status: "ERROR",
       tool: "propose_recovery",
@@ -188,7 +210,13 @@ export async function runProposeRecovery(
   if (evalOut.status !== "OK") {
     return evalOut;
   }
-  const evalData = evalOut.data as { decision: string; reasons: string[]; evaluationRef: string };
+  const evalData = evalOut.data as {
+    diffs: PromiseDiffItem[];
+    holdId: Id<"holds">;
+    decision: string;
+    reasons: string[];
+    evaluationRef: string;
+  };
   if (evalData.decision !== "ELIGIBLE" && evalData.decision !== "NEEDS_CONSENT") {
     return {
       status: "ERROR",
@@ -217,16 +245,47 @@ export async function runProposeRecovery(
     .query("plans")
     .withIndex("by_store_case", (q) => q.eq("storeId", storeId).eq("caseId", caseId))
     .collect();
+  const diffDigest = await buyerDigest(order.activeRevisionId, evalData.diffs);
+  const declined = (
+    await ctx.db
+      .query("decisions")
+      .withIndex("by_store_case", (q) => q.eq("storeId", storeId).eq("caseId", caseId))
+      .collect()
+  ).some((d) => d.actor === "BUYER" && d.outcome === "REJECTED" && d.payloadDigest === diffDigest);
+  if (
+    declined ||
+    existingPlans.some(
+      (p) =>
+        p.offerId === offer._id &&
+        p.offerVersion === offer.version &&
+        p.holdId === evalData.holdId &&
+        p.baseRevisionId === order.activeRevisionId,
+    )
+  ) {
+    return {
+      tool: "propose_recovery",
+      status: "ERROR",
+      readAt,
+      evidenceRefs: [],
+      errorCode: "INVALID_ARGS",
+      errorMessage: "Perubahan sudah ditolak atau rencana ini sudah dibuat.",
+    };
+  }
+  for (const plan of existingPlans)
+    if (plan.status === "PROPOSED") await ctx.db.patch(plan._id, { status: "STALE" });
   const nextVersion = existingPlans.length + 1;
 
   const snapshot = JSON.stringify({
     offerId: offer._id,
     offerVersion: offer.version,
+    cost: [offer.costUnit, offer.costShipping, offer.costLicense, offer.costOther],
+    sku: offer.sku,
+    dealerId: offer.dealerId,
+    holdId: evalData.holdId,
     evaluationRef: evalData.evaluationRef,
     decision: evalData.decision,
-    diff: input.diff,
+    diff: evalData.diffs,
   });
-  const payloadDigest = await sha256Hex(snapshot);
 
   // Internal proposal only — NEVER issues any PO.
   const planId = await ctx.db.insert("plans", {
@@ -237,13 +296,34 @@ export async function runProposeRecovery(
     version: nextVersion,
     offerId: offer._id,
     offerVersion: offer.version,
-    diff: input.diff,
+    diff: evalData.diffs,
+    holdId: evalData.holdId,
     claimIds: offer.claimIds,
     snapshot,
     status: "PROPOSED",
     createdAt: readAt,
   });
 
+  const plan = (await ctx.db.get(planId))!;
+  const payloadDigest = await computePlanDigest(plan);
+  let requestId: Id<"requests"> | undefined;
+  if (!(await consentValid(ctx, plan, readAt))) {
+    requestId = await ctx.db.insert("requests", {
+      storeId,
+      caseId,
+      orderId,
+      role: "BUYER",
+      planId,
+      recipient: order.customerLabel,
+      requestVersion: nextVersion,
+      subject: "Persetujuan perubahan warna",
+      body: "Apakah Anda menyetujui perubahan warna ini?",
+      diffSnapshot: JSON.stringify(diffFields(plan.diff)),
+      status: "DRAFT",
+      createdAt: readAt,
+      expiresAt: readAt + 86_400_000,
+    });
+  }
   await appendAuditEvent(ctx, {
     storeId,
     caseId,
@@ -264,6 +344,7 @@ export async function runProposeRecovery(
     evidenceRefs: input.evidenceIds,
     data: {
       planId,
+      requestId,
       version: nextVersion,
       status: "PROPOSED",
       decision: evalData.decision,

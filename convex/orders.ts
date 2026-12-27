@@ -3,7 +3,7 @@ import { v } from "convex/values";
 import { budget } from "../shared/domain/margin";
 import { rankCandidates } from "../shared/domain/evaluator";
 import { rupiah, terms } from "../shared/schemas/order";
-import type { OfferCandidate, OrderRequirements } from "../shared/schemas/domain";
+import { candidateFor, requirements } from "./lib/candidates";
 import { assertStoreScope, requireOwnerSession, sha256Hex } from "./lib/auth";
 import { getServerNowMs } from "./lib/clock";
 import { raksaError } from "./lib/errors";
@@ -13,6 +13,8 @@ import { appendAuditEvent } from "./lib/audit";
 const vRequirements = v.object({
   productName: v.string(),
   minRamGb: v.number(),
+  minSsdGb: v.optional(v.number()),
+  condition: v.optional(v.string()),
   officeLicense: v.string(),
   warrantyType: v.string(),
   color: v.string(),
@@ -66,6 +68,19 @@ export const create = mutation({
       throw raksaError(
         "VALIDATION_ERROR",
         "Pilih tanggal dan jam batas serah terima yang masih akan datang.",
+      );
+    }
+    const r = args.requirements;
+    if (
+      ![r.productName, r.color, r.officeLicense, r.warrantyType, r.condition ?? "NEW"].every((x) =>
+        x.trim(),
+      ) ||
+      ![r.minRamGb, r.minSsdGb ?? 1].every((x) => Number.isSafeInteger(x) && x > 0) ||
+      args.negotiableWithConsent.some((x) => x !== "color")
+    ) {
+      throw raksaError(
+        "VALIDATION_ERROR",
+        "Spesifikasi wajib lengkap. Hanya warna yang boleh dinegosiasikan.",
       );
     }
     if (!args.displayNumber.trim() || !args.customerLabel.trim()) {
@@ -178,6 +193,8 @@ export const confirmPayment = mutation({
     if (!parsedAmount.success || !args.reference.trim()) {
       throw raksaError("VALIDATION_ERROR", "Isi nomor referensi transfer dan nominal DP lebih dari Rp0.");
     }
+    if (!args.evidenceId && !args.evidenceNote?.trim())
+      throw raksaError("VALIDATION_ERROR", "Sertakan sumber atau catatan pemeriksaan bukti DP.");
     if (args.evidenceId) {
       assertStoreScope(await ctx.db.get(args.evidenceId), session.storeId);
     }
@@ -188,6 +205,7 @@ export const confirmPayment = mutation({
         reference: args.reference.trim(),
         amount: args.amount,
         evidenceId: args.evidenceId ?? null,
+        evidenceNote: args.evidenceNote?.trim() ?? null,
       }),
     );
 
@@ -213,9 +231,7 @@ export const confirmPayment = mutation({
 
         const existingPayments = await ctx.db
           .query("payments")
-          .withIndex("by_store_order", (q) =>
-            q.eq("storeId", session.storeId).eq("orderId", order._id),
-          )
+          .withIndex("by_store_order", (q) => q.eq("storeId", session.storeId).eq("orderId", order._id))
           .collect();
 
         const currentDeposit = existingPayments.reduce((sum, p) => sum + p.amount, 0);
@@ -231,7 +247,7 @@ export const confirmPayment = mutation({
           amount: args.amount,
           confirmedBy: session.userId,
           evidenceId: args.evidenceId,
-          evidenceNote: args.evidenceNote,
+          evidenceNote: args.evidenceNote?.trim(),
           confirmedAt: getServerNowMs(),
           synthetic: args.synthetic,
         });
@@ -275,20 +291,14 @@ export const list = query({
 
     const items = await Promise.all(
       orders.map(async (order) => {
-        const revision = order.activeRevisionId
-          ? await ctx.db.get(order.activeRevisionId)
-          : null;
+        const revision = order.activeRevisionId ? await ctx.db.get(order.activeRevisionId) : null;
         const payments = await ctx.db
           .query("payments")
-          .withIndex("by_store_order", (q) =>
-            q.eq("storeId", session.storeId).eq("orderId", order._id),
-          )
+          .withIndex("by_store_order", (q) => q.eq("storeId", session.storeId).eq("orderId", order._id))
           .collect();
         const holds = await ctx.db
           .query("holds")
-          .withIndex("by_store_order", (q) =>
-            q.eq("storeId", session.storeId).eq("orderId", order._id),
-          )
+          .withIndex("by_store_order", (q) => q.eq("storeId", session.storeId).eq("orderId", order._id))
           .collect();
 
         const activeHoldExpiry = holds
@@ -343,18 +353,14 @@ export const get = query({
 
     const revisions = await ctx.db
       .query("orderRevisions")
-      .withIndex("by_store_order_revision", (q) =>
-        q.eq("storeId", session.storeId).eq("orderId", order._id),
-      )
+      .withIndex("by_store_order_revision", (q) => q.eq("storeId", session.storeId).eq("orderId", order._id))
       .collect();
     const activeRevision =
       revisions.find((r) => r._id === order.activeRevisionId) ?? revisions[revisions.length - 1] ?? null;
 
     const payments = await ctx.db
       .query("payments")
-      .withIndex("by_store_order", (q) =>
-        q.eq("storeId", session.storeId).eq("orderId", order._id),
-      )
+      .withIndex("by_store_order", (q) => q.eq("storeId", session.storeId).eq("orderId", order._id))
       .collect();
     const totalDeposit = payments.reduce((sum, p) => sum + p.amount, 0);
 
@@ -367,76 +373,22 @@ export const get = query({
         dealers.map((d) =>
           ctx.db
             .query("offers")
-            .withIndex("by_store_dealer_time", (q) =>
-              q.eq("storeId", session.storeId).eq("dealerId", d._id),
-            )
+            .withIndex("by_store_dealer_time", (q) => q.eq("storeId", session.storeId).eq("dealerId", d._id))
             .collect(),
         ),
       )
     ).flat();
     const holds = await ctx.db
       .query("holds")
-      .withIndex("by_store_order", (q) =>
-        q.eq("storeId", session.storeId).eq("orderId", order._id),
-      )
+      .withIndex("by_store_order", (q) => q.eq("storeId", session.storeId).eq("orderId", order._id))
       .collect();
 
     let rankedCandidates: ReturnType<typeof rankCandidates> = [];
     if (activeRevision) {
-      const req: OrderRequirements = {
-        orderId: order._id,
-        terms: {
-          price: activeRevision.price,
-          deposit: totalDeposit,
-          minimumBps: activeRevision.minimumBps,
-        },
-        deadlineExclusive: activeRevision.deadlineExclusive,
-        minRamGb: activeRevision.requirements.minRamGb,
-        officeLicense: activeRevision.requirements.officeLicense,
-        warrantyType: activeRevision.requirements.warrantyType,
-        color: activeRevision.requirements.color,
-        negotiableWithConsent: activeRevision.negotiableWithConsent,
-      };
-
-      const candidates: OfferCandidate[] = offers.map((o) => {
-        const matchingHold =
-          holds.find((h) => h.offerId === o._id || (h.dealerId === o.dealerId && h.sku === o.sku)) ??
-          null;
-        return {
-          id: o._id,
-          dealerId: o.dealerId,
-          sku: o.sku,
-          availabilityStatus: o.availabilityStatus,
-          quantity: o.quantity,
-          cost: {
-            unit: o.costUnit,
-            shipping: o.costShipping,
-            license: o.costLicense,
-            other: o.costOther,
-          },
-          ramGb: o.ramGb ?? null,
-          officeLicense: o.officeLicense ?? null,
-          warrantyType: o.warrantyType ?? null,
-          color: o.color ?? null,
-          readyAt: o.readyAt,
-          priceExpiresAt: o.priceExpiresAt,
-          hasConflict: false,
-          hasAmbiguousSku: false,
-          hold: matchingHold
-            ? {
-                holdId: matchingHold._id,
-                dealerId: matchingHold.dealerId,
-                orderId: matchingHold.orderId,
-                sku: matchingHold.sku,
-                ref: matchingHold.ref,
-                quantity: matchingHold.quantity,
-                expiresAt: matchingHold.expiresAt,
-                status: matchingHold.status,
-              }
-            : null,
-        };
-      });
-
+      const req = requirements(activeRevision, totalDeposit);
+      const candidates = await Promise.all(
+        offers.map(async (o) => (await candidateFor(ctx, o, holds, now)).candidate),
+      );
       rankedCandidates = rankCandidates(req, candidates, now);
     }
 

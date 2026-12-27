@@ -31,6 +31,7 @@ export const persistParsedXlsx = internalMutation({
         costLicense: v.union(v.number(), v.null()),
         costOther: v.union(v.number(), v.null()),
         ramGb: v.optional(v.number()),
+        ssdGb: v.optional(v.number()),
         officeLicense: v.optional(v.string()),
         warrantyType: v.optional(v.string()),
         color: v.optional(v.string()),
@@ -46,11 +47,22 @@ export const persistParsedXlsx = internalMutation({
   },
   returns: v.object({ claimsCreated: v.number(), offersUpserted: v.number() }),
   handler: async (ctx, args) => {
+    const source = await ctx.db.get(args.sourceId);
+    if (
+      !source ||
+      source.storeId !== args.storeId ||
+      source.dealerId !== args.dealerId ||
+      source.status !== "PENDING"
+    )
+      return { claimsCreated: 0, offersUpserted: 0 };
     const now = getServerNowMs();
     let claimsCreated = 0;
     let offersUpserted = 0;
 
+    const counts = new Map<string, number>();
+    for (const { sku } of args.rows) counts.set(sku, (counts.get(sku) ?? 0) + 1);
     for (const row of args.rows) {
+      const ambiguous = !row.sku || counts.get(row.sku)! > 1;
       const claimIds: Id<"claims">[] = [];
       for (const c of row.claims) {
         const claimId = await ctx.db.insert("claims", {
@@ -61,7 +73,7 @@ export const persistParsedXlsx = internalMutation({
           skuScope: row.sku,
           field: c.field,
           value: c.value,
-          status: "ACTIVE",
+          status: ambiguous ? "NEEDS_REVIEW" : "ACTIVE",
           searchText: `${row.sku} ${row.productName} ${c.field} ${c.value}`,
           createdAt: now,
         });
@@ -69,6 +81,7 @@ export const persistParsedXlsx = internalMutation({
         claimsCreated += 1;
       }
 
+      if (ambiguous) continue;
       const existing = (
         await ctx.db
           .query("offers")
@@ -77,53 +90,52 @@ export const persistParsedXlsx = internalMutation({
       ).find((o) => o.dealerId === args.dealerId);
 
       // Pricelist rows are always LISTED, never HELD or CONFIRMED (R02).
-      if (existing) {
-        await ctx.db.patch(existing._id, {
-          productName: row.productName,
-          condition: row.condition,
-          availabilityStatus: "LISTED",
-          costUnit: row.costUnit,
-          costShipping: row.costShipping,
-          costLicense: row.costLicense,
-          costOther: row.costOther,
-          ramGb: row.ramGb,
-          officeLicense: row.officeLicense,
-          warrantyType: row.warrantyType,
-          color: row.color,
-          claimIds: [...existing.claimIds, ...claimIds],
-          version: existing.version + 1,
-          pendingIngestion: false,
-          updatedAt: now,
-        });
-      } else {
+      const values = {
+        productName: row.productName,
+        condition: row.condition,
+        availabilityStatus: "LISTED" as const,
+        costUnit: row.costUnit,
+        costShipping: row.costShipping,
+        costLicense: row.costLicense,
+        costOther: row.costOther,
+        ramGb: row.ramGb,
+        ssdGb: row.ssdGb,
+        officeLicense: row.officeLicense,
+        warrantyType: row.warrantyType,
+        color: row.color,
+        readyAt: null,
+        priceExpiresAt: null,
+        claimIds,
+        version: (existing?.version ?? 0) + 1,
+        pendingIngestion: false,
+        updatedAt: now,
+      };
+      if (existing) await ctx.db.patch(existing._id, values);
+      else
         await ctx.db.insert("offers", {
+          ...values,
           storeId: args.storeId,
           dealerId: args.dealerId,
           sku: row.sku,
-          productName: row.productName,
-          condition: row.condition,
           quantity: 1,
-          availabilityStatus: "LISTED",
-          costUnit: row.costUnit,
-          costShipping: row.costShipping,
-          costLicense: row.costLicense,
-          costOther: row.costOther,
-          ramGb: row.ramGb,
-          officeLicense: row.officeLicense,
-          warrantyType: row.warrantyType,
-          color: row.color,
-          readyAt: null,
-          priceExpiresAt: null,
-          claimIds,
-          version: 1,
-          pendingIngestion: false,
-          updatedAt: now,
         });
-      }
       offersUpserted += 1;
     }
 
-    await ctx.db.patch(args.sourceId, { status: "PARSED" });
+    const offers = await ctx.db
+      .query("offers")
+      .withIndex("by_store_dealer_time", (q) => q.eq("storeId", args.storeId).eq("dealerId", args.dealerId))
+      .collect();
+    for (const offer of offers) {
+      if (offer.pendingIngestion)
+        await ctx.db.patch(offer._id, {
+          pendingIngestion: false,
+          priceExpiresAt: null,
+        });
+    }
+    await ctx.db.patch(args.sourceId, {
+      status: args.rows.length && offersUpserted === args.rows.length ? "PARSED" : "NEEDS_REVIEW",
+    });
     return { claimsCreated, offersUpserted };
   },
 });

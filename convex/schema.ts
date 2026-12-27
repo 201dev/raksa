@@ -70,6 +70,8 @@ const vDecisionOutcome = v.union(v.literal("APPROVED"), v.literal("REJECTED"));
 const vRequirements = v.object({
   productName: v.string(),
   minRamGb: v.number(),
+  minSsdGb: v.optional(v.number()),
+  condition: v.optional(v.string()),
   officeLicense: v.string(),
   warrantyType: v.string(),
   color: v.string(),
@@ -81,6 +83,7 @@ export default defineSchema({
   stores: defineTable({
     name: v.string(),
     slug: v.string(),
+    demo: v.optional(v.boolean()),
     timezone: v.string(),
     defaultMinimumBps: v.optional(v.number()),
     createdAt: v.number(),
@@ -182,6 +185,7 @@ export default defineSchema({
     synthetic: v.optional(v.boolean()),
   })
     .index("by_store_dealer_time", ["storeId", "dealerId", "importedAt"])
+    .index("by_storage", ["storageId"])
     .index("by_store_dealer_digest", ["storeId", "dealerId", "digest"])
     .searchIndex("search_text", {
       searchField: "rawText",
@@ -223,6 +227,7 @@ export default defineSchema({
     costLicense: v.union(v.number(), v.null()),
     costOther: v.union(v.number(), v.null()),
     ramGb: v.optional(v.number()),
+    ssdGb: v.optional(v.number()),
     officeLicense: v.optional(v.string()),
     warrantyType: v.optional(v.string()),
     color: v.optional(v.string()),
@@ -235,7 +240,8 @@ export default defineSchema({
     synthetic: v.optional(v.boolean()),
   })
     .index("by_store_sku", ["storeId", "sku"])
-    .index("by_store_dealer_time", ["storeId", "dealerId", "updatedAt"]),
+    .index("by_store_dealer_time", ["storeId", "dealerId", "updatedAt"])
+    .searchIndex("search_product", { searchField: "productName", filterFields: ["storeId", "dealerId"] }),
 
   holds: defineTable({
     storeId: v.id("stores"),
@@ -263,11 +269,14 @@ export default defineSchema({
     reason: v.optional(v.string()),
     workflowId: v.optional(v.string()),
     checkpoint: v.optional(v.string()),
+    pendingPlanId: v.optional(v.id("plans")),
     pendingRequestId: v.optional(v.id("requests")),
     waitEventId: v.optional(v.string()),
     stepsUsed: v.number(),
     stepBudget: v.number(),
-    nextActor: v.optional(v.union(v.literal("OWNER"), v.literal("DEALER"), v.literal("BUYER"), v.literal("REZA"))),
+    nextActor: v.optional(
+      v.union(v.literal("OWNER"), v.literal("DEALER"), v.literal("BUYER"), v.literal("REZA")),
+    ),
     remindAt: v.optional(v.number()),
     createdAt: v.number(),
     updatedAt: v.number(),
@@ -321,7 +330,13 @@ export default defineSchema({
     ),
     claimIds: v.array(v.id("claims")),
     snapshot: v.string(),
-    status: v.union(v.literal("DRAFT"), v.literal("PROPOSED"), v.literal("APPROVED"), v.literal("STALE"), v.literal("CONSUMED")),
+    status: v.union(
+      v.literal("DRAFT"),
+      v.literal("PROPOSED"),
+      v.literal("APPROVED"),
+      v.literal("STALE"),
+      v.literal("CONSUMED"),
+    ),
     createdAt: v.number(),
   })
     .index("by_store_case", ["storeId", "caseId"])
@@ -353,10 +368,13 @@ export default defineSchema({
     caseId: v.id("recoveryCases"),
     orderId: v.id("orders"),
     role: vRequestRole,
+    offerId: v.optional(v.id("offers")),
+    offerVersion: v.optional(v.number()),
     subject: v.string(),
     recipient: v.string(),
     requestVersion: v.number(),
     body: v.string(),
+    planId: v.optional(v.id("plans")),
     diffSnapshot: v.optional(v.string()),
     tokenDigest: v.optional(v.string()),
     status: vRequestStatus,
@@ -380,7 +398,9 @@ export default defineSchema({
     payloadDigest: v.string(),
     evidenceId: v.optional(v.id("claims")),
     createdAt: v.number(),
-  }).index("by_store_request", ["storeId", "requestId"]),
+  })
+    .index("by_store_request", ["storeId", "requestId"])
+    .index("by_store_case", ["storeId", "caseId"]),
 
   purchaseOrders: defineTable({
     storeId: v.id("stores"),

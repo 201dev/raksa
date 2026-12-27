@@ -12,6 +12,8 @@ export interface PoSnapshotData {
   productName: string;
   color: string;
   ramGb: number;
+  condition?: string;
+  ssdGb?: number;
   officeLicense: string;
   warrantyType: string;
   costUnit: number | null;
@@ -29,11 +31,13 @@ function formatIdr(value: number | null): string {
 }
 
 function formatWib(epochMs: number): string {
-  return new Intl.DateTimeFormat("id-ID", {
-    timeZone: "Asia/Jakarta",
-    dateStyle: "medium",
-    timeStyle: "short",
-  }).format(new Date(epochMs)) + " WIB";
+  return (
+    new Intl.DateTimeFormat("id-ID", {
+      timeZone: "Asia/Jakarta",
+      dateStyle: "medium",
+      timeStyle: "short",
+    }).format(new Date(epochMs)) + " WIB"
+  );
 }
 
 export async function buildPoPdfBytes(snapshot: PoSnapshotData): Promise<Uint8Array> {
@@ -67,6 +71,15 @@ export async function buildPoPdfBytes(snapshot: PoSnapshotData): Promise<Uint8Ar
   drawLine(
     `Spesifikasi: RAM ${snapshot.ramGb} GB | Office: ${snapshot.officeLicense} | Garansi: ${snapshot.warrantyType} | Warna: ${snapshot.color}`,
   );
+  if (snapshot.condition || snapshot.ssdGb)
+    drawLine(
+      [
+        snapshot.condition && "Kondisi: " + snapshot.condition,
+        snapshot.ssdGb && "SSD: " + snapshot.ssdGb + " GB",
+      ]
+        .filter(Boolean)
+        .join(" | "),
+    );
   if (snapshot.holdRef) {
     drawLine(`Referensi Hold: ${snapshot.holdRef}`);
   }
